@@ -1,0 +1,39 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Short steps, or a small piece of JSON or code that shows the problem.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: BlazorBlocks version or commit
+      placeholder: e.g. 1.0.0-preview.1, or a commit hash
+    validations:
+      required: true
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: Hosting model
+      options:
+        - Blazor WebAssembly
+        - Blazor Server / interactive server
+        - Blazor Web App (auto)
+        - Other
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and .NET version
+      placeholder: e.g. Firefox 140, .NET 10.0.1

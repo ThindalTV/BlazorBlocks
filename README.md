@@ -141,7 +141,7 @@ The sample app has a complete example: [SampleBlockModel](./src/Samples/BlazorBl
 
 ## Contributing
 
-Contributions are welcome! If you have ideas, suggestions or bug reports, please open an issue or submit a pull request.
+Contributions are welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) for how to build and test, then open an issue or a pull request. Report security problems as described in [SECURITY.md](./SECURITY.md).
 
 ## License
 
