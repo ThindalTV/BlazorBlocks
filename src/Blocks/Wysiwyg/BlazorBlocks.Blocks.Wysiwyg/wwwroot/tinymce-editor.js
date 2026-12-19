@@ -45,6 +45,8 @@ export async function create(host, dotNetRef, html, options) {
         menubar: false,
         branding: false,
         promotion: false,
+        // Pasted image files would become data: addresses, which the sanitizer removes when the page is published.
+        paste_data_images: false,
         plugins: 'lists link image table code autolink',
         toolbar: 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | ' +
             'alignleft aligncenter alignright | bullist numlist outdent indent | link image table | removeformat code',

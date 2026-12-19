@@ -21,7 +21,7 @@ public sealed class EditorsTests : IDisposable
         var model = new ImageBlockModel { AltText = "A" };
         model.SetEmbeddedImage("image/png", [1, 2, 3]);
 
-        Assert.Equal("""<img src="data:image/png;base64,AQID" alt="A" aria-label="A" aria-hidden="false" /><br>""",
+        Assert.Equal("""<img class="bb-image" src="data:image/png;base64,AQID" alt="A" />""",
             await Render(model));
     }
 
@@ -58,10 +58,14 @@ public sealed class EditorsTests : IDisposable
     public void SetEmbeddedImage_RejectsUnsupportedType() =>
         Assert.Throws<ArgumentException>(() => new ImageBlockModel().SetEmbeddedImage("application/pdf", [1]));
 
-    [Fact]
-    public void SetEmbeddedImage_RejectsOversizedImage() =>
-        Assert.Throws<ArgumentException>(() =>
-            new ImageBlockModel().SetEmbeddedImage("image/png", new byte[ImageBlockModel.MaxEmbeddedBytes + 1]));
+    [Theory]
+    [InlineData("image/")]
+    [InlineData("image/*")]
+    [InlineData("image/png;base64,AQID")]
+    [InlineData("image/png\n")]
+    [InlineData("")]
+    public void SetEmbeddedImage_RejectsIncompleteTypes(string contentType) =>
+        Assert.Throws<ArgumentException>(() => new ImageBlockModel().SetEmbeddedImage(contentType, [1]));
 
     [Fact]
     public void Image_EmbeddedData_SurvivesJsonRoundTrip()

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using BlazorBlocks.Blocks.ButtonBlock;
 using BlazorBlocks.Blocks.DividerBlock;
 using BlazorBlocks.Blocks.ImageBlock;
@@ -8,7 +9,9 @@ using BlazorBlocks.Blocks.TitleBlock;
 using BlazorBlocks.Blocks.VideoBlock;
 using BlazorBlocks.Customization;
 using BlazorBlocks.Internals.Configuration;
+using BlazorBlocks.Internals.Images;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace BlazorBlocks;
 
@@ -23,6 +26,8 @@ public sealed class BlazorBlocksBuilder
     private readonly List<BlockRegistration> _blocks = [];
     private readonly List<GroupRegistration> _groups = [];
     private readonly EditorConfigurationRegistry _registry;
+    private ImageUploadSettings _embeddedImages = ImageUploadSettings.Embedded();
+    private ImageUploadSettings? _storedImages;
 
     internal BlazorBlocksBuilder(IServiceCollection services, string? name, EditorConfigurationRegistry registry)
     {
@@ -40,6 +45,8 @@ public sealed class BlazorBlocksBuilder
     internal IReadOnlyList<BlockRegistration> Blocks => _blocks;
 
     internal IReadOnlyList<GroupRegistration> Groups => _groups;
+
+    internal ImageUploadSettings Images => _storedImages ?? _embeddedImages;
 
     /// <summary>
     /// Adds a block. Adding a block that the configuration already has replaces the earlier registration and keeps its
@@ -146,6 +153,38 @@ public sealed class BlazorBlocksBuilder
             .AddGroup("bb.four-columns", "4 columns", 3, 3, 3, 3)
             .AddGroup("bb.one-two", "1+2 columns", 4, 8)
             .AddGroup("bb.one-two-full", "1+2+full columns", 4, 8, 12);
+
+    /// <summary>
+    /// Lets the app store uploaded images itself. Without it, uploaded images are embedded in the saved JSON.
+    /// Applies to this editor configuration only, so call it for each one that needs it. Calling it again replaces the store.
+    /// </summary>
+    /// <typeparam name="TStore">
+    /// The app's image store. It is added as a scoped service, unless the app registers it itself, for example with
+    /// another lifetime or a factory. One instance can be asked to store several images at the same time.
+    /// </typeparam>
+    /// <param name="configure">Changes the size limit and the allowed types for this editor configuration.</param>
+    /// <exception cref="ArgumentException">The limit is not positive, or an allowed type is not an image type.</exception>
+    public BlazorBlocksBuilder AddImageStore<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] TStore>(
+        Action<ImageUploadOptions>? configure = null)
+        where TStore : class, IImageStore
+    {
+        _storedImages = ImageUploadSettings.Stored(services => services.GetRequiredService<TStore>(), configure);
+        Services.TryAddScoped<TStore>();
+        return this;
+    }
+
+    /// <summary>
+    /// Changes the size limit and the allowed types of images that are embedded in the saved JSON. Has no effect in an
+    /// editor configuration with an image store, which doesn't embed images.
+    /// </summary>
+    /// <param name="configure">Changes the limits. Keep them low, because every embedded image makes the page heavier.</param>
+    /// <exception cref="ArgumentException">The limit is not positive, or an allowed type is not an image type.</exception>
+    public BlazorBlocksBuilder ConfigureEmbeddedImages(Action<ImageUploadOptions> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+        _embeddedImages = ImageUploadSettings.Embedded(configure);
+        return this;
+    }
 
     private static void AddOrReplace<T>(List<T> registrations, T registration, Predicate<T> isSame)
     {

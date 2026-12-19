@@ -145,3 +145,23 @@
     aspect-ratio: 16 / 9;
     border: 0;
 }
+
+/* Image block */
+
+/* Each image starts on a line of its own, and never gets wider than its column. */
+.bb-image {
+    display: block;
+    max-width: 100%;
+    /* Keeps the proportions when the block sets a height and the column is too narrow for the full width. */
+    object-fit: contain;
+    object-position: left;
+}
+
+/* Browsers indent figures, which would move an image as soon as it gets a caption. */
+.bb-image-figure {
+    margin: 0;
+}
+
+.bb-image-figure__caption {
+    margin-top: var(--bb-spacing-sm);
+}

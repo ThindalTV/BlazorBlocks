@@ -151,6 +151,8 @@ public class ModelUpdatedTests : TestContext
     [InlineData(Image, "[id$=-url]", "changed.png")]
     [InlineData(Image, "[id$=-alt]", "changed")]
     [InlineData(Image, "[id$=-height]", "50")]
+    [InlineData(Image, "[id$=-caption]", "changed")]
+    [InlineData(Image, "[id$=-link]", "/changed")]
     [InlineData(Svg, "[id$=-alt]", "changed")]
     public void ChangingABlockField_RaisesOnModelUpdated(string block, string selector, string value)
     {

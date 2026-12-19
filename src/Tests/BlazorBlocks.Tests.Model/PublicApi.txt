@@ -4,6 +4,8 @@ sealed class BlazorBlocks.BlazorBlocksBuilder
     BlazorBlocksBuilder AddDefaultGroups()
     BlazorBlocksBuilder AddGroup(String layoutId, String name, String cssClass, params IReadOnlyList<GroupColumn> columns)
     BlazorBlocksBuilder AddGroup(String layoutId, String name, params IReadOnlyList<Int32> columnWidths)
+    BlazorBlocksBuilder AddImageStore<TStore>(Action<ImageUploadOptions> configure = null) where TStore : IImageStore
+    BlazorBlocksBuilder ConfigureEmbeddedImages(Action<ImageUploadOptions> configure)
     IServiceCollection Services { get; }
     String Name { get; }
 
@@ -87,12 +89,13 @@ class BlazorBlocks.Blocks.ImageBlock.ImageBlockModel : BaseBlockModel
     ImageSourceMode Source { get; set; }
     Int32? Height { get; set; }
     String AltText { get; set; }
+    String Caption { get; set; }
     String EmbeddedContentType { get; set; }
     String EmbeddedData { get; set; }
     String ImageUrl { get; set; }
+    String LinkUrl { get; set; }
     String ResolvedSource { get; }
     Void SetEmbeddedImage(String contentType, ReadOnlySpan<Byte> bytes)
-    const Int64 MaxEmbeddedBytes = 1048576
 
 class BlazorBlocks.Blocks.ImageBlock.ImageBlockRenderer : BlockRenderer<ImageBlockModel>
     ImageBlockRenderer()
@@ -191,6 +194,19 @@ sealed class BlazorBlocks.GroupColumn : IEquatable<GroupColumn>
     GroupColumn(Int32 width, String cssClass = null)
     Int32 Width { get; }
     String CssClass { get; }
+
+interface BlazorBlocks.IImageStore
+    abstract Task<String> Store(ImageUpload upload, CancellationToken ct)
+
+sealed class BlazorBlocks.ImageUpload
+    ImageUpload()
+    required Stream Content { get; init; }
+    required String ContentType { get; init; }
+    required String FileName { get; init; }
+
+sealed class BlazorBlocks.ImageUploadOptions
+    IList<String> AllowedTypes { get; set; }
+    Int64 MaxBytes { get; set; }
 
 abstract class BlazorBlocks.Models.BaseModel
 
