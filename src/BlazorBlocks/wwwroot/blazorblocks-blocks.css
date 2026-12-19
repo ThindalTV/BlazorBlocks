@@ -1,0 +1,28 @@
+/* BlazorBlocks - Rendered Output Styles for the built-in blocks */
+/* Each block has its own section. Only bb- classes and --bb-* variables are used. */
+
+/* ========================================
+   Quote block
+   ======================================== */
+
+.bb-quote {
+    margin: 0 0 var(--bb-spacing-md);
+    padding-left: var(--bb-spacing-md);
+    border-left: 4px solid var(--bb-color-border-light);
+}
+
+.bb-quote__text {
+    margin: 0;
+    /* Keeps the line breaks the author typed, without inserting <br> elements */
+    white-space: pre-line;
+}
+
+.bb-quote__caption {
+    margin-top: var(--bb-spacing-sm);
+    color: var(--bb-color-neutral-900);
+    font-size: 0.875em;
+}
+
+.bb-quote__caption::before {
+    content: "\2014\00a0";
+}

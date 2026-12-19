@@ -58,7 +58,10 @@ class BlazorBlocks.Blocks.QuoteBlock.QuoteBlockEditor : BlockEditor<QuoteBlockMo
 
 class BlazorBlocks.Blocks.QuoteBlock.QuoteBlockModel : BaseBlockModel
     QuoteBlockModel()
+    String Attribution { get; set; }
     String Quote { get; set; }
+    String Source { get; set; }
+    String SourceUrl { get; set; }
 
 class BlazorBlocks.Blocks.QuoteBlock.QuoteBlockRenderer : BlockRenderer<QuoteBlockModel>
     QuoteBlockRenderer()

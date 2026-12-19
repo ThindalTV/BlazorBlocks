@@ -44,7 +44,7 @@ public class EditorFlowTests : TestContext
     private static string Shown(IRenderedComponent<BlazorBlocksEditor> editor) =>
         string.Join(" / ", editor.FindAll(".bb-editor__group").Select(group =>
             string.Join(" | ", group.QuerySelectorAll(".bb-editor__column").Select(column =>
-                string.Join(" ", column.QuerySelectorAll("input[type=text]").Select(i => i.GetAttribute("value")))))));
+                string.Join(" ", column.QuerySelectorAll("textarea[id$=-quote]").Select(i => i.GetAttribute("value")))))));
 
     /// <summary>The blocks as they would be saved, in the same form as <see cref="Shown"/>.</summary>
     private string Saved() =>
