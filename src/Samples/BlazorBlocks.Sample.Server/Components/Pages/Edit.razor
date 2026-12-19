@@ -1,0 +1,45 @@
+@page "/edit"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject PageStore Store
+@inject BlazorBlocksService Blocks
+
+@* Anyone can open this page in the sample. In a real app, protect it, for example with [Authorize(Policy = "EditPages")]. *@
+
+<PageTitle>Edit - BlazorBlocks</PageTitle>
+<HeadContent>
+    <link rel="stylesheet" href="@Assets["_content/BlazorBlocks/blazorblocks-editor.css"]" />
+</HeadContent>
+
+<div class="toolbar">
+    <button type="button" class="bb-button bb-button--primary" disabled="@(_page is null)" @onclick="Save">Save</button>
+    <span role="status">@_status</span>
+</div>
+
+@if (_page is not null)
+{
+    <BlazorBlocksEditor Model="_page" OnModelUpdated="@(() => _status = "Not saved yet")" />
+}
+
+@code {
+    // Cancelled when the user leaves the page.
+    private readonly CancellationTokenSource _disposal = new();
+
+    private BlazorBlocksModel? _page;
+    private string? _status;
+
+    protected override async Task OnInitializedAsync() =>
+        _page = Blocks.Load(await Store.Load(_disposal.Token));
+
+    private async Task Save()
+    {
+        await Store.Save(Blocks.GetJson(_page!), _disposal.Token);
+        _status = "Saved";
+    }
+
+    public void Dispose()
+    {
+        _disposal.Cancel();
+        _disposal.Dispose();
+    }
+}

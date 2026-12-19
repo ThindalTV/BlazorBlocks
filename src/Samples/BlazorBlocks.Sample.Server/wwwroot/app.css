@@ -1,0 +1,51 @@
+body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    color: #212529;
+    background: #f4f6f8;
+}
+
+.site-header {
+    display: flex;
+    gap: 2rem;
+    padding: 0.75rem 1.5rem;
+    color: #fff;
+    background: #14213d;
+}
+
+.site-header nav {
+    display: flex;
+    gap: 1rem;
+}
+
+.site-header a {
+    color: #fff;
+}
+
+.site-header a.active {
+    font-weight: 600;
+    text-decoration: none;
+}
+
+main {
+    max-width: 70rem;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+/* Blazor shows this when the page has stopped working. */
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    inset: auto 0 0;
+    padding: 0.75rem 1.5rem;
+    background: lightyellow;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+}
