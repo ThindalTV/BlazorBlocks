@@ -4,7 +4,7 @@
 <div class="bb-field">
     <label class="bb-field__label" for="@FieldId("size")">Title size</label>
     <select id="@FieldId("size")" @onchange="TitleSizeChanged">
-        @foreach (TitleSizeEnum size in Enum.GetValues(typeof(TitleSizeEnum)))
+        @foreach (TitleSize size in Enum.GetValues(typeof(TitleSize)))
         {
             var selected = size == Model.TitleSize;
 
@@ -21,7 +21,7 @@
 @code {
     private async Task TitleSizeChanged(ChangeEventArgs e)
     {
-        Model.TitleSize = (TitleSizeEnum)Enum.Parse(typeof(TitleSizeEnum), e.Value?.ToString() ?? nameof(TitleSizeEnum.Medium));
+        Model.TitleSize = (TitleSize)Enum.Parse(typeof(TitleSize), e.Value?.ToString() ?? nameof(TitleSize.Medium));
         await OnValuesChanged();
     }
 }

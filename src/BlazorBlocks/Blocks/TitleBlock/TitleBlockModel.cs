@@ -2,7 +2,7 @@ using BlazorBlocks.Customization;
 
 namespace BlazorBlocks.Blocks.TitleBlock;
 
-public enum TitleSizeEnum
+public enum TitleSize
 {
     Huge,
     Big,
@@ -12,7 +12,7 @@ public enum TitleSizeEnum
 
 public class TitleBlockModel : BaseBlockModel
 {
-    public TitleSizeEnum TitleSize { get; set; } = TitleSizeEnum.Huge;
+    public TitleSize TitleSize { get; set; } = TitleSize.Huge;
 
     public string Title { get; set; } = string.Empty;
 }

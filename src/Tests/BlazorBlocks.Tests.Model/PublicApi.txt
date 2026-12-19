@@ -63,15 +63,15 @@ class BlazorBlocks.Blocks.QuoteBlock.QuoteBlockModel : BaseBlockModel
 class BlazorBlocks.Blocks.QuoteBlock.QuoteBlockRenderer : BlockRenderer<QuoteBlockModel>
     QuoteBlockRenderer()
 
+class BlazorBlocks.Blocks.RawTextBlock.RawTextBlockEditor : BlockEditor<RawTextBlockModel>
+    RawTextBlockEditor()
+
 class BlazorBlocks.Blocks.RawTextBlock.RawTextBlockModel : BaseBlockModel
     RawTextBlockModel()
     String Content { get; set; }
 
 class BlazorBlocks.Blocks.RawTextBlock.RawTextBlockRenderer : BlockRenderer<RawTextBlockModel>
     RawTextBlockRenderer()
-
-class BlazorBlocks.Blocks.RawTextBlock.RawTextEditorBlock : BlockEditor<RawTextBlockModel>
-    RawTextEditorBlock()
 
 class BlazorBlocks.Blocks.SvgBlock.SvgBlockEditor : BlockEditor<SvgBlockModel>
     SvgBlockEditor()
@@ -86,18 +86,18 @@ class BlazorBlocks.Blocks.SvgBlock.SvgBlockModel : BaseBlockModel
 class BlazorBlocks.Blocks.SvgBlock.SvgBlockRenderer : BlockRenderer<SvgBlockModel>
     SvgBlockRenderer()
 
+class BlazorBlocks.Blocks.TitleBlock.TitleBlockEditor : BlockEditor<TitleBlockModel>
+    TitleBlockEditor()
+
 class BlazorBlocks.Blocks.TitleBlock.TitleBlockModel : BaseBlockModel
     String Title { get; set; }
     TitleBlockModel()
-    TitleSizeEnum TitleSize { get; set; }
+    TitleSize TitleSize { get; set; }
 
 class BlazorBlocks.Blocks.TitleBlock.TitleBlockRenderer : BlockRenderer<TitleBlockModel>
     TitleBlockRenderer()
 
-class BlazorBlocks.Blocks.TitleBlock.TitleEditorBlock : BlockEditor<TitleBlockModel>
-    TitleEditorBlock()
-
-enum BlazorBlocks.Blocks.TitleBlock.TitleSizeEnum
+enum BlazorBlocks.Blocks.TitleBlock.TitleSize
     Big = 1
     Huge = 0
     Medium = 2

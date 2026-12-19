@@ -33,12 +33,12 @@ public abstract class BlockEditor<T> : ComponentBase, IDisposable where T : Base
     /// <param name="name">A name for the field, unique within this editor.</param>
     protected string FieldId(string name) => $"{_idPrefix}-{name}";
 
-    /// <summary>Tells the page editor, and then the model, that the block has changed. Made for <c>@bind:after</c>.</summary>
+    /// <summary>Lets the model update derived values, and then tells the page editor that the block has changed. Made for <c>@bind:after</c>.</summary>
     protected async Task OnValuesChanged()
     {
-        await Editor.OnModelUpdated.InvokeAsync();
-
         await Model.OnValuesChanged(DisposalToken);
+
+        await Editor.OnModelUpdated.InvokeAsync();
     }
 
     /// <summary>

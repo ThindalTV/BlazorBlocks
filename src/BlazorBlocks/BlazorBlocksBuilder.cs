@@ -106,10 +106,10 @@ public sealed class BlazorBlocksBuilder
     /// <summary>Adds the built-in blocks: quote, title, image, SVG and raw text.</summary>
     public BlazorBlocksBuilder AddDefaultBlocks() =>
         AddBlock<QuoteBlockModel, QuoteBlockEditor, QuoteBlockRenderer>("bb.quote", "Quote")
-            .AddBlock<TitleBlockModel, TitleEditorBlock, TitleBlockRenderer>("bb.title", "Title")
+            .AddBlock<TitleBlockModel, TitleBlockEditor, TitleBlockRenderer>("bb.title", "Title")
             .AddBlock<ImageBlockModel, ImageBlockEditor, ImageBlockRenderer>("bb.image", "Image")
             .AddBlock<SvgBlockModel, SvgBlockEditor, SvgBlockRenderer>("bb.svg", "SVG")
-            .AddBlock<RawTextBlockModel, RawTextEditorBlock, RawTextBlockRenderer>("bb.raw-text", "Raw Text",
+            .AddBlock<RawTextBlockModel, RawTextBlockEditor, RawTextBlockRenderer>("bb.raw-text", "Raw Text",
                 iconUrl: "https://icon-sets.iconify.design/logo-iconify.svg");
 
     /// <summary>Adds the built-in group layouts: one to four equal columns, 1+2, and 1+2 with a full-width column below.</summary>

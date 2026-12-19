@@ -176,7 +176,7 @@ public class ModelUpdatedTests : TestContext
     {
         var editor = RenderEditor(ModelOf(Group(Column(Title))));
 
-        editor.Find("[id$=-size]").Change(nameof(TitleSizeEnum.Small));
+        editor.Find("[id$=-size]").Change(nameof(TitleSize.Small));
 
         Assert.Equal(1, _updates);
     }

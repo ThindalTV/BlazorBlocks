@@ -24,7 +24,7 @@ public sealed class LoadTests : IDisposable
     public static TheoryData<BaseBlockModel, string> BuiltInBlocks => new()
     {
         { new QuoteBlockModel { Quote = "q" }, """{"type":"bb.quote","data":{"quote":"q"}}""" },
-        { new TitleBlockModel { Title = "t", TitleSize = TitleSizeEnum.Small }, """{"type":"bb.title","data":{"titleSize":"Small","title":"t"}}""" },
+        { new TitleBlockModel { Title = "t", TitleSize = TitleSize.Small }, """{"type":"bb.title","data":{"titleSize":"Small","title":"t"}}""" },
         { new RawTextBlockModel { Content = "c" }, """{"type":"bb.raw-text","data":{"content":"c"}}""" },
         { new SvgBlockModel { Markup = "m", AltText = "a" }, """{"type":"bb.svg","data":{"markup":"m","altText":"a"}}""" },
         {
@@ -64,7 +64,7 @@ public sealed class LoadTests : IDisposable
 
         var title = Assert.IsType<TitleBlockModel>(Assert.Single(TestPages.BlocksOf(page)));
         Assert.Equal("t", title.Title);
-        Assert.Equal(TitleSizeEnum.Huge, title.TitleSize);
+        Assert.Equal(TitleSize.Huge, title.TitleSize);
     }
 
     [Theory]

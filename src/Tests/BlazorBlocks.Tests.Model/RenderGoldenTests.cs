@@ -49,11 +49,11 @@ public sealed class RenderGoldenTests : IDisposable
     // ---- Title ----
 
     [Theory]
-    [InlineData(TitleSizeEnum.Huge, "h1")]
-    [InlineData(TitleSizeEnum.Big, "h2")]
-    [InlineData(TitleSizeEnum.Medium, "h3")]
-    [InlineData(TitleSizeEnum.Small, "h4")]
-    public async Task Title_UsesTagForSize(TitleSizeEnum size, string tag) =>
+    [InlineData(TitleSize.Huge, "h1")]
+    [InlineData(TitleSize.Big, "h2")]
+    [InlineData(TitleSize.Medium, "h3")]
+    [InlineData(TitleSize.Small, "h4")]
+    public async Task Title_UsesTagForSize(TitleSize size, string tag) =>
         Assert.Equal($"<{tag}>Hello</{tag}>", await Render(new TitleBlockModel { Title = "Hello", TitleSize = size }));
 
     [Fact]
