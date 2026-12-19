@@ -54,7 +54,7 @@ Nothing else is needed. Saving means sending the JSON to your server, for exampl
 }
 ```
 
-`OnModelUpdated` is raised after every keystroke in a field. If a request for each one is too much, save when the user presses a button, or wait a moment after the last change.
+`OnModelUpdated` is raised after every change: when the author leaves a text field, and while they type in the Markdown, SVG and rich text blocks. If a request for each change is too much, save when the user presses a button, or wait a moment after the last change.
 
 Everything the page needs, including the page's JSON, runs in the browser. Validate and authorize the request on the server, because anyone can call the endpoint without the editor. See [Security](./security.md).
 

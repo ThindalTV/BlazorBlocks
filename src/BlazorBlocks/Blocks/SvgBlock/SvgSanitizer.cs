@@ -4,14 +4,28 @@ using System.Xml.Linq;
 namespace BlazorBlocks.Blocks.SvgBlock;
 
 /// <summary>
-/// Makes untrusted SVG markup safe to emit inline into a page: removes scripts, event handlers,
-/// embedded foreign content and non-local references.
+/// Makes untrusted SVG markup safe to emit inline into a page: keeps only drawing elements, and removes event handlers,
+/// unsafe references and everything that isn't an element or text.
 /// </summary>
+/// <remarks>
+/// The markup is read as XML here, but as HTML by the browser. The two disagree on where comments, CDATA sections and
+/// processing instructions end, so any of those could hide markup from this class. That is why they are never kept.
+/// </remarks>
 internal static class SvgSanitizer
 {
-    private static readonly HashSet<string> BlockedElements = new(StringComparer.OrdinalIgnoreCase)
+    // An allowlist, because HTML elements such as form, base and meta also work when they are written inside an SVG.
+    // Left out on purpose: script, style and foreignObject, and set and animate, which can change a link after it was checked.
+    private static readonly HashSet<string> AllowedElements = new(StringComparer.OrdinalIgnoreCase)
     {
-        "script", "foreignObject", "iframe", "object", "embed", "style", "set", "animate",
+        "svg", "g", "defs", "symbol", "use", "switch", "view", "a", "title", "desc",
+        "path", "rect", "circle", "ellipse", "line", "polyline", "polygon", "image",
+        "text", "tspan", "textPath",
+        "linearGradient", "radialGradient", "stop", "pattern", "clipPath", "mask", "marker",
+        "animateTransform", "animateMotion", "mpath",
+        "filter", "feBlend", "feColorMatrix", "feComponentTransfer", "feComposite", "feConvolveMatrix", "feDiffuseLighting",
+        "feDisplacementMap", "feDistantLight", "feDropShadow", "feFlood", "feFuncA", "feFuncB", "feFuncG", "feFuncR",
+        "feGaussianBlur", "feImage", "feMerge", "feMergeNode", "feMorphology", "feOffset", "fePointLight",
+        "feSpecularLighting", "feSpotLight", "feTile", "feTurbulence",
     };
 
     /// <summary>
@@ -57,7 +71,22 @@ internal static class SvgSanitizer
 
     private static void Clean(XElement element)
     {
-        element.Elements().Where(e => BlockedElements.Contains(e.Name.LocalName)).Remove();
+        foreach (var node in element.Nodes().ToList())
+        {
+            switch (node)
+            {
+                case XElement child when AllowedElements.Contains(child.Name.LocalName):
+                    break;
+                case XCData cdata: // Also an XText, so it has to come first.
+                    cdata.ReplaceWith(new XText(cdata.Value));
+                    break;
+                case XText:
+                    break;
+                default:
+                    node.Remove();
+                    break;
+            }
+        }
 
         foreach (var attribute in element.Attributes().ToList())
         {
@@ -93,7 +122,10 @@ internal static class SvgSanitizer
 
         if (value.Contains("javascript:", StringComparison.OrdinalIgnoreCase)
             || name.Equals("style", StringComparison.OrdinalIgnoreCase)
-               && (value.Contains("url(", StringComparison.OrdinalIgnoreCase) || value.Contains("expression", StringComparison.OrdinalIgnoreCase)))
+               && (value.Contains("url(", StringComparison.OrdinalIgnoreCase)
+                   || value.Contains("expression", StringComparison.OrdinalIgnoreCase)
+                   || value.Contains('\\') // CSS escapes can spell url( in other ways.
+                   || value.Contains("/*", StringComparison.Ordinal)))
         {
             return false;
         }

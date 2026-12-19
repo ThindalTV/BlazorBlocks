@@ -35,12 +35,13 @@ Raw Text is meant for trusted authors. Everything in it is written to the page, 
 
 ### SVG
 
-The SVG block parses the markup as XML and removes:
+The SVG block parses the markup as XML. It keeps only a fixed list of drawing elements, such as shapes, text, gradients and filters, and removes:
 
-- `script`, `foreignObject`, `iframe`, `object`, `embed`, `style`, `set` and `animate` elements,
+- every other element, including `script`, `style`, `foreignObject`, `set`, `animate` and all HTML elements,
+- comments and processing instructions,
 - every attribute that starts with `on`,
 - `href` values other than `#id`, `http://`, `https://` and raster `data:image/` addresses,
-- attributes with `javascript:` in them, and `style` attributes with `url(` or `expression`.
+- attributes with `javascript:` in them, and `style` attributes with `url(`, `expression`, comments or escapes.
 
 DTDs are not processed. Markup that isn't a well-formed `<svg>` document is not published.
 

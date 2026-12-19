@@ -6,9 +6,7 @@ namespace BlazorBlocks.Customization;
 /// <typeparam name="T">The block model to edit.</typeparam>
 public abstract class BlockEditor<T> : ComponentBase, IDisposable where T : BaseBlockModel
 {
-    private static int _nextInstance;
-
-    private readonly string _idPrefix = $"bb-f{Interlocked.Increment(ref _nextInstance)}";
+    private readonly string _idPrefix = $"bb-f{BlockEditorIds.Next()}";
 
     private readonly CancellationTokenSource _disposal = new();
 
@@ -51,4 +49,15 @@ public abstract class BlockEditor<T> : ComponentBase, IDisposable where T : Base
         _disposal.Dispose();
         GC.SuppressFinalize(this);
     }
+}
+
+/// <summary>
+/// Numbers the block editors. A static field in <see cref="BlockEditor{T}"/> itself would exist once per block type,
+/// so editors of different blocks would get the same number.
+/// </summary>
+internal static class BlockEditorIds
+{
+    private static int _last;
+
+    public static int Next() => Interlocked.Increment(ref _last);
 }
