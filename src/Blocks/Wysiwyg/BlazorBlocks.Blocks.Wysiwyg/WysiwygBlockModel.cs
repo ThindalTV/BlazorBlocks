@@ -3,6 +3,7 @@ using BlazorBlocks.Customization;
 
 namespace BlazorBlocks.Blocks.Wysiwyg;
 
+/// <summary>The data of the rich text block. Saved with the type ID <c>bb.rich-text</c>.</summary>
 public class WysiwygBlockModel : BaseBlockModel
 {
     /// <summary>The HTML as authored in the editor. Sanitized when rendered, never emitted as-is.</summary>

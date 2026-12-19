@@ -4,8 +4,6 @@
   <PropertyGroup>
     <Deterministic>true</Deterministic>
     <IsPackable>false</IsPackable>
-    <!-- XML documentation is filled in by a later issue; don't warn about missing comments yet. -->
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
   <!-- CI builds: reproducible output, and warnings fail the build. Local builds stay relaxed. -->
