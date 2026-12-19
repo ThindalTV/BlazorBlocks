@@ -17,6 +17,8 @@ public static class WysiwygBlockBuilderExtensions
             options.Configure(configure);
         }
 
-        return builder.AddBlock<WysiwygBlockModel, WysiwygBlockEditor, WysiwygBlockRenderer>("bb.rich-text", "Rich text");
+        return builder.AddBlock<WysiwygBlockModel, WysiwygBlockEditor, WysiwygBlockRenderer>("bb.rich-text", "Rich text",
+            "A visual editor for formatted text: bold, lists, links and more.",
+            "_content/BlazorBlocks.Blocks.Wysiwyg/icons/rich-text.svg");
     }
 }

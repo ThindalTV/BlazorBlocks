@@ -8,7 +8,12 @@
 @implements IDisposable
 
 @code {
+    private static int _nextInstance;
+
     private readonly CancellationTokenSource _disposal = new();
+
+    // Makes the IDs that connect a block tile to its name and description unique, as a page has one dialog per column.
+    private readonly string _dialogId = $"bb-add-block{Interlocked.Increment(ref _nextInstance)}";
 
     [Parameter, EditorRequired]
     public required EditorColumnModel Model { get; set; }
@@ -117,15 +122,23 @@
 </div>
 
 <Dialog @bind-IsOpen="AddNewBlockDialogOpen" Title="Add new block" OnClose="() => { AddNewBlockDialogOpen = false; }">
-    <div class="bb-dialog-tiles">
+    <div class="bb-dialog-tiles bb-dialog-tiles--blocks">
         @foreach (var blockType in Editor.Configuration.Blocks)
         {
-            <button type="button" class="bb-dialog-tile" @onclick="() => AddBlock(blockType)">
+            var nameId = $"{_dialogId}-{blockType.TypeId}-name";
+            var descriptionId = $"{_dialogId}-{blockType.TypeId}-description";
+            var hasDescription = !string.IsNullOrWhiteSpace(blockType.Description);
+            <button type="button" class="bb-dialog-tile bb-dialog-tile--block" @onclick="() => AddBlock(blockType)"
+                    aria-labelledby="@nameId" aria-describedby="@(hasDescription ? descriptionId : null)">
                 @if (!string.IsNullOrEmpty(blockType.IconUrl))
                 {
                     <img class="bb-dialog-tile__image" src="@blockType.IconUrl" alt="" />
                 }
-                <span>@blockType.Name</span>
+                <span id="@nameId" class="bb-dialog-tile__name">@blockType.Name</span>
+                @if (hasDescription)
+                {
+                    <span id="@descriptionId" class="bb-dialog-tile__description">@blockType.Description</span>
+                }
             </button>
         }
     </div>

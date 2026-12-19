@@ -67,7 +67,7 @@ public sealed class ConfigurationTests : TestContext
     }
 
     private static string[] Tiles(IRenderedComponent<BlazorBlocksEditor> editor, string selector) =>
-        [.. editor.FindAll(selector).Select(b => b.TextContent.Trim())];
+        [.. editor.FindAll(selector).Select(b => (b.QuerySelector(".bb-dialog-tile__name") ?? b).TextContent.Trim())];
 
     [Fact]
     public void Default_HasAllBuiltInBlocksAndGroups()
