@@ -54,6 +54,26 @@ enum BlazorBlocks.Blocks.ButtonBlock.ButtonStyle
     Primary = 0
     Secondary = 1
 
+class BlazorBlocks.Blocks.DividerBlock.DividerBlockEditor : BlockEditor<DividerBlockModel>
+    DividerBlockEditor()
+
+class BlazorBlocks.Blocks.DividerBlock.DividerBlockModel : BaseBlockModel
+    DividerBlockModel()
+    DividerKind Kind { get; set; }
+    DividerSize Size { get; set; }
+
+class BlazorBlocks.Blocks.DividerBlock.DividerBlockRenderer : BlockRenderer<DividerBlockModel>
+    DividerBlockRenderer()
+
+enum BlazorBlocks.Blocks.DividerBlock.DividerKind
+    Line = 0
+    Space = 1
+
+enum BlazorBlocks.Blocks.DividerBlock.DividerSize
+    Large = 2
+    Medium = 1
+    Small = 0
+
 class BlazorBlocks.Blocks.ImageBlock.ImageBlockEditor : BlockEditor<ImageBlockModel>
     ImageBlockEditor()
 

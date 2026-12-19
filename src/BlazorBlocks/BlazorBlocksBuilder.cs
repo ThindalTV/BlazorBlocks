@@ -1,4 +1,5 @@
 using BlazorBlocks.Blocks.ButtonBlock;
+using BlazorBlocks.Blocks.DividerBlock;
 using BlazorBlocks.Blocks.ImageBlock;
 using BlazorBlocks.Blocks.QuoteBlock;
 using BlazorBlocks.Blocks.RawTextBlock;
@@ -104,7 +105,7 @@ public sealed class BlazorBlocksBuilder
         return this;
     }
 
-    /// <summary>Adds the built-in blocks: quote, title, image, SVG, raw text and button.</summary>
+    /// <summary>Adds the built-in blocks: quote, title, image, SVG, raw text, button and divider.</summary>
     public BlazorBlocksBuilder AddDefaultBlocks() =>
         AddBlock<QuoteBlockModel, QuoteBlockEditor, QuoteBlockRenderer>("bb.quote", "Quote")
             .AddBlock<TitleBlockModel, TitleBlockEditor, TitleBlockRenderer>("bb.title", "Title")
@@ -113,7 +114,9 @@ public sealed class BlazorBlocksBuilder
             .AddBlock<RawTextBlockModel, RawTextBlockEditor, RawTextBlockRenderer>("bb.raw-text", "Raw Text",
                 iconUrl: "https://icon-sets.iconify.design/logo-iconify.svg")
             .AddBlock<ButtonBlockModel, ButtonBlockEditor, ButtonBlockRenderer>("bb.button", "Button",
-                "A link that looks like a button.", "_content/BlazorBlocks/icons/button.svg");
+                "A link that looks like a button.", "_content/BlazorBlocks/icons/button.svg")
+            .AddBlock<DividerBlockModel, DividerBlockEditor, DividerBlockRenderer>("bb.divider", "Divider",
+                "A line or empty space between content.", "_content/BlazorBlocks/icons/divider.svg");
 
     /// <summary>Adds the built-in group layouts: one to four equal columns, 1+2, and 1+2 with a full-width column below.</summary>
     public BlazorBlocksBuilder AddDefaultGroups() =>

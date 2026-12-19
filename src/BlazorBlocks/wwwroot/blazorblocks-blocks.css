@@ -11,6 +11,12 @@
     --bb-button-block-secondary-border: #495057;
     --bb-button-block-radius: var(--bb-border-radius-md);
     --bb-button-block-padding: 0.6rem 1.25rem;
+
+    /* Divider block */
+    --bb-divider-block-color: #767676;
+    --bb-divider-block-space-small: var(--bb-spacing-md);
+    --bb-divider-block-space-medium: var(--bb-spacing-lg);
+    --bb-divider-block-space-large: var(--bb-spacing-xl);
 }
 
 /* Button block */
@@ -66,4 +72,39 @@
 .bb-button-block__link:focus-visible {
     outline: 3px solid var(--bb-color-focus-ring);
     outline-offset: 2px;
+}
+
+/* Divider block */
+.bb-divider-block {
+    display: block;
+    border: 0;
+    height: 0;
+}
+
+.bb-divider-block--line {
+    border-top: var(--bb-border-width) solid var(--bb-divider-block-color);
+}
+
+.bb-divider-block--line.bb-divider-block--small {
+    margin: var(--bb-divider-block-space-small) 0;
+}
+
+.bb-divider-block--line.bb-divider-block--medium {
+    margin: var(--bb-divider-block-space-medium) 0;
+}
+
+.bb-divider-block--line.bb-divider-block--large {
+    margin: var(--bb-divider-block-space-large) 0;
+}
+
+.bb-divider-block--space.bb-divider-block--small {
+    height: var(--bb-divider-block-space-small);
+}
+
+.bb-divider-block--space.bb-divider-block--medium {
+    height: var(--bb-divider-block-space-medium);
+}
+
+.bb-divider-block--space.bb-divider-block--large {
+    height: var(--bb-divider-block-space-large);
 }
