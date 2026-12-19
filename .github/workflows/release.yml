@@ -68,7 +68,15 @@ jobs:
       - name: Pack
         env:
           PROJECT: ${{ steps.info.outputs.project }}
-        run: dotnet pack "$PROJECT" -c Release --no-build -o artifacts
+          PACKAGE: ${{ steps.info.outputs.package }}
+        # An add-on is rebuilt against the BlazorBlocks package on NuGet, not the engine code in this commit.
+        # This fails if that version hasn't been published yet.
+        run: |
+          if [ "$PACKAGE" = "BlazorBlocks" ]; then
+            dotnet pack "$PROJECT" -c Release --no-build -o artifacts
+          else
+            dotnet pack "$PROJECT" -c Release -p:UsePublishedEngine=true -o artifacts
+          fi
 
       - name: Check the packed dependencies
         env:

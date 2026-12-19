@@ -19,7 +19,16 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!-- Lowest BlazorBlocks version this package works with. Used when releasing; see UsePublishedEngine. -->
+  <PropertyGroup>
+    <BlazorBlocksVersion>1.0.0-preview.1</BlazorBlocksVersion>
+  </PropertyGroup>
+
+  <!-- Releases build against the engine on NuGet, so this package can't rely on unreleased engine code. -->
+  <ItemGroup Condition="'$(UsePublishedEngine)' == 'true'">
+    <PackageReference Include="BlazorBlocks" Version="$(BlazorBlocksVersion)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsePublishedEngine)' != 'true'">
     <ProjectReference Include="..\..\..\BlazorBlocks\BlazorBlocks.csproj" />
   </ItemGroup>
 
