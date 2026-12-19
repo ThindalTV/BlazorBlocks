@@ -3,6 +3,7 @@ using BlazorBlocks.Customization;
 
 namespace BlazorBlocks.Blocks.QuoteBlock;
 
+/// <summary>The data of the Quote block. Saved with the type ID <c>bb.quote</c>.</summary>
 public class QuoteBlockModel : BaseBlockModel
 {
     /// <summary>The quoted text. Line breaks are kept when the block is rendered.</summary>

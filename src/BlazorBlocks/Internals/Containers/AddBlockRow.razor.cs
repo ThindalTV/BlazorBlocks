@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Components;
 
 namespace BlazorBlocks.Internals.Containers;
 
+/// <summary>The button between groups or blocks that adds a new one, and the place where a dragged item is dropped.</summary>
+/// <remarks>Public only because the editor's Razor components are.</remarks>
 public partial class AddBlockRow : IDisposable
 {
     private readonly CancellationTokenSource _disposal = new();
@@ -21,20 +23,26 @@ public partial class AddBlockRow : IDisposable
     private Action<bool>? _dragGroupChanged;
     private Action<bool>? _dragBlockChanged;
 
+    /// <summary>The position that a new or dropped item gets.</summary>
     [Parameter, EditorRequired] public required int Index { get; set; }
+    /// <summary>Whether this row adds groups or blocks.</summary>
     [Parameter, EditorRequired] public required DragObjectType ObjectType { get; set; }
     /// <summary>The column the blocks are added to, or null when adding groups.</summary>
     [Parameter] public EditorColumnModel? Column { get; set; }
 
+    /// <summary>The editor that the row is in.</summary>
     [CascadingParameter] public required BlazorBlocksEditor Editor { get; set; }
 
+    /// <summary>Raised with <see cref="Index"/> when the add button is used.</summary>
     [Parameter] public EventCallback<int> OnClicked { get; set; }
+    /// <summary>Raised when something is dropped on the row.</summary>
     [Parameter] public EventCallback<ObjectDroppedResult> OnDropped { get; set; }
 
     private string Label => Column is not null
         ? $"{_text} to {DocumentOperations.ColumnName(Editor.Model, Column)}, position {Index + 1}"
         : $"{_text} at position {Index + 1}";
 
+    /// <inheritdoc />
     protected override void OnInitialized()
     {
         _dragBlockChanged = (dragging) => DragChanged(dragging, DragObjectType.Block);
@@ -53,6 +61,7 @@ public partial class AddBlockRow : IDisposable
         base.OnInitialized();
     }
 
+    /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (Editor.TakeFocusRequest(new FocusRequest(Column, EditorControl.Add, Index)))
@@ -61,6 +70,7 @@ public partial class AddBlockRow : IDisposable
         }
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         _disposal.Cancel();

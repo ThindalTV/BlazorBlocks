@@ -1,5 +1,9 @@
 namespace BlazorBlocks.Blocks.Wysiwyg;
 
+/// <summary>
+/// Settings of the rich text block. Set them in the callback of <see cref="WysiwygBlockBuilderExtensions.AddWysiwygBlock"/>;
+/// each editor configuration has its own.
+/// </summary>
 public class WysiwygBlockOptions
 {
     /// <summary>

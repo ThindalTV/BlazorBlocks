@@ -10,6 +10,7 @@ namespace BlazorBlocks.Customization;
 /// <typeparam name="T">The block model to render.</typeparam>
 public abstract class BlockRenderer<T> : ComponentBase where T : BaseBlockModel
 {
+    /// <summary>The block to render.</summary>
     [Parameter, EditorRequired]
     public required T Model { get; set; }
 }

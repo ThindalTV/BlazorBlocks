@@ -14,9 +14,12 @@ public enum ImageSourceMode
     Embedded = 1,
 }
 
+/// <summary>The data of the Image block. Saved with the type ID <c>bb.image</c>.</summary>
 public class ImageBlockModel : BaseBlockModel
 {
+    /// <summary>Whether the image is loaded from an address or stored inside the block.</summary>
     public ImageSourceMode Source { get; set; } = ImageSourceMode.Url;
+    /// <summary>The address of the image. Used when <see cref="Source"/> is <see cref="ImageSourceMode.Url"/>.</summary>
     public string? ImageUrl { get; set; }
 
     /// <summary>The image bytes as base64. Only used when <see cref="Source"/> is <see cref="ImageSourceMode.Embedded"/>.</summary>
@@ -37,6 +40,7 @@ public class ImageBlockModel : BaseBlockModel
     /// </summary>
     public string? LinkUrl { get; set; }
 
+    /// <summary>The height of the image in pixels, or null to use the image's own height.</summary>
     public int? Height { get; set; }
 
     /// <summary>The value for the <c>src</c> attribute, or null when the block has no usable image.</summary>

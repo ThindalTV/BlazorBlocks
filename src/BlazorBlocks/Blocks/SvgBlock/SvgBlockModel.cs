@@ -3,6 +3,7 @@ using BlazorBlocks.Customization;
 
 namespace BlazorBlocks.Blocks.SvgBlock;
 
+/// <summary>The data of the SVG block: an inline vector graphic. Saved with the type ID <c>bb.svg</c>.</summary>
 public class SvgBlockModel : BaseBlockModel
 {
     /// <summary>SVG files larger than this are rejected by the editor.</summary>

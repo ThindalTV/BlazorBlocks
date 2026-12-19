@@ -40,7 +40,7 @@ Blocks that need a third-party dependency belong in their own `BlazorBlocks.Bloc
 
 ## Adding a block
 
-A block is a model, an editor component and a renderer component, registered with `AddBlock<TModel, TEditor, TRenderer>` and a type ID that never changes. An add-on package wraps that call in an extension method on `BlazorBlocksBuilder`. The [README](./README.md#writing-a-custom-block) has an example, and the Markdown package is a small real one.
+A block is a model, an editor component and a renderer component, registered with `AddBlock<TModel, TEditor, TRenderer>` and a type ID that never changes. An add-on package wraps that call in an extension method on `BlazorBlocksBuilder`. The [custom blocks page](./docs/custom-blocks.md) has an example, and the Markdown package is a small real one.
 
 A new block needs tests before it is merged:
 
