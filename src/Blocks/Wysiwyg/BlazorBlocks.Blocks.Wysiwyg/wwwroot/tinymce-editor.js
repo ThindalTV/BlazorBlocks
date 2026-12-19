@@ -157,6 +157,7 @@ export async function create(host, dotNetRef, html, options) {
     let editor = null;
     let sender = null;
     let disposed = false;
+    let outside = [];
     const getContent = () => editor ? editor.getContent() : content;
 
     async function start() {
@@ -172,6 +173,8 @@ export async function create(host, dotNetRef, html, options) {
         }
 
         editor = created;
+        outside = [...document.querySelectorAll('head > link[id^="mce-"], body > .tox-tinymce-aux')]
+            .map(node => ({ node, parent: node.parentNode }));
         sender ??= createSender(
             (part, index, count) => dotNetRef.invokeMethodAsync('OnContentChanged', part, index, count),
             getContent,
@@ -196,15 +199,27 @@ export async function create(host, dotNetRef, html, options) {
 
     await start();
 
-    // Before Blazor hears about the click, whatever it is on. Covers changes that were lost with the connection.
-    const onClick = () => sender?.pushUnconfirmed();
-    window.addEventListener('click', onClick, true);
+    // Before Blazor hears that the user has clicked something or closed a dialog with Escape, as that may save the page or
+    // remove this editor. Also covers changes that were lost with the connection.
+    const onAction = () => sender?.pushUnconfirmed();
+    const actions = ['click', 'cancel'];
+    actions.forEach(type => window.addEventListener(type, onAction, true));
+
+    // Enhanced navigation to the same page keeps the editor, but removes everything that the server's HTML doesn't have:
+    // TinyMCE's style sheet and the element that its menus are shown in. Blazor only has this event in a Blazor Web App.
+    const restoreOutside = () => {
+        if (host.isConnected) {
+            outside.filter(({ node }) => !node.isConnected).forEach(({ node, parent }) => parent.appendChild(node));
+        }
+    };
+    window.Blazor?.addEventListener?.('enhancedload', restoreOutside);
 
     return {
         dispose() {
             disposed = true;
+            window.Blazor?.removeEventListener?.('enhancedload', restoreOutside);
             sender?.stop();
-            window.removeEventListener('click', onClick, true);
+            actions.forEach(type => window.removeEventListener(type, onAction, true));
             editor?.remove();
             host.replaceChildren();
         }
