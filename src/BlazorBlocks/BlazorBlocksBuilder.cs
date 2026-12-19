@@ -15,6 +15,8 @@ namespace BlazorBlocks;
 /// </summary>
 public sealed class BlazorBlocksBuilder
 {
+    private const string IconPath = "_content/BlazorBlocks/icons/";
+
     private readonly List<BlockRegistration> _blocks = [];
     private readonly List<GroupRegistration> _groups = [];
     private readonly EditorConfigurationRegistry _registry;
@@ -48,8 +50,11 @@ public sealed class BlazorBlocksBuilder
     /// A prefix of your own avoids clashes; <c>bb.</c> is used by the blocks that come with BlazorBlocks.
     /// </param>
     /// <param name="name">The name shown in the editor.</param>
-    /// <param name="description">A short explanation of what the block is for.</param>
-    /// <param name="iconUrl">The address of the block's icon.</param>
+    /// <param name="description">A short explanation of what the block is for, shown below its name in the "Add new block" dialog.</param>
+    /// <param name="iconUrl">
+    /// The address of the block's icon, shown in the "Add new block" dialog. Use a path inside your own package, such as
+    /// <c>_content/Acme.Blocks/icons/product.svg</c>, not another website. It is shown as an image, so it cannot use <c>currentColor</c>.
+    /// </param>
     /// <exception cref="InvalidOperationException">
     /// The type ID is used for another model, or the model has another type ID, in this or another configuration.
     /// </exception>
@@ -105,12 +110,21 @@ public sealed class BlazorBlocksBuilder
 
     /// <summary>Adds the built-in blocks: quote, title, image, SVG and raw text.</summary>
     public BlazorBlocksBuilder AddDefaultBlocks() =>
-        AddBlock<QuoteBlockModel, QuoteBlockEditor, QuoteBlockRenderer>("bb.quote", "Quote")
-            .AddBlock<TitleBlockModel, TitleBlockEditor, TitleBlockRenderer>("bb.title", "Title")
-            .AddBlock<ImageBlockModel, ImageBlockEditor, ImageBlockRenderer>("bb.image", "Image")
-            .AddBlock<SvgBlockModel, SvgBlockEditor, SvgBlockRenderer>("bb.svg", "SVG")
+        AddBlock<QuoteBlockModel, QuoteBlockEditor, QuoteBlockRenderer>("bb.quote", "Quote",
+                "A highlighted quotation.",
+                IconPath + "quote.svg")
+            .AddBlock<TitleBlockModel, TitleBlockEditor, TitleBlockRenderer>("bb.title", "Title",
+                "A heading, in one of several sizes.",
+                IconPath + "title.svg")
+            .AddBlock<ImageBlockModel, ImageBlockEditor, ImageBlockRenderer>("bb.image", "Image",
+                "A picture, with alternative text for screen readers.",
+                IconPath + "image.svg")
+            .AddBlock<SvgBlockModel, SvgBlockEditor, SvgBlockRenderer>("bb.svg", "SVG",
+                "An inline vector graphic, written as SVG markup.",
+                IconPath + "svg.svg")
             .AddBlock<RawTextBlockModel, RawTextBlockEditor, RawTextBlockRenderer>("bb.raw-text", "Raw Text",
-                iconUrl: "https://icon-sets.iconify.design/logo-iconify.svg");
+                "Text or HTML. HTML is published exactly as written, so only trusted authors should use it.",
+                IconPath + "raw-text.svg");
 
     /// <summary>Adds the built-in group layouts: one to four equal columns, 1+2, and 1+2 with a full-width column below.</summary>
     public BlazorBlocksBuilder AddDefaultGroups() =>
