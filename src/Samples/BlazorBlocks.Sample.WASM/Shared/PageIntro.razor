@@ -1,0 +1,15 @@
+<div class="intro">
+    <h1>@Title</h1>
+    <div class="intro__text">@ChildContent</div>
+    @if (Docs is not null)
+    {
+        <p><a href="@Docs" target="_blank" rel="noopener">@DocsText<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Docs { get; set; }
+    [Parameter] public string DocsText { get; set; } = "Read the documentation";
+}

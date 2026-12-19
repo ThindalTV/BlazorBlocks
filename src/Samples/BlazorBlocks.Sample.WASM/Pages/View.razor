@@ -1,0 +1,56 @@
+@page "/view"
+@implements IDisposable
+@inject DemoPage Demo
+
+<PageTitle>Saved page - BlazorBlocks demo</PageTitle>
+
+<PageIntro Title="Show a saved page" Docs="https://github.com/ThindalTV/BlazorBlocks#readme" DocsText="Read about BlazorBlocksView">
+    Visitors of your site don't need the editor. <code>BlazorBlocksView</code> shows a saved page as plain HTML.
+    This is the copy from the <a href="saving">Saving and loading</a> page.
+</PageIntro>
+
+@if (_loading)
+{
+    <p role="status">Loading the saved page...</p>
+}
+else if (_page is null)
+{
+    <p class="status">Nothing is saved yet. Save a page on the <a href="saving">Saving and loading</a> page first.</p>
+}
+else
+{
+    <article class="panel panel--page" aria-label="The saved page">
+        <div class="panel__body">
+            <BlazorBlocksView Model="_page" />
+        </div>
+    </article>
+}
+
+@code {
+    private readonly CancellationTokenSource _disposed = new();
+    private BlazorBlocksModel? _page;
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (await Demo.GetSaved(_disposed.Token) is { } json)
+            {
+                _page = Demo.Parse(json);
+            }
+        }
+        catch (Exception e) when (e is JSException or BlazorBlocksFormatException)
+        {
+            _page = null;
+        }
+
+        _loading = false;
+    }
+
+    public void Dispose()
+    {
+        _disposed.Cancel();
+        _disposed.Dispose();
+    }
+}

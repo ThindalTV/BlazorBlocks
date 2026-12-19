@@ -1,0 +1,128 @@
+@page "/saving"
+@implements IDisposable
+@inject DemoPage Demo
+
+<PageTitle>Saving and loading - BlazorBlocks demo</PageTitle>
+
+<PageIntro Title="Save and load a page" Docs="https://github.com/ThindalTV/BlazorBlocks/blob/main/docs/json-format.md" DocsText="Read about the JSON format">
+    A page is plain JSON, so storing it is up to your app. Here it goes in this browser's local storage.
+    The <a href="view">Saved page</a> shows the saved copy.
+</PageIntro>
+
+<div class="toolbar" role="group" aria-label="Page actions">
+    <button type="button" class="bb-button bb-button--primary" @onclick="Save">Save in this browser</button>
+    <button type="button" class="bb-button bb-button--secondary" @onclick="Load">Load the saved page</button>
+    <button type="button" class="bb-button bb-button--secondary" @onclick="StartOver">Start over</button>
+    <button type="button" class="bb-button bb-button--secondary" @onclick="DeleteSaved">Delete the saved copy</button>
+</div>
+<p role="status" class="status">@_status</p>
+<p role="alert" class="error">@_error</p>
+
+<div class="workspace">
+    <section class="panel" aria-labelledby="editor-title">
+        <h2 id="editor-title" class="panel__title">Editor</h2>
+        <div class="panel__body">
+            <BlazorBlocksEditor Model="Demo.Model" OnModelUpdated="Update" />
+        </div>
+    </section>
+
+    <section class="panel" aria-labelledby="json-title">
+        <h2 id="json-title" class="panel__title">JSON</h2>
+        <div class="panel__body">
+            <label for="json" class="visually-hidden">The page as JSON</label>
+            <textarea id="json" class="json" rows="20" @bind="_json"></textarea>
+            <p><button type="button" class="bb-button bb-button--secondary" @onclick="ApplyJson">Load this JSON</button></p>
+        </div>
+    </section>
+</div>
+
+@code {
+    private readonly CancellationTokenSource _disposed = new();
+    private string _json = "";
+    private string? _status;
+    private string? _error;
+
+    protected override void OnInitialized() => Update();
+
+    private void Update() => _json = Demo.Json;
+
+    private async Task Save()
+    {
+        await Run(async () =>
+        {
+            await Demo.Save(_disposed.Token);
+            _status = "Saved in this browser.";
+        });
+    }
+
+    private async Task Load()
+    {
+        await Run(async () =>
+        {
+            if (await Demo.GetSaved(_disposed.Token) is { } json)
+            {
+                Demo.Replace(json);
+                Update();
+                _status = "Loaded the saved page.";
+            }
+            else
+            {
+                _status = "Nothing is saved yet.";
+            }
+        });
+    }
+
+    private async Task DeleteSaved()
+    {
+        await Run(async () =>
+        {
+            await Demo.DeleteSaved(_disposed.Token);
+            _status = "Deleted the saved copy.";
+        });
+    }
+
+    private void StartOver()
+    {
+        Demo.StartOver();
+        Update();
+        _error = null;
+        _status = "Back to the starting page. The saved copy is unchanged.";
+    }
+
+    private void ApplyJson()
+    {
+        try
+        {
+            Demo.Replace(_json);
+            Update();
+            _error = null;
+            _status = "Loaded the JSON.";
+        }
+        catch (BlazorBlocksFormatException e)
+        {
+            _status = null;
+            _error = "That is not a saved page: " + e.Message;
+        }
+    }
+
+    // Local storage can be off, for example in some private windows.
+    private async Task Run(Func<Task> action)
+    {
+        _error = null;
+        try
+        {
+            await action();
+        }
+        catch (JSException)
+        {
+            _status = null;
+            _error = "This browser does not let the page use local storage.";
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed.Cancel();
+        _disposed.Dispose();
+    }
+}

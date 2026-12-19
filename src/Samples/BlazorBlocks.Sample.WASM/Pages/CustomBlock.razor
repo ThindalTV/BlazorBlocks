@@ -1,0 +1,50 @@
+@page "/custom-block"
+@inject BlazorBlocksService Blocks
+
+<PageTitle>Custom block - BlazorBlocks demo</PageTitle>
+
+<PageIntro Title="Add your own block" Docs="https://github.com/ThindalTV/BlazorBlocks#writing-a-custom-block" DocsText="Read how to write a custom block">
+    A block is a model, an editor and a renderer, registered with one line. Use "Add new block" and choose
+    <strong>Note</strong>, with its own icon.
+</PageIntro>
+
+<div class="workspace">
+    <section class="panel" aria-labelledby="editor-title">
+        <h2 id="editor-title" class="panel__title">Editor</h2>
+        <div class="panel__body">
+            <BlazorBlocksEditor Model="_page" OnModelUpdated="Update" />
+        </div>
+    </section>
+
+    <section class="panel" aria-labelledby="preview-title">
+        <h2 id="preview-title" class="panel__title">Live preview</h2>
+        <div class="panel__body">
+            <BlazorBlocksView Model="_page" />
+        </div>
+    </section>
+</div>
+
+<section class="panel" aria-labelledby="code-title">
+    <h2 id="code-title" class="panel__title">Registration</h2>
+    <div class="panel__body">
+        <p>In <code>Program.cs</code>:</p>
+        <pre><code>builder.Services.AddBlazorBlocks()
+    .AddBlock&lt;SampleBlockModel, SampleBlockEditor, SampleBlockRenderer&gt;(
+        "acme.sample", "Note", "A highlighted note.", "icons/note.svg");</code></pre>
+        <p>
+            Source:
+            <a href="https://github.com/ThindalTV/BlazorBlocks/blob/main/src/Samples/BlazorBlocks.Sample.WASM/CustomBlocks/SampleBlock/SampleBlockModel.cs">model</a>,
+            <a href="https://github.com/ThindalTV/BlazorBlocks/blob/main/src/Samples/BlazorBlocks.Sample.WASM/CustomBlocks/SampleBlock/SampleBlockEditor.razor">editor</a> and
+            <a href="https://github.com/ThindalTV/BlazorBlocks/blob/main/src/Samples/BlazorBlocks.Sample.WASM/CustomBlocks/SampleBlock/SampleBlockRenderer.razor">renderer</a>.
+        </p>
+    </div>
+</section>
+
+@code {
+    private BlazorBlocksModel _page = null!;
+
+    protected override void OnInitialized() => _page = Blocks.Load(StarterPage.CustomBlock);
+
+    // The editor calls this after every change, which also refreshes the preview.
+    private void Update() { }
+}

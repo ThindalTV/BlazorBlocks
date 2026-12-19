@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found - BlazorBlocks</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/BlazorBlocks/style.css">
+  <script>
+    // GitHub Pages serves this file for every address that has no file, for the whole site.
+    // Addresses inside the demo are single-page app routes, so hand them to the demo, which puts the address back.
+    (function () {
+      var demo = "/BlazorBlocks/demo/";
+      if (location.pathname.indexOf(demo) === 0) {
+        location.replace(demo + "?p=" + encodeURIComponent(location.pathname.slice(demo.length) + location.search) + location.hash);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/BlazorBlocks/">BlazorBlocks</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>Page not found</h1>
+        <p class="lead">There is nothing at this address.</p>
+        <p>
+          <a class="button primary" href="/BlazorBlocks/">Go to the home page</a>
+          <a class="button" href="/BlazorBlocks/demo/">Try the demo</a>
+        </p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
