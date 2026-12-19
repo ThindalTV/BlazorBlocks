@@ -30,8 +30,8 @@ public class EditorsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Image_Embedded_WithoutData_RendersPlaceholder() =>
-        Assert.Equal("No image",
+    public async Task Image_Embedded_WithoutData_RendersNothing() =>
+        Assert.Equal("",
             await _renderer.RenderBlockAsync(new ImageBlockModel { Source = ImageSourceMode.Embedded, ImageUrl = "ignored.png" }));
 
     [Fact]
@@ -51,7 +51,7 @@ public class EditorsTests : IAsyncLifetime
 
     [Fact]
     public async Task Image_Embedded_RejectsNonImageContentTypeAtRenderTime() =>
-        Assert.Equal("No image", await _renderer.RenderBlockAsync(new ImageBlockModel
+        Assert.Equal("", await _renderer.RenderBlockAsync(new ImageBlockModel
         {
             Source = ImageSourceMode.Embedded,
             EmbeddedContentType = "text/html",
@@ -113,10 +113,10 @@ public class EditorsTests : IAsyncLifetime
     [InlineData("not xml")]
     [InlineData("<html><body/></html>")]
     [InlineData("<svg><unclosed></svg>")]
-    public async Task Svg_Invalid_RendersErrorMessage(string markup)
+    public async Task Svg_Invalid_RendersNothing(string markup)
     {
         var html = await _renderer.RenderBlockAsync(new SvgBlockModel { Markup = markup });
-        Assert.StartsWith("""<div class="bb-svg bb-svg--invalid" role="alert">Invalid SVG: """, html);
+        Assert.Equal("", html);
     }
 
     [Fact]

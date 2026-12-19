@@ -69,10 +69,10 @@ public class RenderGoldenTests : IAsyncLifetime
     // ---- Image ----
 
     [Fact]
-    public async Task Image_NoUrl_RendersPlaceholderText()
+    public async Task Image_NoUrl_RendersNothing()
     {
-        Assert.Equal("No image", await Render(new ImageBlockModel()));
-        Assert.Equal("No image", await Render(new ImageBlockModel { ImageUrl = "" }));
+        Assert.Equal("", await Render(new ImageBlockModel()));
+        Assert.Equal("", await Render(new ImageBlockModel { ImageUrl = "" }));
     }
 
     [Fact]

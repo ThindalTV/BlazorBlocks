@@ -4,21 +4,21 @@
 
 <h3>Image</h3>
 <div class="bb-field">
-    <label class="bb-field__label" for="imageSource">Image source</label>
-    <select id="imageSource" @bind="Model.Source" @bind:after="OnValuesChanged">
+    <label class="bb-field__label" for="@FieldId("source")">Image source</label>
+    <select id="@FieldId("source")" @bind="Model.Source" @bind:after="OnValuesChanged">
         <option value="@ImageSourceMode.Url">Url</option>
         <option value="@ImageSourceMode.Embedded">Upload (embedded as base64)</option>
     </select>
 </div>
 <div class="bb-field">
-	<label class="bb-field__label" for="imageHeight">Image height</label>
-    <input type="number" id="imageHeight" @bind="Model.Height" @bind:after="OnValuesChanged" />
+	<label class="bb-field__label" for="@FieldId("height")">Image height</label>
+    <input type="number" id="@FieldId("height")" @bind="Model.Height" @bind:after="OnValuesChanged" />
 </div>
 @if (Model.Source == ImageSourceMode.Embedded)
 {
     <div class="bb-field">
-        <label class="bb-field__label" for="imageFile">Image file</label>
-        <InputFile id="imageFile" OnChange="OnFileSelected" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" />
+        <label class="bb-field__label" for="@FieldId("file")">Image file</label>
+        <InputFile id="@FieldId("file")" OnChange="OnFileSelected" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" />
         @if (_error is not null)
         {
             <div class="bb-field__error" role="alert">@_error</div>
@@ -32,14 +32,18 @@
 else
 {
     <div class="bb-field">
-        <label class="bb-field__label" for="imageSrc">Image Url</label>
-        <input type="text" id="imageSrc" @bind="Model.ImageUrl" @bind:after="OnValuesChanged" />
+        <label class="bb-field__label" for="@FieldId("url")">Image Url</label>
+        <input type="text" id="@FieldId("url")" @bind="Model.ImageUrl" @bind:after="OnValuesChanged" />
     </div>
 }
 <div class="bb-field">
-    <label class="bb-field__label" for="imageAlt">Image Alt</label>
-    <input type="text" id="imageAlt" @bind="Model.AltText" @bind:after="OnValuesChanged" />
+    <label class="bb-field__label" for="@FieldId("alt")">Image Alt</label>
+    <input type="text" id="@FieldId("alt")" @bind="Model.AltText" @bind:after="OnValuesChanged" />
 </div>
+@if (Model.ResolvedSource is null && _error is null)
+{
+    <div class="bb-field__hint" role="status">No image has been chosen yet. Nothing is shown on the page until you add one.</div>
+}
 @code {
     private string? _error;
 
