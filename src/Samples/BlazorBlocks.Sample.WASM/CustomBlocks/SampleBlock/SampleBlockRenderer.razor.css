@@ -1,0 +1,15 @@
+.note {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border-left: 6px solid var(--note-color);
+    border-radius: 0 6px 6px 0;
+    background: var(--note-bg);
+    color: #1c1b22;
+}
+
+.note--info { --note-color: #1b6ec2; --note-bg: #eaf2fb; }
+.note--tip { --note-color: #1f7a43; --note-bg: #e8f5ec; }
+.note--warning { --note-color: #b25e00; --note-bg: #fff3df; }
+
+.note__title { display: block; }
+.note__text { margin: 0.25rem 0 0; }

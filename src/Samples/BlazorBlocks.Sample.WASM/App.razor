@@ -1,12 +1,15 @@
-﻿<Router AppAssembly="@typeof(App).Assembly">
+<Router AppAssembly="@typeof(App).Assembly">
     <Found Context="routeData">
         <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
         <FocusOnNavigate RouteData="@routeData" Selector="h1" />
     </Found>
     <NotFound>
-        <PageTitle>Not found</PageTitle>
+        <PageTitle>Not found - BlazorBlocks demo</PageTitle>
         <LayoutView Layout="@typeof(MainLayout)">
-            <p role="alert">Sorry, there's nothing at this address.</p>
+            <div class="intro">
+                <h1>Nothing here</h1>
+                <p>There is no demo page at this address. <a href="">Back to the editor</a>.</p>
+            </div>
         </LayoutView>
     </NotFound>
 </Router>
