@@ -1,9 +1,9 @@
-﻿@using BlazorBlocks.Customization
+@using BlazorBlocks.Customization
 
 @inherits BlockEditor<TitleBlockModel>
-<div>
-    <label for="titleSize">Title Size</label>
-    <select class="title-control" @onchange="TitleSizeChanged" id="titleSize">
+<div class="bb-field">
+    <label class="bb-field__label" for="@FieldId("size")">Title size</label>
+    <select id="@FieldId("size")" @onchange="TitleSizeChanged">
         @foreach (TitleSizeEnum size in Enum.GetValues(typeof(TitleSizeEnum)))
         {
             var selected = size == Model.TitleSize;
@@ -13,10 +13,9 @@
     </select>
 </div>
 
-<div>
-    <label for="titleText">Title Text</label>
-    <input class="title-control" id="titleText" style="width: 100%; height: 7rem; text-align: center; font-size: 4rem;"
-           @bind="@Model.Title" @bind:after="OnValuesChanged" />
+<div class="bb-field">
+    <label class="bb-field__label" for="@FieldId("text")">Title text</label>
+    <input class="bb-title-editor__input" id="@FieldId("text")" @bind="@Model.Title" @bind:after="OnValuesChanged" />
 </div>
 
 @code {
