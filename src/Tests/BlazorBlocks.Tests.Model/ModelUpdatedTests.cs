@@ -140,7 +140,7 @@ public class ModelUpdatedTests : TestContext
         var editor = RenderEditor(model);
 
         editor.Find(".bb-draggable--block .bb-draggable__handle").TriggerEvent("ondragstart", new DragEventArgs());
-        editor.FindAll(".bb-editor__column")[1].QuerySelector(".bb-editor__add-row")!.TriggerEvent("ondrop", new DragEventArgs());
+        editor.FindAll(".bb-editor__column").Skip(1).First().QuerySelector(".bb-editor__add-row")!.TriggerEvent("ondrop", new DragEventArgs());
 
         Assert.Empty(model.Groups[0].Columns[0].Blocks);
         Assert.Same(block, model.Groups[0].Columns[1].Blocks[0]);
