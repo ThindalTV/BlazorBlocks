@@ -36,6 +36,49 @@ sealed class BlazorBlocks.BlazorBlocksView : ComponentBase
     [Parameter] String Name { get; set; }
     [Parameter] required BlazorBlocksModel Model { get; set; }
 
+enum BlazorBlocks.Blocks.ButtonBlock.ButtonAlignment
+    Center = 1
+    Left = 0
+    Right = 2
+
+class BlazorBlocks.Blocks.ButtonBlock.ButtonBlockEditor : BlockEditor<ButtonBlockModel>
+    ButtonBlockEditor()
+
+class BlazorBlocks.Blocks.ButtonBlock.ButtonBlockModel : BaseBlockModel
+    Boolean OpenInNewTab { get; set; }
+    ButtonAlignment Alignment { get; set; }
+    ButtonBlockModel()
+    ButtonStyle Style { get; set; }
+    String Text { get; set; }
+    String Url { get; set; }
+
+class BlazorBlocks.Blocks.ButtonBlock.ButtonBlockRenderer : BlockRenderer<ButtonBlockModel>
+    ButtonBlockRenderer()
+
+enum BlazorBlocks.Blocks.ButtonBlock.ButtonStyle
+    Primary = 0
+    Secondary = 1
+
+class BlazorBlocks.Blocks.DividerBlock.DividerBlockEditor : BlockEditor<DividerBlockModel>
+    DividerBlockEditor()
+
+class BlazorBlocks.Blocks.DividerBlock.DividerBlockModel : BaseBlockModel
+    DividerBlockModel()
+    DividerKind Kind { get; set; }
+    DividerSize Size { get; set; }
+
+class BlazorBlocks.Blocks.DividerBlock.DividerBlockRenderer : BlockRenderer<DividerBlockModel>
+    DividerBlockRenderer()
+
+enum BlazorBlocks.Blocks.DividerBlock.DividerKind
+    Line = 0
+    Space = 1
+
+enum BlazorBlocks.Blocks.DividerBlock.DividerSize
+    Large = 2
+    Medium = 1
+    Small = 0
+
 class BlazorBlocks.Blocks.ImageBlock.ImageBlockEditor : BlockEditor<ImageBlockModel>
     ImageBlockEditor()
 

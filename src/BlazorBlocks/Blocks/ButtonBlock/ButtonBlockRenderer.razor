@@ -1,0 +1,5 @@
+@inherits BlazorBlocks.Customization.BlockRenderer<ButtonBlockModel>
+@if (SafeLink.Clean(Model.Url) is { } href && !string.IsNullOrWhiteSpace(Model.Text))
+{
+    <div class="bb-button-block bb-button-block--@Model.Alignment.ToString().ToLowerInvariant()"><a class="bb-button-block__link bb-button-block__link--@Model.Style.ToString().ToLowerInvariant()" href="@href" target="@(Model.OpenInNewTab ? "_blank" : null)" rel="@(Model.OpenInNewTab ? "noopener" : null)">@Model.Text</a></div>
+}

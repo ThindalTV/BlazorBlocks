@@ -1,3 +1,5 @@
+using BlazorBlocks.Blocks.ButtonBlock;
+using BlazorBlocks.Blocks.DividerBlock;
 using BlazorBlocks.Blocks.ImageBlock;
 using BlazorBlocks.Blocks.QuoteBlock;
 using BlazorBlocks.Blocks.RawTextBlock;
@@ -40,6 +42,9 @@ public sealed class BlazorBlocksViewTests : TestContext
         new ImageBlockModel { Source = ImageSourceMode.Embedded, EmbeddedContentType = "image/png", EmbeddedData = "AAAA" },
         new SvgBlockModel { Markup = """<svg xmlns="http://www.w3.org/2000/svg"><circle r="4"/></svg>""", AltText = "dot" },
         new RawTextBlockModel { Content = "Some <b>raw</b> text" },
+        new ButtonBlockModel { Text = "Go", Url = "/start", OpenInNewTab = true },
+        new DividerBlockModel(),
+        new DividerBlockModel { Kind = DividerKind.Space, Size = DividerSize.Large },
     ];
 
     private static EditorGroupModel Group(string layoutId, params BaseBlockModel[] blocks)

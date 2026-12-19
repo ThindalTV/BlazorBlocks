@@ -40,7 +40,7 @@ public sealed class ConfigurationTests : TestContext
         protected override void BuildRenderTree(RenderTreeBuilder builder) => builder.AddMarkupContent(0, "<i>other quote editor</i>");
     }
 
-    private static readonly string[] BuiltInBlocks = ["Quote", "Title", "Image", "SVG", "Raw Text"];
+    private static readonly string[] BuiltInBlocks = ["Quote", "Title", "Image", "SVG", "Raw Text", "Button", "Divider"];
 
     public ConfigurationTests() => JSInterop.Mode = JSRuntimeMode.Loose;
 
