@@ -14,7 +14,7 @@ The work to 1.0 is tracked as GitHub issues, grouped in milestones: <https://git
 
 ## Decisions
 
-- **Names.** The engine is `BlazorBlocks`. Add-on blocks that bring third-party dependencies are separate packages named `BlazorBlocks.Blocks.*` (Markdown and rich text today). No `Thindal.*` prefix.
+- **Names.** The engine is `BlazorBlocks`. Add-on blocks that bring third-party dependencies are separate packages named `BlazorBlocks.Blocks.*` (Markdown and rich text today).
 - **Several editor configurations.** You can register more than one named set of blocks and groups, and there is always an unnamed default (#55).
 - **No `Async` suffix** on method names, unless a framework fixes the name (#56).
 - **Group, not "row".** The layout unit is a group. A group can span several visual rows when its columns stack.
@@ -32,7 +32,4 @@ Ideas that are not planned for 1.0:
 - Dark mode
 - Translatable editor text
 - A code block
-- A read-only preview mode
-- A Blazor component renderer as an alternative to the HTML string
 - Playwright end-to-end tests for drag and drop
-- A registry that belongs to the dependency injection container instead of being static

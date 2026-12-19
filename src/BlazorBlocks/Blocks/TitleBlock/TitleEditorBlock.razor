@@ -15,7 +15,7 @@
 
 <div class="bb-field">
     <label class="bb-field__label" for="@FieldId("text")">Title text</label>
-    <input class="bb-title-editor__input" id="@FieldId("text")" @bind="@Model.Title" @bind:after="OnValuesChanged" />
+    <input type="text" class="bb-title-editor__input" id="@FieldId("text")" @bind="@Model.Title" @bind:after="OnValuesChanged" />
 </div>
 
 @code {

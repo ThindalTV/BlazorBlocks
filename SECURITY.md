@@ -8,7 +8,7 @@ Use GitHub's private vulnerability reporting instead: go to the [Security tab](h
 
 Include what you found, how to reproduce it (a small JSON document or a few lines of code is ideal) and which version or commit you tested.
 
-You can expect a first answer within a week. If the report is valid, we will agree on how to fix and announce it before anything is made public.
+If the report is valid, we will agree on how to fix and announce it before anything is made public.
 
 ## What counts
 
