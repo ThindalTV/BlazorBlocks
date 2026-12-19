@@ -31,6 +31,11 @@ static class BlazorBlocks.BlazorBlocksServiceCollectionExtensions
     static BlazorBlocksBuilder AddBlazorBlocks(IServiceCollection services, Action<BlazorBlocksBuilder> configure = null)
     static BlazorBlocksBuilder AddBlazorBlocks(IServiceCollection services, String name, Action<BlazorBlocksBuilder> configure = null)
 
+sealed class BlazorBlocks.BlazorBlocksView : ComponentBase
+    BlazorBlocksView()
+    [Parameter] String Name { get; set; }
+    [Parameter] required BlazorBlocksModel Model { get; set; }
+
 class BlazorBlocks.Blocks.ImageBlock.ImageBlockEditor : BlockEditor<ImageBlockModel>
     ImageBlockEditor()
 
