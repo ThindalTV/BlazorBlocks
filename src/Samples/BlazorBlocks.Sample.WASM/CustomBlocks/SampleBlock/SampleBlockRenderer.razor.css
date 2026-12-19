@@ -7,9 +7,9 @@
     color: #1c1b22;
 }
 
-.note--info { --note-color: #1b6ec2; --note-bg: #eaf2fb; }
-.note--tip { --note-color: #1f7a43; --note-bg: #e8f5ec; }
-.note--warning { --note-color: #b25e00; --note-bg: #fff3df; }
+.note-info { --note-color: #1b6ec2; --note-bg: #eaf2fb; }
+.note-tip { --note-color: #1f7a43; --note-bg: #e8f5ec; }
+.note-warning { --note-color: #b25e00; --note-bg: #fff3df; }
 
-.note__title { display: block; }
-.note__text { margin: 0.25rem 0 0; }
+.note-title { display: block; }
+.note-text { margin: 0.25rem 0 0; }

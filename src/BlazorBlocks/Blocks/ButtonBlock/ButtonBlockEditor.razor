@@ -2,16 +2,16 @@
 @inherits BlockEditor<ButtonBlockModel>
 
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("text")">Button text</label>
+    <label class="bb-field-label" for="@FieldId("text")">Button text</label>
     <input type="text" id="@FieldId("text")" @bind="Model.Text" @bind:after="OnValuesChanged" />
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("url")">Link</label>
+    <label class="bb-field-label" for="@FieldId("url")">Link</label>
     <input type="text" id="@FieldId("url")" aria-describedby="@FieldId("url-help")" @bind="Model.Url" @bind:after="OnValuesChanged" />
-    <div class="bb-field__hint" id="@FieldId("url-help")">A web address, a relative link, mailto: or tel:.</div>
+    <div class="bb-field-hint" id="@FieldId("url-help")">A web address, a relative link, mailto: or tel:.</div>
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("style")">Style</label>
+    <label class="bb-field-label" for="@FieldId("style")">Style</label>
     <select id="@FieldId("style")" @bind="Model.Style" @bind:after="OnValuesChanged">
         @foreach (var style in Enum.GetValues<ButtonStyle>())
         {
@@ -20,7 +20,7 @@
     </select>
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("alignment")">Alignment</label>
+    <label class="bb-field-label" for="@FieldId("alignment")">Alignment</label>
     <select id="@FieldId("alignment")" @bind="Model.Alignment" @bind:after="OnValuesChanged">
         @foreach (var alignment in Enum.GetValues<ButtonAlignment>())
         {
@@ -34,13 +34,13 @@
 </div>
 @if (string.IsNullOrWhiteSpace(Model.Url))
 {
-    <div class="bb-field__hint" role="status">The button has no link yet. Nothing is shown on the page until you add one.</div>
+    <div class="bb-field-hint" role="status">The button has no link yet. Nothing is shown on the page until you add one.</div>
 }
 else if (SafeLink.Clean(Model.Url) is null)
 {
-    <div class="bb-field__error" role="alert">This link is not allowed, so the button is left out of the page. Use a web address, a relative link, mailto: or tel:.</div>
+    <div class="bb-field-error" role="alert">This link is not allowed, so the button is left out of the page. Use a web address, a relative link, mailto: or tel:.</div>
 }
 else if (string.IsNullOrWhiteSpace(Model.Text))
 {
-    <div class="bb-field__hint" role="status">The button has no text yet. Nothing is shown on the page until you add some.</div>
+    <div class="bb-field-hint" role="status">The button has no text yet. Nothing is shown on the page until you add some.</div>
 }

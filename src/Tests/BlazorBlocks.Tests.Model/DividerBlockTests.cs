@@ -65,7 +65,7 @@ public sealed class DividerBlockTests : TestContext
     [InlineData(DividerSize.Medium, "medium")]
     [InlineData(DividerSize.Large, "large")]
     public async Task Render_Line_IsAnHr(DividerSize size, string cssClass) =>
-        Assert.Equal($"""<hr class="bb-divider-block bb-divider-block--line bb-divider-block--{cssClass}" />""",
+        Assert.Equal($"""<hr class="bb-divider-block bb-divider-block-line bb-divider-block-{cssClass}" />""",
             await Render(new DividerBlockModel { Kind = DividerKind.Line, Size = size }));
 
     [Theory]
@@ -73,12 +73,12 @@ public sealed class DividerBlockTests : TestContext
     [InlineData(DividerSize.Medium, "medium")]
     [InlineData(DividerSize.Large, "large")]
     public async Task Render_Space_IsHiddenFromScreenReaders(DividerSize size, string cssClass) =>
-        Assert.Equal($"""<div class="bb-divider-block bb-divider-block--space bb-divider-block--{cssClass}" aria-hidden="true"></div>""",
+        Assert.Equal($"""<div class="bb-divider-block bb-divider-block-space bb-divider-block-{cssClass}" aria-hidden="true"></div>""",
             await Render(new DividerBlockModel { Kind = DividerKind.Space, Size = size }));
 
     [Fact]
     public async Task Render_Default_IsAMediumLine() =>
-        Assert.Equal("""<hr class="bb-divider-block bb-divider-block--line bb-divider-block--medium" />""", await Render(new DividerBlockModel()));
+        Assert.Equal("""<hr class="bb-divider-block bb-divider-block-line bb-divider-block-medium" />""", await Render(new DividerBlockModel()));
 
     [Fact]
     public void Editor_FieldsHaveUniqueIdsAndLabels()

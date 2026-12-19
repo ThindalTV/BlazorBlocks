@@ -1,8 +1,8 @@
-.bb-editor__group {
+.bb-editor-group {
     margin-top: var(--bb-spacing-md);
 }
 
-.bb-editor__group-content {
+.bb-editor-group-content {
     padding: var(--bb-spacing-md);
     display: flex;
     flex-wrap: wrap;

@@ -37,7 +37,7 @@ public sealed class BlockIconTests : TestContext
         }
 
         var editor = RenderComponent<BlazorBlocksEditor>(p => p.Add(c => c.Model, TestPages.With()).Add(c => c.Name, configure is null ? null : "Custom"));
-        editor.Find(".bb-editor__add-row-button--block").Click();
+        editor.Find(".bb-editor-add-row-button-block").Click();
         return editor;
     }
 
@@ -119,10 +119,10 @@ public sealed class BlockIconTests : TestContext
         Services.AddBlazorBlocks();
         var editor = RenderComponent<BlazorBlocksEditor>(p => p.Add(c => c.Model, TestPages.With()));
         // Two groups: every column has a dialog of its own, and the IDs must not repeat.
-        editor.Find(".bb-editor__add-row-button--group").Click();
+        editor.Find(".bb-editor-add-row-button-group").Click();
         editor.FindAll("dialog:not(.bb-editor dialog) button.bb-dialog-tile").First(b => b.TextContent.Contains("2 columns")).Click();
 
-        var ids = editor.FindAll(".bb-dialog-tile--block [id]").Select(e => e.Id).ToList();
+        var ids = editor.FindAll(".bb-dialog-tile-block [id]").Select(e => e.Id).ToList();
 
         Assert.True(ids.Count >= 20, ids.Count.ToString());
         Assert.Equal(ids.Count, ids.Distinct().Count());
@@ -136,7 +136,7 @@ public sealed class BlockIconTests : TestContext
         var tile = editor.FindAll(".bb-editor button.bb-dialog-tile").Single();
 
         Assert.Null(tile.QuerySelector("img"));
-        Assert.Null(tile.QuerySelector(".bb-dialog-tile__description"));
+        Assert.Null(tile.QuerySelector(".bb-dialog-tile-description"));
         Assert.Null(tile.GetAttribute("aria-describedby"));
         Assert.Equal("Note", tile.QuerySelector($"[id='{tile.GetAttribute("aria-labelledby")}']")!.TextContent);
     }

@@ -144,7 +144,7 @@ public sealed class ImageUploadTests : TestContext
         var editor = RenderEditorWithStore();
 
         var upload = Choose(editor, new TestFile("IMAGE/PNG", [1, 2, 3], @"..\..\a/photo.png"));
-        Assert.StartsWith("Uploading ", editor.Find(".bb-field__hint[role=status]").TextContent);
+        Assert.StartsWith("Uploading ", editor.Find(".bb-field-hint[role=status]").TextContent);
         Assert.NotNull(editor.Find("progress"));
         AssertUnchanged();
 
@@ -160,7 +160,7 @@ public sealed class ImageUploadTests : TestContext
         Assert.Equal("/images/1.png", editor.Find("[id$=-url]").GetAttribute("value"));
         Assert.Empty(editor.FindAll("progress"));
         Assert.Empty(editor.FindAll("[role=alert]"));
-        Assert.Contains("has been uploaded", editor.Find(".bb-field__hint[role=status]").TextContent);
+        Assert.Contains("has been uploaded", editor.Find(".bb-field-hint[role=status]").TextContent);
         Assert.Contains("\"source\":\"Url\",\"imageUrl\":\"/images/1.png\",\"embeddedData\":null", TestPages.Default.GetJson(TestPages.With(_image)));
     }
 
@@ -169,7 +169,7 @@ public sealed class ImageUploadTests : TestContext
     {
         _image.SetEmbeddedImage("image/png", [1]);
         var editor = RenderEditorWithStore();
-        Assert.Contains("saved inside the page", editor.Find(".bb-field__hint").TextContent);
+        Assert.Contains("saved inside the page", editor.Find(".bb-field-hint").TextContent);
         Assert.Empty(editor.FindAll("select"));
 
         var upload = Choose(editor, Png(2));

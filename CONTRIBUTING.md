@@ -38,6 +38,7 @@ Blocks that need a third-party dependency belong in their own `BlazorBlocks.Bloc
 - **Group, never "row".** The layout unit that holds columns is called a group, in code, comments, docs and UI text.
 - **Models are plain data.** Output is produced by a renderer component, not by the model.
 - **Output is encoded.** A renderer must not write unencoded user content. Raw Text is the only block that does, on purpose.
+- **Class names are plain kebab-case**, with single hyphens: `bb-quote-caption` for a part, `bb-button-primary` for a variant.
 - Keep the stylesheet inside `bb-` classes and `--bb-*` variables, so linking it never restyles the host page.
 
 ## Adding a block

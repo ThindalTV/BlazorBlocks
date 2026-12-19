@@ -78,21 +78,21 @@ public sealed class ButtonBlockTests : TestContext
     [Fact]
     public async Task Render_DefaultOptions() =>
         Assert.Equal(
-            """<div class="bb-button-block bb-button-block--left"><a class="bb-button-block__link bb-button-block__link--primary" href="/start">Go</a></div>""",
+            """<div class="bb-button-block bb-button-block-left"><a class="bb-button-block-link bb-button-block-link-primary" href="/start">Go</a></div>""",
             await Render(new ButtonBlockModel { Text = "Go", Url = "/start" }));
 
     [Theory]
     [InlineData(ButtonStyle.Primary, "primary")]
     [InlineData(ButtonStyle.Secondary, "secondary")]
     public async Task Render_Style(ButtonStyle style, string cssClass) =>
-        Assert.Contains($"bb-button-block__link--{cssClass}", await Render(new ButtonBlockModel { Text = "Go", Url = "/", Style = style }));
+        Assert.Contains($"bb-button-block-link-{cssClass}", await Render(new ButtonBlockModel { Text = "Go", Url = "/", Style = style }));
 
     [Theory]
     [InlineData(ButtonAlignment.Left, "left")]
     [InlineData(ButtonAlignment.Center, "center")]
     [InlineData(ButtonAlignment.Right, "right")]
     public async Task Render_Alignment(ButtonAlignment alignment, string cssClass) =>
-        Assert.Contains($"""class="bb-button-block bb-button-block--{cssClass}">""", await Render(new ButtonBlockModel { Text = "Go", Url = "/", Alignment = alignment }));
+        Assert.Contains($"""class="bb-button-block bb-button-block-{cssClass}">""", await Render(new ButtonBlockModel { Text = "Go", Url = "/", Alignment = alignment }));
 
     [Fact]
     public async Task Render_NewTab_AddsTargetAndNoopener() =>
@@ -191,7 +191,7 @@ public sealed class ButtonBlockTests : TestContext
     {
         var editor = RenderEditor("""{"type":"bb.button","data":{"text":"Go"}}""");
 
-        Assert.Contains("no link", editor.Find(".bb-field__hint[role=status]").TextContent);
+        Assert.Contains("no link", editor.Find(".bb-field-hint[role=status]").TextContent);
     }
 
     [Fact]
@@ -207,7 +207,7 @@ public sealed class ButtonBlockTests : TestContext
     {
         var editor = RenderEditor("""{"type":"bb.button","data":{"url":"/start"}}""");
 
-        Assert.Contains("no text", editor.Find(".bb-field__hint[role=status]").TextContent);
+        Assert.Contains("no text", editor.Find(".bb-field-hint[role=status]").TextContent);
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class ButtonBlockTests : TestContext
     {
         var editor = RenderEditor(Saved);
 
-        Assert.Empty(editor.FindAll(".bb-field__hint[role=status], .bb-field__error"));
+        Assert.Empty(editor.FindAll(".bb-field-hint[role=status], .bb-field-error"));
     }
 
     // ---- OnModelUpdated ----

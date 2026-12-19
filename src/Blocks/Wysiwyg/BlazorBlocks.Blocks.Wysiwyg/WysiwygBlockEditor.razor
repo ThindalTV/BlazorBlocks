@@ -8,7 +8,7 @@
 
 @if (_error is not null)
 {
-    <p class="bb-field__error" role="alert">@_error</p>
+    <p class="bb-field-error" role="alert">@_error</p>
 }
 @* Blazor must never render children into this element: TinyMCE owns it once the module has created the editor. *@
 <div @ref="_host" class="bb-wysiwyg-editor"></div>

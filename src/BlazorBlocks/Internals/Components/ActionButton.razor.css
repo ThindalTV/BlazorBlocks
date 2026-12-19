@@ -17,7 +17,7 @@
     background-color: var(--bb-color-hover);
 }
 
-.bb-action--danger:hover {
+.bb-action-danger:hover {
     background-color: var(--bb-color-hover-danger);
 }
 

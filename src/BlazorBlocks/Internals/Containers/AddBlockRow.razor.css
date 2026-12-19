@@ -1,21 +1,21 @@
-.bb-editor__add-row {
+.bb-editor-add-row {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     margin-top: var(--bb-spacing-md);
     margin-bottom: var(--bb-spacing-md);
 }
 
-.bb-editor__add-row-sides {
+.bb-editor-add-row-sides {
     height: 50%;
     border-bottom: var(--bb-border-width) solid var(--bb-color-border-light);
 }
 
-.bb-editor__add-row-left {
+.bb-editor-add-row-left {
     padding-right: var(--bb-spacing-sm);
     margin-left: var(--bb-spacing-sm);
 }
 
-.bb-editor__add-row-button {
+.bb-editor-add-row-button {
     border: var(--bb-border-width) solid var(--bb-color-border-light);
     border-radius: var(--bb-border-radius-md);
     color: var(--bb-color-neutral-600);
@@ -28,29 +28,29 @@
     transition: background-color var(--bb-transition-fast), border-color var(--bb-transition-fast);
 }
 
-.bb-editor__add-row-button:hover {
+.bb-editor-add-row-button:hover {
     background-color: var(--bb-color-neutral-100);
     border-color: var(--bb-color-border-dark);
     color: var(--bb-color-neutral-700);
 }
 
-.bb-editor__add-row-right {
+.bb-editor-add-row-right {
     padding-left: var(--bb-spacing-sm);
     margin-right: var(--bb-spacing-sm);
 }
 
-.bb-editor__add-row--dragging {
+.bb-editor-add-row-dragging {
     opacity: var(--bb-opacity-disabled);
 }
 
-.bb-editor__add-row--droppable {
+.bb-editor-add-row-droppable {
     background-color: var(--bb-color-drop-target);
     color: var(--bb-color-background-white);
     opacity: var(--bb-opacity-disabled);
 }
 
 /* The place the dragged item would land in */
-.bb-editor__add-row--over,
-.bb-editor__add-row--over .bb-editor__add-row--droppable {
+.bb-editor-add-row-over,
+.bb-editor-add-row-over .bb-editor-add-row-droppable {
     opacity: 1;
 }

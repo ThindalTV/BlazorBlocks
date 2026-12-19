@@ -2,7 +2,7 @@
 @inherits BlockEditor<SampleBlockModel>
 
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("tone")">Kind of note</label>
+    <label class="bb-field-label" for="@FieldId("tone")">Kind of note</label>
     <select id="@FieldId("tone")" @bind="Model.Tone" @bind:after="OnValuesChanged">
         @foreach (var tone in Enum.GetValues<NoteTone>())
         {
@@ -11,10 +11,10 @@
     </select>
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("title")">Title</label>
+    <label class="bb-field-label" for="@FieldId("title")">Title</label>
     <input type="text" id="@FieldId("title")" @bind="Model.Title" @bind:after="OnValuesChanged" />
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("text")">Text</label>
+    <label class="bb-field-label" for="@FieldId("text")">Text</label>
     <textarea id="@FieldId("text")" rows="3" @bind="Model.Text" @bind:after="OnValuesChanged"></textarea>
 </div>

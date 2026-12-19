@@ -10,11 +10,11 @@
 @if (HasStore)
 {
     <div class="bb-field">
-        <label class="bb-field__label" for="@FieldId("url")">Image Url</label>
+        <label class="bb-field-label" for="@FieldId("url")">Image Url</label>
         <input type="text" id="@FieldId("url")" @bind:get="@(Model.Source == ImageSourceMode.Url ? Model.ImageUrl : null)" @bind:set="SetUrl" />
         @if (Model.Source == ImageSourceMode.Embedded && Model.ResolvedSource is not null)
         {
-            <div class="bb-field__hint">The current image is saved inside the page (@EmbeddedDescription). Enter a URL or upload a file to replace it.</div>
+            <div class="bb-field-hint">The current image is saved inside the page (@EmbeddedDescription). Enter a URL or upload a file to replace it.</div>
         }
     </div>
     @FileField("Upload an image")
@@ -22,7 +22,7 @@
 else
 {
     <div class="bb-field">
-        <label class="bb-field__label" for="@FieldId("source")">Image source</label>
+        <label class="bb-field-label" for="@FieldId("source")">Image source</label>
         <select id="@FieldId("source")" @bind="Model.Source" @bind:after="SourceChanged">
             <option value="@ImageSourceMode.Url">Url</option>
             <option value="@ImageSourceMode.Embedded">Upload (embedded as base64)</option>
@@ -33,47 +33,47 @@ else
         @FileField("Image file")
         @if (Model.ResolvedSource is not null)
         {
-            <div class="bb-field bb-field__hint">Embedded @EmbeddedDescription</div>
+            <div class="bb-field bb-field-hint">Embedded @EmbeddedDescription</div>
         }
     }
     else
     {
         <div class="bb-field">
-            <label class="bb-field__label" for="@FieldId("url")">Image Url</label>
+            <label class="bb-field-label" for="@FieldId("url")">Image Url</label>
             <input type="text" id="@FieldId("url")" @bind="Model.ImageUrl" @bind:after="OnValuesChanged" />
         </div>
     }
 }
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("height")">Image height</label>
+    <label class="bb-field-label" for="@FieldId("height")">Image height</label>
     <input type="number" id="@FieldId("height")" @bind="Model.Height" @bind:after="OnValuesChanged" />
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("alt")">Image Alt</label>
+    <label class="bb-field-label" for="@FieldId("alt")">Image Alt</label>
     <input type="text" id="@FieldId("alt")" @bind="Model.AltText" @bind:after="OnValuesChanged" />
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("caption")">Caption</label>
+    <label class="bb-field-label" for="@FieldId("caption")">Caption</label>
     <input type="text" id="@FieldId("caption")" @bind="Model.Caption" @bind:after="OnValuesChanged" />
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("link")">Link to</label>
+    <label class="bb-field-label" for="@FieldId("link")">Link to</label>
     <input type="text" id="@FieldId("link")" @bind="Model.LinkUrl" @bind:after="OnValuesChanged" />
     @if (!string.IsNullOrWhiteSpace(Model.LinkUrl))
     {
         if (SafeLink.Clean(Model.LinkUrl) is null)
         {
-            <div class="bb-field__error" role="alert">This link can't be used. Start it with https://, / or #. The image is shown without a link until this is fixed.</div>
+            <div class="bb-field-error" role="alert">This link can't be used. Start it with https://, / or #. The image is shown without a link until this is fixed.</div>
         }
         else if (string.IsNullOrWhiteSpace(Model.AltText))
         {
-            <div class="bb-field__hint">Describe where the link goes in Image Alt, so that screen readers can announce it.</div>
+            <div class="bb-field-hint">Describe where the link goes in Image Alt, so that screen readers can announce it.</div>
         }
     }
 </div>
 @if (Model.ResolvedSource is null && _error is null && _upload is null)
 {
-    <div class="bb-field__hint" role="status">No image has been chosen yet. Nothing is shown on the page until you add one.</div>
+    <div class="bb-field-hint" role="status">No image has been chosen yet. Nothing is shown on the page until you add one.</div>
 }
 @code {
     private InputFile? _input;
@@ -95,11 +95,11 @@ else
     // The input stays in place during and after an upload: the browser forgets the file that "Try again" needs when it is removed.
     private RenderFragment FileField(string label) =>
         @<div class="bb-field">
-            <label class="bb-field__label" for="@FieldId("file")">@label</label>
+            <label class="bb-field-label" for="@FieldId("file")">@label</label>
             <InputFile @ref="_input" id="@FieldId("file")" OnChange="OnFileSelected" accept="@string.Join(",", Settings.AllowedTypes)" />
             @if (_status is not null)
             {
-                <div class="bb-field__hint" role="status">@_status</div>
+                <div class="bb-field-hint" role="status">@_status</div>
             }
             @if (_upload is not null)
             {
@@ -108,11 +108,11 @@ else
             }
             @if (_error is not null)
             {
-                <div class="bb-field__error" role="alert">@_error</div>
+                <div class="bb-field-error" role="alert">@_error</div>
             }
             @if (_retryFile is not null)
             {
-                <button type="button" class="bb-button bb-button--secondary" @onclick="Retry">Try again</button>
+                <button type="button" class="bb-button bb-button-secondary" @onclick="Retry">Try again</button>
             }
         </div>;
 

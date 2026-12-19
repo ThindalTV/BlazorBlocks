@@ -10,23 +10,23 @@
 
 <div class="workspace">
     <section class="panel" aria-labelledby="editor-title">
-        <h2 id="editor-title" class="panel__title">Editor</h2>
-        <div class="panel__body">
+        <h2 id="editor-title" class="panel-title">Editor</h2>
+        <div class="panel-body">
             <BlazorBlocksEditor Model="_page" OnModelUpdated="Update" />
         </div>
     </section>
 
     <section class="panel" aria-labelledby="preview-title">
-        <h2 id="preview-title" class="panel__title">Live preview</h2>
-        <div class="panel__body">
+        <h2 id="preview-title" class="panel-title">Live preview</h2>
+        <div class="panel-body">
             <BlazorBlocksView Model="_page" />
         </div>
     </section>
 </div>
 
 <section class="panel" aria-labelledby="code-title">
-    <h2 id="code-title" class="panel__title">Registration</h2>
-    <div class="panel__body">
+    <h2 id="code-title" class="panel-title">Registration</h2>
+    <div class="panel-body">
         <p>In <code>Program.cs</code>:</p>
         <pre><code>builder.Services.AddBlazorBlocks()
     .AddBlock&lt;SampleBlockModel, SampleBlockEditor, SampleBlockRenderer&gt;(

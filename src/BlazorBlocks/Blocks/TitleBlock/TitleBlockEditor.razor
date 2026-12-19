@@ -2,7 +2,7 @@
 
 @inherits BlockEditor<TitleBlockModel>
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("size")">Title size</label>
+    <label class="bb-field-label" for="@FieldId("size")">Title size</label>
     <select id="@FieldId("size")" @onchange="TitleSizeChanged">
         @foreach (TitleSize size in Enum.GetValues(typeof(TitleSize)))
         {
@@ -14,8 +14,8 @@
 </div>
 
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("text")">Title text</label>
-    <input type="text" class="bb-title-editor__input" id="@FieldId("text")" @bind="@Model.Title" @bind:after="OnValuesChanged" />
+    <label class="bb-field-label" for="@FieldId("text")">Title text</label>
+    <input type="text" class="bb-title-editor-input" id="@FieldId("text")" @bind="@Model.Title" @bind:after="OnValuesChanged" />
 </div>
 
 @code {

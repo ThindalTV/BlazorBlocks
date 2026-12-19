@@ -53,8 +53,8 @@ To use your own CSS, for example a different grid, pass a class for the group, a
 ```csharp
 builder.Services.AddBlazorBlocks()
     .AddGroup("acme.hero", "Hero", "acme-hero",
-        new GroupColumn(8, "acme-hero__text"),
-        new GroupColumn(4, "acme-hero__image"));
+        new GroupColumn(8, "acme-hero-text"),
+        new GroupColumn(4, "acme-hero-image"));
 ```
 
 ```css
@@ -71,7 +71,7 @@ builder.Services.AddBlazorBlocks()
 }
 ```
 
-- The group gets the class, and each column gets its own class. A `GroupColumn` without a class gets the built-in `bb-layout-column--N` class for its width.
+- The group gets the class, and each column gets its own class. A `GroupColumn` without a class gets the built-in `bb-layout-column-N` class for its width.
 - Classes are not saved. You can rename them or restyle them at any time.
 - A class name may only have letters, digits, `-` and `_`, with spaces between several classes. Other characters are removed.
 - Link your CSS on every page that shows these pages, and in the editor's page too, because the editor previews the groups.
@@ -95,8 +95,8 @@ A page that has a layout that you removed still works. See [Renaming and removin
 
 ```html
 <div class="bb-layout-grid">
-  <div class="bb-layout-column--4">...</div>
-  <div class="bb-layout-column--8">...</div>
+  <div class="bb-layout-column-4">...</div>
+  <div class="bb-layout-column-8">...</div>
 </div>
 ```
 

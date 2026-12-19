@@ -7,7 +7,7 @@ namespace BlazorBlocks.Tests.Model;
 public sealed class ImageLinkAndCaptionTests : TestContext
 {
     private const string Image = """<img class="bb-image" src="u.png" alt="A" />""";
-    private const string Caption = """<figcaption class="bb-image-figure__caption">C</figcaption>""";
+    private const string Caption = """<figcaption class="bb-image-figure-caption">C</figcaption>""";
 
     private readonly CancellationTokenSource _cts = new();
 
@@ -87,5 +87,5 @@ public sealed class ImageLinkAndCaptionTests : TestContext
 
     [Fact]
     public void Editor_AsksForAltText_WhenAnImageWithALinkHasNone() =>
-        Assert.Contains("screen readers", RenderEditor(new ImageBlockModel { ImageUrl = "u.png", LinkUrl = "/a" }).Find(".bb-field__hint").TextContent);
+        Assert.Contains("screen readers", RenderEditor(new ImageBlockModel { ImageUrl = "u.png", LinkUrl = "/a" }).Find(".bb-field-hint").TextContent);
 }

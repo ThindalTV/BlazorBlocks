@@ -112,16 +112,16 @@ public sealed class EdgeCaseTests : TestContext
 
         editor.Find("button[aria-label*='in expanded view']").Click();
 
-        Assert.Contains("Editing in expanded view", editor.Find(".bb-draggable--block").TextContent);
-        editor.Find(".bb-dialog--expanded input").Change("b"); // Fails if the editor were there twice and this was the wrong one.
+        Assert.Contains("Editing in expanded view", editor.Find(".bb-draggable-block").TextContent);
+        editor.Find(".bb-dialog-expanded input").Change("b"); // Fails if the editor were there twice and this was the wrong one.
         Assert.Equal("b", block.Title);
         Assert.Single(editor.FindAll("input[type=text]"));
 
-        editor.Find(".bb-dialog--expanded .bb-dialog__close").Click();
+        editor.Find(".bb-dialog-expanded .bb-dialog-close").Click();
 
-        Assert.Empty(editor.FindAll(".bb-block__expanded-note"));
-        Assert.Empty(editor.FindAll(".bb-dialog--expanded input"));
-        Assert.Equal("b", editor.Find(".bb-draggable--block input").GetAttribute("value"));
+        Assert.Empty(editor.FindAll(".bb-block-expanded-note"));
+        Assert.Empty(editor.FindAll(".bb-dialog-expanded input"));
+        Assert.Equal("b", editor.Find(".bb-draggable-block input").GetAttribute("value"));
     }
 
     // ---- Drag and drop ----
@@ -133,7 +133,7 @@ public sealed class EdgeCaseTests : TestContext
         var before = TestPages.Default.GetJson(page);
         var editor = RenderEditor(page);
 
-        editor.FindAll(".bb-draggable--block [draggable=true]").First().DragStart();
+        editor.FindAll(".bb-draggable-block [draggable=true]").First().DragStart();
         var target = DropTarget(editor, "group");
         target.DragEnter();
         DropTarget(editor, "group").Drop();
@@ -146,7 +146,7 @@ public sealed class EdgeCaseTests : TestContext
     public void LeavingADropTarget_RemovesItsHighlight()
     {
         var editor = RenderEditor(TestPages.With(new TitleBlockModel(), new QuoteBlockModel()));
-        editor.FindAll(".bb-draggable--block [draggable=true]").First().DragStart();
+        editor.FindAll(".bb-draggable-block [draggable=true]").First().DragStart();
         var idle = DropTarget(editor, "block").ParentElement!.OuterHtml;
 
         DropTarget(editor, "block").DragEnter();
@@ -157,7 +157,7 @@ public sealed class EdgeCaseTests : TestContext
     }
 
     private static AngleSharp.Dom.IElement DropTarget(IRenderedComponent<BlazorBlocksEditor> editor, string kind) =>
-        editor.FindAll("[blazor\\:ondrop]").Last(e => e.QuerySelector($".bb-editor__add-row-button--{kind}") is not null || e.ClassList.Contains($"bb-editor__add-row-button--{kind}"));
+        editor.FindAll("[blazor\\:ondrop]").Last(e => e.QuerySelector($".bb-editor-add-row-button-{kind}") is not null || e.ClassList.Contains($"bb-editor-add-row-button-{kind}"));
 
     // ---- Document operations ----
 

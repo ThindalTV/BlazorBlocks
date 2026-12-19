@@ -41,7 +41,7 @@ public class ModelUpdatedTests : TestContext
             .Add(c => c.OnModelUpdated, EventCallback.Factory.Create(this, () => _updates++)));
 
     private static void ConfirmDelete(IRenderedComponent<BlazorBlocksEditor> editor) =>
-        editor.Find(".bb-button--primary").Click();
+        editor.Find(".bb-button-primary").Click();
 
     // ---- Structure ----
 
@@ -51,7 +51,7 @@ public class ModelUpdatedTests : TestContext
         var model = ModelOf();
         var editor = RenderEditor(model);
 
-        editor.Find(".bb-editor__add-row-button--group").Click();
+        editor.Find(".bb-editor-add-row-button-group").Click();
         editor.FindAll("button.bb-dialog-tile").First(b => b.TextContent.Contains("1 column")).Click();
 
         Assert.Single(model.Groups);
@@ -64,7 +64,7 @@ public class ModelUpdatedTests : TestContext
         var model = ModelOf(Group(Column()));
         var editor = RenderEditor(model);
 
-        editor.Find(".bb-draggable__sidebar .bb-draggable__delete").Click();
+        editor.Find(".bb-draggable-sidebar .bb-draggable-delete").Click();
         ConfirmDelete(editor);
 
         Assert.Empty(model.Groups);
@@ -77,7 +77,7 @@ public class ModelUpdatedTests : TestContext
         var model = ModelOf(Group(Column()));
         var editor = RenderEditor(model);
 
-        editor.Find(".bb-editor__add-row-button--block").Click();
+        editor.Find(".bb-editor-add-row-button-block").Click();
         editor.FindAll("button.bb-dialog-tile").First(b => b.TextContent.Contains("Quote")).Click();
 
         Assert.Single(model.Groups[0].Columns[0].Blocks);
@@ -90,7 +90,7 @@ public class ModelUpdatedTests : TestContext
         var model = ModelOf(Group(Column(Quote)));
         var editor = RenderEditor(model);
 
-        editor.Find(".bb-draggable__header .bb-draggable__delete").Click();
+        editor.Find(".bb-draggable-header .bb-draggable-delete").Click();
         ConfirmDelete(editor);
 
         Assert.Empty(model.Groups[0].Columns[0].Blocks);
@@ -106,8 +106,8 @@ public class ModelUpdatedTests : TestContext
         var first = model.Groups[0];
         var editor = RenderEditor(model);
 
-        editor.Find(".bb-draggable--group .bb-draggable__handle").TriggerEvent("ondragstart", new DragEventArgs());
-        editor.FindAll(".bb-editor > .bb-editor__add-row").Last().TriggerEvent("ondrop", new DragEventArgs());
+        editor.Find(".bb-draggable-group .bb-draggable-handle").TriggerEvent("ondragstart", new DragEventArgs());
+        editor.FindAll(".bb-editor > .bb-editor-add-row").Last().TriggerEvent("ondrop", new DragEventArgs());
 
         Assert.Same(first, model.Groups[1]);
         Assert.Equal(1, _updates);
@@ -120,8 +120,8 @@ public class ModelUpdatedTests : TestContext
         var first = model.Groups[0].Columns[0].Blocks[0];
         var editor = RenderEditor(model);
 
-        editor.Find(".bb-draggable--block .bb-draggable__handle").TriggerEvent("ondragstart", new DragEventArgs());
-        editor.FindAll(".bb-editor__column > .bb-editor__add-row").Last().TriggerEvent("ondrop", new DragEventArgs());
+        editor.Find(".bb-draggable-block .bb-draggable-handle").TriggerEvent("ondragstart", new DragEventArgs());
+        editor.FindAll(".bb-editor-column > .bb-editor-add-row").Last().TriggerEvent("ondrop", new DragEventArgs());
 
         Assert.Same(first, model.Groups[0].Columns[0].Blocks[1]);
         Assert.Equal(1, _updates);
@@ -134,8 +134,8 @@ public class ModelUpdatedTests : TestContext
         var block = model.Groups[0].Columns[0].Blocks[0];
         var editor = RenderEditor(model);
 
-        editor.Find(".bb-draggable--block .bb-draggable__handle").TriggerEvent("ondragstart", new DragEventArgs());
-        editor.FindAll(".bb-editor__column").Skip(1).First().QuerySelector(".bb-editor__add-row")!.TriggerEvent("ondrop", new DragEventArgs());
+        editor.Find(".bb-draggable-block .bb-draggable-handle").TriggerEvent("ondragstart", new DragEventArgs());
+        editor.FindAll(".bb-editor-column").Skip(1).First().QuerySelector(".bb-editor-add-row")!.TriggerEvent("ondrop", new DragEventArgs());
 
         Assert.Empty(model.Groups[0].Columns[0].Blocks);
         Assert.Same(block, model.Groups[0].Columns[1].Blocks[0]);
@@ -146,7 +146,7 @@ public class ModelUpdatedTests : TestContext
 
     [Theory]
     [InlineData(Quote, "input[type=text]", "changed")]
-    [InlineData(Title, ".bb-title-editor__input", "changed")]
+    [InlineData(Title, ".bb-title-editor-input", "changed")]
     [InlineData(RawText, "textarea", "changed")]
     [InlineData(Image, "[id$=-url]", "changed.png")]
     [InlineData(Image, "[id$=-alt]", "changed")]

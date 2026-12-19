@@ -55,19 +55,19 @@ public sealed class ConfigurationTests : TestContext
 
     private static string[] OfferedBlocks(IRenderedComponent<BlazorBlocksEditor> editor)
     {
-        editor.Find(".bb-editor__add-row-button--block").Click();
+        editor.Find(".bb-editor-add-row-button-block").Click();
         return Tiles(editor, ".bb-editor button.bb-dialog-tile");
     }
 
     private static string[] OfferedGroups(IRenderedComponent<BlazorBlocksEditor> editor)
     {
-        editor.Find(".bb-editor__add-row-button--group").Click();
+        editor.Find(".bb-editor-add-row-button-group").Click();
         // The group dialog is outside the editor element, the block dialogs are inside it.
         return Tiles(editor, "dialog:not(.bb-editor dialog) button.bb-dialog-tile");
     }
 
     private static string[] Tiles(IRenderedComponent<BlazorBlocksEditor> editor, string selector) =>
-        [.. editor.FindAll(selector).Select(b => (b.QuerySelector(".bb-dialog-tile__name") ?? b).TextContent.Trim())];
+        [.. editor.FindAll(selector).Select(b => (b.QuerySelector(".bb-dialog-tile-name") ?? b).TextContent.Trim())];
 
     [Fact]
     public void Default_HasAllBuiltInBlocksAndGroups()
@@ -133,8 +133,8 @@ public sealed class ConfigurationTests : TestContext
     }
 
     [Theory]
-    [InlineData("block", ".bb-editor__column .bb-editor__add-row")]
-    [InlineData("group", ".bb-editor > .bb-editor__add-row")]
+    [InlineData("block", ".bb-editor-column .bb-editor-add-row")]
+    [InlineData("group", ".bb-editor > .bb-editor-add-row")]
     public void ADrag_StaysWithinItsOwnEditor(string kind, string target)
     {
         Services.AddBlazorBlocks();
@@ -148,14 +148,14 @@ public sealed class ConfigurationTests : TestContext
         var source = Render(sourcePage, null);
         var other = Render(otherPage, "A");
 
-        source.Find($".bb-draggable--{kind} .bb-draggable__handle").TriggerEvent("ondragstart", new DragEventArgs());
+        source.Find($".bb-draggable-{kind} .bb-draggable-handle").TriggerEvent("ondragstart", new DragEventArgs());
 
         // The drop targets show up in the editor the drag started in, and nowhere else.
-        Assert.NotEmpty(source.FindAll(".bb-editor__add-row--dragging"));
-        Assert.Empty(other.FindAll(".bb-editor__add-row--dragging, .bb-editor__add-row--droppable"));
+        Assert.NotEmpty(source.FindAll(".bb-editor-add-row-dragging"));
+        Assert.Empty(other.FindAll(".bb-editor-add-row-dragging, .bb-editor-add-row-droppable"));
 
         other.FindAll(target).Last().TriggerEvent("ondragenter", new DragEventArgs());
-        Assert.Empty(other.FindAll(".bb-editor__add-row--over"));
+        Assert.Empty(other.FindAll(".bb-editor-add-row-over"));
 
         other.FindAll(target).Last().TriggerEvent("ondrop", new DragEventArgs());
         Assert.Equal(0, updates);

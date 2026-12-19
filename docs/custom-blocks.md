@@ -52,20 +52,20 @@ The editor inherits `BlockEditor<TModel>`. It gets the model as the `Model` para
 @inherits BlockEditor<ProductBlockModel>
 
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("name")">Name</label>
+    <label class="bb-field-label" for="@FieldId("name")">Name</label>
     <input type="text" id="@FieldId("name")" @bind="Model.Name" @bind:after="OnValuesChanged" />
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("price")">Price</label>
+    <label class="bb-field-label" for="@FieldId("price")">Price</label>
     <input type="number" step="0.01" id="@FieldId("price")" @bind="Model.Price" @bind:after="OnValuesChanged" />
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("url")">Link</label>
+    <label class="bb-field-label" for="@FieldId("url")">Link</label>
     <input type="text" id="@FieldId("url")" @bind="Model.Url" @bind:after="OnValuesChanged" />
 </div>
 ```
 
-`bb-field` and `bb-field__label` are the editor's own classes for a labelled field. They are in `blazorblocks-editor.css`.
+`bb-field` and `bb-field-label` are the editor's own classes for a labelled field. They are in `blazorblocks-editor.css`.
 
 ### FieldId
 
@@ -78,7 +78,7 @@ When the author removes or moves the block, the editor component is disposed. An
 ```razor
 @inject IProductCatalog Catalog
 
-<button type="button" class="bb-button bb-button--secondary" @onclick="FillFromCatalog">Fill in from the catalog</button>
+<button type="button" class="bb-button bb-button-secondary" @onclick="FillFromCatalog">Fill in from the catalog</button>
 
 @code {
     private async Task FillFromCatalog()
@@ -105,11 +105,11 @@ The renderer inherits `BlockRenderer<TModel>`. It writes the HTML that visitors 
 @inherits BlockRenderer<ProductBlockModel>
 
 <div class="acme-product">
-    <h3 class="acme-product__name">@Model.Name</h3>
-    <p class="acme-product__price">@Model.Price.ToString("C")</p>
+    <h3 class="acme-product-name">@Model.Name</h3>
+    <p class="acme-product-price">@Model.Price.ToString("C")</p>
     @if (Link is not null)
     {
-        <a class="acme-product__link" href="@Link">Buy</a>
+        <a class="acme-product-link" href="@Link">Buy</a>
     }
 </div>
 

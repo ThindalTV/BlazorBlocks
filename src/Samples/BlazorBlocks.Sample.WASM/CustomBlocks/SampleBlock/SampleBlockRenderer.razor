@@ -1,10 +1,10 @@
 @using BlazorBlocks.Customization
 @inherits BlockRenderer<SampleBlockModel>
 
-<aside class="note note--@Model.Tone.ToString().ToLowerInvariant()">
-    <strong class="note__title">@Model.Title</strong>
+<aside class="note note-@Model.Tone.ToString().ToLowerInvariant()">
+    <strong class="note-title">@Model.Title</strong>
     @if (!string.IsNullOrWhiteSpace(Model.Text))
     {
-        <p class="note__text">@Model.Text</p>
+        <p class="note-text">@Model.Text</p>
     }
 </aside>

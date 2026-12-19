@@ -53,8 +53,8 @@ public partial class AddBlockRow : IDisposable
 
         (_cssClasses, _text) = ObjectType switch
         {
-            DragObjectType.Group => ("bb-editor__add-row-button--group", "Add group"),
-            DragObjectType.Block => ("bb-editor__add-row-button--block", "Add block"),
+            DragObjectType.Group => ("bb-editor-add-row-button-group", "Add group"),
+            DragObjectType.Block => ("bb-editor-add-row-button-block", "Add block"),
             _ => throw new ArgumentOutOfRangeException(nameof(ObjectType), ObjectType, null)
         };
 

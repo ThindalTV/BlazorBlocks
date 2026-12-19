@@ -86,7 +86,7 @@ public class BlockEditorFieldTests : TestContext
     {
         var editor = RenderEditor(EmptyImage);
 
-        Assert.Contains("No image", editor.Find(".bb-field__hint[role=status]").TextContent);
+        Assert.Contains("No image", editor.Find(".bb-field-hint[role=status]").TextContent);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public class BlockEditorFieldTests : TestContext
     {
         var editor = RenderEditor(Image);
 
-        Assert.Empty(editor.FindAll(".bb-field__hint[role=status]"));
+        Assert.Empty(editor.FindAll(".bb-field-hint[role=status]"));
     }
 
     [Fact]

@@ -3,7 +3,7 @@
 @inherits BlockEditor<RawTextBlockModel>
 
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("content")">Text or HTML</label>
+    <label class="bb-field-label" for="@FieldId("content")">Text or HTML</label>
     <textarea id="@FieldId("content")" rows="6" aria-describedby="@FieldId("help")" @bind="Model.Content" @bind:after="OnValuesChanged"></textarea>
-    <div class="bb-field__hint" id="@FieldId("help")">HTML is added to the page exactly as written. Scripts in it will run, so only trusted authors should use this block.</div>
+    <div class="bb-field-hint" id="@FieldId("help")">HTML is added to the page exactly as written. Scripts in it will run, so only trusted authors should use this block.</div>
 </div>

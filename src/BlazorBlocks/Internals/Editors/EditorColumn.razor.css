@@ -1,23 +1,23 @@
-.bb-editor__column {
+.bb-editor-column {
     padding-left: var(--bb-spacing-sm);
     padding-right: var(--bb-spacing-sm);
     position: relative;
     min-height: 100px;
 }
 
-.bb-editor__column:not(:first-child) {
+.bb-editor-column:not(:first-child) {
     border-left: var(--bb-border-width) solid var(--bb-color-border-light);
 }
 
 /* Columns stack below the medium breakpoint, so separate them from above instead of from the left */
 @media (max-width: 767.98px) {
-    .bb-editor__column:not(:first-child) {
+    .bb-editor-column:not(:first-child) {
         border-left: 0;
         border-top: var(--bb-border-width) solid var(--bb-color-border-light);
     }
 }
 
-.bb-block__expanded-note {
+.bb-block-expanded-note {
     margin: 0;
     padding: var(--bb-spacing-md);
     color: var(--bb-color-neutral-600);

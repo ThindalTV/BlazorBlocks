@@ -4,50 +4,50 @@
 @implements IDisposable
 
 <div class="bb-draggable @(AdditionalCssClasses)" role="group" aria-label="@Name">
-	<div class="@(IsBlock ? "bb-draggable__header" : "bb-draggable__sidebar")">
+	<div class="@(IsBlock ? "bb-draggable-header" : "bb-draggable-sidebar")">
 		@if (Draggable)
 		{
 			@* Dragging only works with a mouse. The move buttons do the same for everyone else. *@
-			<span class="bb-draggable__handle" draggable="true" aria-hidden="true" @ondragstart="StartDrag" @ondragend="Editor.Drag.EndDrag">
+			<span class="bb-draggable-handle" draggable="true" aria-hidden="true" @ondragstart="StartDrag" @ondragend="Editor.Drag.EndDrag">
 				<DragHandle Width="24" Height="24"/>
 			</span>
 		}
-		<ActionButton CssClass="bb-draggable__collapse" Label="@($"Toggle {Name}")" Icon="@(Collapsed ? ExpandIcon : CollapseIcon)"
+		<ActionButton CssClass="bb-draggable-collapse" Label="@($"Toggle {Name}")" Icon="@(Collapsed ? ExpandIcon : CollapseIcon)"
 		              aria-expanded="@(Collapsed ? "false" : "true")" aria-controls="@ContentId" OnClick="ToggleCollapsed"/>
 
-		<span class="bb-draggable__title @(IsBlock ? "" : "bb-draggable__title--vertical")">@Title</span>
+		<span class="bb-draggable-title @(IsBlock ? "" : "bb-draggable-title-vertical")">@Title</span>
 
 		@if (Draggable && SiblingCount > 1)
 		{
-			<ActionButton @ref="_moveUp" CssClass="bb-draggable__move-up" Label="@($"Move {Name} up")" Icon="M12 19V5m0 0l-5 5m5-5l5 5"
+			<ActionButton @ref="_moveUp" CssClass="bb-draggable-move-up" Label="@($"Move {Name} up")" Icon="M12 19V5m0 0l-5 5m5-5l5 5"
 			              Disabled="Index == 0" OnClick="() => Move(EditorControl.MoveUp, Index - 1)"/>
-			<ActionButton @ref="_moveDown" CssClass="bb-draggable__move-down" Label="@($"Move {Name} down")" Icon="M12 5v14m0 0l-5-5m5 5l5-5"
+			<ActionButton @ref="_moveDown" CssClass="bb-draggable-move-down" Label="@($"Move {Name} down")" Icon="M12 5v14m0 0l-5-5m5 5l5-5"
 			              Disabled="Index == SiblingCount - 1" OnClick="() => Move(EditorControl.MoveDown, Index + 2)"/>
 		}
 		@if (CanMoveToColumn)
 		{
-			<ActionButton @ref="_moveToColumn" CssClass="bb-draggable__move-to-column" Label="@($"Move {Name} to another column")" Icon="M4 5v14M20 5v14M8 12h8m0 0l-3-3m3 3l-3 3"
+			<ActionButton @ref="_moveToColumn" CssClass="bb-draggable-move-to-column" Label="@($"Move {Name} to another column")" Icon="M4 5v14M20 5v14M8 12h8m0 0l-3-3m3 3l-3 3"
 			              aria-haspopup="dialog" OnClick="() => OnMoveToColumn.InvokeAsync(Model)"/>
 		}
 		@if (OnExpand.HasDelegate)
 		{
-			<ActionButton CssClass="bb-draggable__expand" Label="@($"Edit {Name} in expanded view")" Icon="M14 3h7m0 0v7m0-7l-8 8M10 21H3m0 0v-7m0 7l8-8"
+			<ActionButton CssClass="bb-draggable-expand" Label="@($"Edit {Name} in expanded view")" Icon="M14 3h7m0 0v7m0-7l-8 8M10 21H3m0 0v-7m0 7l8-8"
 			              aria-haspopup="dialog" OnClick="() => OnExpand.InvokeAsync(Model)"/>
 		}
-		<ActionButton CssClass="bb-draggable__delete" Label="@($"Delete {Name}")" Danger="true"
+		<ActionButton CssClass="bb-draggable-delete" Label="@($"Delete {Name}")" Danger="true"
 		              Icon="M9.172 14.828L12.001 12m2.828-2.828L12.001 12m0 0L9.172 9.172M12.001 12l2.828 2.828M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2S2 6.477 2 12s4.477 10 10 10"
 		              aria-haspopup="dialog" OnClick="RequestDelete"/>
 	</div>
-	<div id="@ContentId" class="bb-draggable__content @(Collapsed ? "bb-draggable__content--collapsed" : "")">
+	<div id="@ContentId" class="bb-draggable-content @(Collapsed ? "bb-draggable-content-collapsed" : "")">
 		@ChildContent
 	</div>
 </div>
 
 <Dialog @ref="_deleteDialog" @bind-IsOpen="_confirmingDelete" Title="@DeleteTitle">
-    <p class="bb-confirm__message">@DeleteMessage</p>
-    <div class="bb-confirm__actions">
-        <button type="button" class="bb-button bb-button--secondary" autofocus @onclick="CancelDelete">Cancel</button>
-        <button type="button" class="bb-button bb-button--primary" @onclick="ConfirmDelete">Delete</button>
+    <p class="bb-confirm-message">@DeleteMessage</p>
+    <div class="bb-confirm-actions">
+        <button type="button" class="bb-button bb-button-secondary" autofocus @onclick="CancelDelete">Cancel</button>
+        <button type="button" class="bb-button bb-button-primary" @onclick="ConfirmDelete">Delete</button>
     </div>
 </Dialog>
 

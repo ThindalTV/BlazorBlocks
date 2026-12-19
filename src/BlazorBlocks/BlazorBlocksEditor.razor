@@ -177,12 +177,12 @@
     <MoveBlockDialog @bind-Visible="_moveBlockDialogVisible" Block="@_blockToMove" OnColumnSelected="MoveBlockToColumn" />
 
     <div class="bb-editor">
-        <div class="bb-editor__announcer" role="status">@_announcement</div>
+        <div class="bb-editor-announcer" role="status">@_announcement</div>
         @for (int r = 0; r < Model.Groups.Count; r++)
         {
             var group = Model.Groups[r];
             <AddBlockRow Index="@r" OnClicked="AddClicked" OnDropped="GroupDropped" ObjectType="DragObjectType.Group" />
-            <DraggableContainer @key="group" AdditionalCssClasses="bb-draggable--group" Model="@group" ObjectType="DragObjectType.Group"
+            <DraggableContainer @key="group" AdditionalCssClasses="bb-draggable-group" Model="@group" ObjectType="DragObjectType.Group"
                                 Title="@Configuration.GetTitle(group)" Name="@DocumentOperations.GroupName(Configuration, group, r)" Index="@r" SiblingCount="@Model.Groups.Count"
                                 Draggable="Model.Groups.Count > 1" OnDelete="DeleteGroup"
                                 OnMove="(insertIndex) => MoveGroup(group, insertIndex, _disposal.Token)">

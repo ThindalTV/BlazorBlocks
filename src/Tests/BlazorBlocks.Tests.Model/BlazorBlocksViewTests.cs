@@ -106,7 +106,7 @@ public sealed class BlazorBlocksViewTests : TestContext
         var cut = RenderComponent<BlazorBlocksView>(p => p.Add(v => v.Model, page));
 
         Assert.Equal(
-            """<div class="my-grid script"><div class="my-side"></div><div class="bb-layout-column--8"></div></div>""",
+            """<div class="my-grid script"><div class="my-side"></div><div class="bb-layout-column-8"></div></div>""",
             cut.Markup);
         Assert.Empty(cut.FindAll("script"));
     }
@@ -121,7 +121,7 @@ public sealed class BlazorBlocksViewTests : TestContext
 
         var cut = RenderComponent<BlazorBlocksView>(p => p.Add(v => v.Model, page));
 
-        Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column--12"><figure class="bb-quote"><blockquote class="bb-quote__text">kept</blockquote></figure></div></div>""", cut.Markup);
+        Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column-12"><figure class="bb-quote"><blockquote class="bb-quote-text">kept</blockquote></figure></div></div>""", cut.Markup);
     }
 
     [Fact]
@@ -234,7 +234,7 @@ public sealed class BlazorBlocksViewTests : TestContext
             (await renderer.RenderComponentAsync<BlazorBlocksView>(
                 ParameterView.FromDictionary(new Dictionary<string, object?> { ["Model"] = page }))).ToHtmlString());
 
-        Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column--12"><h1>T</h1></div></div>""", html);
+        Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column-12"><h1>T</h1></div></div>""", html);
     }
 
     private sealed class TrackedModel : BaseBlockModel

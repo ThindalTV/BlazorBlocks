@@ -77,19 +77,19 @@ public sealed class QuoteBlockTests : TestContext
     [Fact]
     public async Task Attribution_IsRenderedInACaption() =>
         Assert.Equal(
-            """<figure class="bb-quote"><blockquote class="bb-quote__text">q</blockquote><figcaption class="bb-quote__caption"><span class="bb-quote__attribution">Ann</span></figcaption></figure>""",
+            """<figure class="bb-quote"><blockquote class="bb-quote-text">q</blockquote><figcaption class="bb-quote-caption"><span class="bb-quote-attribution">Ann</span></figcaption></figure>""",
             await Render(new QuoteBlockModel { Quote = "q", Attribution = "Ann" }));
 
     [Fact]
     public async Task SourceWithoutLink_IsRenderedAsText() =>
         Assert.Equal(
-            """<figure class="bb-quote"><blockquote class="bb-quote__text">q</blockquote><figcaption class="bb-quote__caption"><cite class="bb-quote__source">Book</cite></figcaption></figure>""",
+            """<figure class="bb-quote"><blockquote class="bb-quote-text">q</blockquote><figcaption class="bb-quote-caption"><cite class="bb-quote-source">Book</cite></figcaption></figure>""",
             await Render(new QuoteBlockModel { Quote = "q", Source = "Book" }));
 
     [Fact]
     public async Task AttributionSourceAndLink_AreAllRendered() =>
         Assert.Equal(
-            """<figure class="bb-quote"><blockquote class="bb-quote__text">q</blockquote><figcaption class="bb-quote__caption"><span class="bb-quote__attribution">Ann</span>, <cite class="bb-quote__source"><a href="https://example.com/x">Book</a></cite></figcaption></figure>""",
+            """<figure class="bb-quote"><blockquote class="bb-quote-text">q</blockquote><figcaption class="bb-quote-caption"><span class="bb-quote-attribution">Ann</span>, <cite class="bb-quote-source"><a href="https://example.com/x">Book</a></cite></figcaption></figure>""",
             await Render(new QuoteBlockModel { Quote = "q", Attribution = "Ann", Source = "Book", SourceUrl = "https://example.com/x" }));
 
     [Fact]
@@ -97,7 +97,7 @@ public sealed class QuoteBlockTests : TestContext
     {
         var html = await Render(new QuoteBlockModel { Quote = "q", SourceUrl = "/about" });
 
-        Assert.Contains("""<cite class="bb-quote__source"><a href="/about">/about</a></cite>""", html);
+        Assert.Contains("""<cite class="bb-quote-source"><a href="/about">/about</a></cite>""", html);
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class QuoteBlockTests : TestContext
 
         Assert.DoesNotContain("href", html);
         Assert.DoesNotContain("<a", html);
-        Assert.Contains("""<cite class="bb-quote__source">Book</cite>""", html);
+        Assert.Contains("""<cite class="bb-quote-source">Book</cite>""", html);
     }
 
     [Fact]

@@ -18,23 +18,23 @@
 
 <div class="workspace" style="@_theme.Css">
     <section class="panel" aria-labelledby="preview-title">
-        <h2 id="preview-title" class="panel__title">Page</h2>
-        <div class="panel__body">
+        <h2 id="preview-title" class="panel-title">Page</h2>
+        <div class="panel-body">
             <BlazorBlocksView Model="Demo.Model" />
         </div>
     </section>
 
     <section class="panel" aria-labelledby="editor-title">
-        <h2 id="editor-title" class="panel__title">Editor</h2>
-        <div class="panel__body">
+        <h2 id="editor-title" class="panel-title">Editor</h2>
+        <div class="panel-body">
             <BlazorBlocksEditor Model="Demo.Model" OnModelUpdated="Update" />
         </div>
     </section>
 </div>
 
 <section class="panel" aria-labelledby="css-title">
-    <h2 id="css-title" class="panel__title">The CSS of this theme</h2>
-    <div class="panel__body">
+    <h2 id="css-title" class="panel-title">The CSS of this theme</h2>
+    <div class="panel-body">
         <pre><code>.my-theme {
 @(string.Join("\n", _theme.Css.Split(';', StringSplitOptions.RemoveEmptyEntries).Select(d => "    " + d.Trim() + ";")))
 }</code></pre>

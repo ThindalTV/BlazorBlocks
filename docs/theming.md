@@ -99,14 +99,14 @@ These are the classes in the HTML that `BlazorBlocksView` and `GetHtml` write. S
 | Where | Class | Element |
 |---|---|---|
 | Group | `bb-layout-grid` | The group. A flex container with negative side margins that balance the column padding. |
-| Column | `bb-layout-column--1` to `--12` | A column, `N` twelfths wide from 768 pixels up. Also `bb-layout-column--md-1` to `--md-12`. Below that, columns are full width. |
+| Column | `bb-layout-column-1` to `--12` | A column, `N` twelfths wide from 768 pixels up. Also `bb-layout-column-md-1` to `--md-12`. Below that, columns are full width. |
 | Title | none | `h1` to `h4` |
-| Quote | `bb-quote`, `bb-quote__text`, `bb-quote__caption`, `bb-quote__attribution`, `bb-quote__source` | `figure`, `blockquote`, `figcaption`, `span`, `cite` |
+| Quote | `bb-quote`, `bb-quote-text`, `bb-quote-caption`, `bb-quote-attribution`, `bb-quote-source` | `figure`, `blockquote`, `figcaption`, `span`, `cite` |
 | Image | `bb-image` | `img` |
-| Image with caption | `bb-image-figure`, `bb-image-figure__caption` | `figure`, `figcaption` |
+| Image with caption | `bb-image-figure`, `bb-image-figure-caption` | `figure`, `figcaption` |
 | Video | `bb-video` | `iframe`, 16:9 |
-| Button | `bb-button-block`, `bb-button-block--left`, `--center`, `--right`; `bb-button-block__link`, `bb-button-block__link--primary`, `--secondary` | `div`, `a` |
-| Divider | `bb-divider-block`, `bb-divider-block--line`, `--space`, `--small`, `--medium`, `--large` | `hr` or `div` |
+| Button | `bb-button-block`, `bb-button-block-left`, `--center`, `--right`; `bb-button-block-link`, `bb-button-block-link-primary`, `--secondary` | `div`, `a` |
+| Divider | `bb-divider-block`, `bb-divider-block-line`, `--space`, `--small`, `--medium`, `--large` | `hr` or `div` |
 | SVG | `bb-svg` | `div` around the `svg` |
 | Raw Text | none | `div` |
 | Markdown | `bb-markdown` | `div` |
@@ -129,14 +129,14 @@ The layout file also makes every `img` in a group at most as wide as its column,
 
 ## The editor's classes
 
-The editor's own classes (`bb-editor`, `bb-dialog`, `bb-field`, `bb-button`, `bb-input` and others) may change between versions. Use the properties above to restyle the editor, and `bb-field`, `bb-field__label`, `bb-field__hint`, `bb-field__error`, `bb-button`, `bb-button--primary`, `bb-button--secondary` and `bb-input` in [custom block editors](./custom-blocks.md).
+The editor's own classes (`bb-editor`, `bb-dialog`, `bb-field`, `bb-button`, `bb-input` and others) may change between versions. Use the properties above to restyle the editor, and `bb-field`, `bb-field-label`, `bb-field-hint`, `bb-field-error`, `bb-button`, `bb-button-primary`, `bb-button-secondary` and `bb-input` in [custom block editors](./custom-blocks.md).
 
 ## Custom blocks and groups
 
 Use your own prefix for a custom block's classes, as in `acme-product`, and read the `--bb-*` properties for colours and spacing so that the block follows the theme:
 
 ```css
-.acme-product__link {
+.acme-product-link {
     color: var(--bb-color-link);
 }
 ```

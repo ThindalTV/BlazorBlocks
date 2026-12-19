@@ -60,7 +60,7 @@ internal sealed class EditorConfiguration
     public string GetColumnClass(EditorGroupModel group, int index)
     {
         var custom = _groupsById.GetValueOrDefault(group.LayoutId)?.Columns.ElementAtOrDefault(index)?.CssClass;
-        return CssHelper.SanitizeCssClass(custom ?? $"bb-layout-column--{group.Columns[index].Width}");
+        return CssHelper.SanitizeCssClass(custom ?? $"bb-layout-column-{group.Columns[index].Width}");
     }
 
     /// <summary>The heading shown above a block in the editor.</summary>

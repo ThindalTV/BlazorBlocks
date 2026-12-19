@@ -130,7 +130,7 @@ export async function create(host, dotNetRef, html, options) {
 
     // In an expanded (near-fullscreen) dialog the editor fills the window instead of using the fixed height.
     // The offset leaves room for the dialog margin, its header and padding.
-    const expanded = host.closest('.bb-dialog--expanded') !== null;
+    const expanded = host.closest('.bb-dialog-expanded') !== null;
     if (expanded) {
         host.style.height = 'calc(100vh - 11.5rem)';
     }

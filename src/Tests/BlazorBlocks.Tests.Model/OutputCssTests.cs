@@ -67,7 +67,7 @@ public class OutputCssTests
     public void Columns_AreFullWidthUntilTheMediumBreakpoint()
     {
         var css = Css("blazorblocks-layout.css");
-        var firstWidthRule = css.IndexOf(".bb-layout-column--6", StringComparison.Ordinal);
+        var firstWidthRule = css.IndexOf(".bb-layout-column-6", StringComparison.Ordinal);
         var mediaQuery = css.IndexOf("@media (min-width: 768px)", StringComparison.Ordinal);
 
         Assert.True(mediaQuery >= 0 && mediaQuery < firstWidthRule, "Column widths must only apply inside the min-width media query.");

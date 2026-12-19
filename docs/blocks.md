@@ -42,7 +42,7 @@ A quotation, with optional attribution and source.
 | Source link | Optional address. Relative links and `http`, `https`, `mailto` and `tel` links only. |
 
 ```html
-<figure class="bb-quote"><blockquote class="bb-quote__text">To be, or not to be</blockquote><figcaption class="bb-quote__caption"><span class="bb-quote__attribution">William Shakespeare</span>, <cite class="bb-quote__source"><a href="https://example.com/hamlet">Hamlet</a></cite></figcaption></figure>
+<figure class="bb-quote"><blockquote class="bb-quote-text">To be, or not to be</blockquote><figcaption class="bb-quote-caption"><span class="bb-quote-attribution">William Shakespeare</span>, <cite class="bb-quote-source"><a href="https://example.com/hamlet">Hamlet</a></cite></figcaption></figure>
 ```
 
 The caption is left out when there is no attribution and no source. All text is encoded. A link that isn't allowed is dropped, and the source title is shown without a link.
@@ -67,7 +67,7 @@ A picture.
 With a caption and a link:
 
 ```html
-<figure class="bb-image-figure"><a href="/cats"><img class="bb-image" src="/images/cat.png" alt="A cat on a sofa" /></a><figcaption class="bb-image-figure__caption">Our cat</figcaption></figure>
+<figure class="bb-image-figure"><a href="/cats"><img class="bb-image" src="/images/cat.png" alt="A cat on a sofa" /></a><figcaption class="bb-image-figure-caption">Our cat</figcaption></figure>
 ```
 
 Write alternative text that says what the picture shows or where the link goes. Leave it empty for a picture that is only decoration. The `alt` attribute is always written, empty if need be, so that screen readers skip the picture and don't read out the file name.
@@ -123,7 +123,7 @@ A link that looks like a button.
 | Open in a new tab | Adds `target="_blank"` and `rel="noopener"`. |
 
 ```html
-<div class="bb-button-block bb-button-block--left"><a class="bb-button-block__link bb-button-block__link--primary" href="/contact">Contact us</a></div>
+<div class="bb-button-block bb-button-block-left"><a class="bb-button-block-link bb-button-block-link-primary" href="/contact">Contact us</a></div>
 ```
 
 Nothing is written if the text is empty or the link is empty or not allowed.
@@ -138,13 +138,13 @@ A line or empty space between content.
 | Size | `Small`, `Medium` or `Large`. The room around a line, or the height of the space. |
 
 ```html
-<hr class="bb-divider-block bb-divider-block--line bb-divider-block--medium" />
+<hr class="bb-divider-block bb-divider-block-line bb-divider-block-medium" />
 ```
 
 Space is an empty `div` with `aria-hidden="true"`:
 
 ```html
-<div class="bb-divider-block bb-divider-block--space bb-divider-block--large" aria-hidden="true"></div>
+<div class="bb-divider-block bb-divider-block-space bb-divider-block-large" aria-hidden="true"></div>
 ```
 
 ## SVG

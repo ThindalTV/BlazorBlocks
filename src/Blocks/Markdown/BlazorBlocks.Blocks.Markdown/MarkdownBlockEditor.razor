@@ -2,6 +2,6 @@
 @inherits BlockEditor<MarkdownBlockModel>
 
 <div class="bb-field">
-    <label class="bb-field__label" for="@FieldId("markdown")">Markdown</label>
+    <label class="bb-field-label" for="@FieldId("markdown")">Markdown</label>
     <textarea id="@FieldId("markdown")" rows="10" spellcheck="false" @bind="Model.Markdown" @bind:after="OnValuesChanged" @bind:event="oninput"></textarea>
 </div>

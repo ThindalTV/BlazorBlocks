@@ -2,7 +2,7 @@
     margin-top: var(--bb-spacing-md);
 }
 
-.bb-block__content {
+.bb-block-content {
     padding: var(--bb-spacing-md);
     text-align: center;
 }

@@ -92,7 +92,7 @@
     }
 }
 
-<div class="@CssClass bb-editor__column" role="group" aria-label="@($"Column {Index + 1}")">
+<div class="@CssClass bb-editor-column" role="group" aria-label="@($"Column {Index + 1}")">
     @for (var index = 0; index < Model.Blocks.Count; index++)
     {
         var block = Model.Blocks[index];
@@ -107,10 +107,10 @@
                             Name="@name" Index="@index" SiblingCount="@Model.Blocks.Count"
                             OnMove="(insertIndex) => Editor.MoveBlock(block, Model, insertIndex, _disposal.Token)"
                             CanMoveToColumn="Editor.HasSeveralColumns" OnMoveToColumn="(_) => Editor.ChooseColumn(block)"
-                            AdditionalCssClasses="bb-draggable--block">
+                            AdditionalCssClasses="bb-draggable-block">
             @if (block == _expandedBlock)
             {
-                <p class="bb-block__expanded-note">Editing in expanded view</p>
+                <p class="bb-block-expanded-note">Editing in expanded view</p>
             }
             else
             {
@@ -122,22 +122,22 @@
 </div>
 
 <Dialog @bind-IsOpen="AddNewBlockDialogOpen" Title="Add new block" OnClose="() => { AddNewBlockDialogOpen = false; }">
-    <div class="bb-dialog-tiles bb-dialog-tiles--blocks">
+    <div class="bb-dialog-tiles bb-dialog-tiles-blocks">
         @foreach (var blockType in Editor.Configuration.Blocks)
         {
             var nameId = $"{_dialogId}-{blockType.TypeId}-name";
             var descriptionId = $"{_dialogId}-{blockType.TypeId}-description";
             var hasDescription = !string.IsNullOrWhiteSpace(blockType.Description);
-            <button type="button" class="bb-dialog-tile bb-dialog-tile--block" @onclick="() => AddBlock(blockType)"
+            <button type="button" class="bb-dialog-tile bb-dialog-tile-block" @onclick="() => AddBlock(blockType)"
                     aria-labelledby="@nameId" aria-describedby="@(hasDescription ? descriptionId : null)">
                 @if (!string.IsNullOrEmpty(blockType.IconUrl))
                 {
-                    <img class="bb-dialog-tile__image" src="@blockType.IconUrl" alt="" />
+                    <img class="bb-dialog-tile-image" src="@blockType.IconUrl" alt="" />
                 }
-                <span id="@nameId" class="bb-dialog-tile__name">@blockType.Name</span>
+                <span id="@nameId" class="bb-dialog-tile-name">@blockType.Name</span>
                 @if (hasDescription)
                 {
-                    <span id="@descriptionId" class="bb-dialog-tile__description">@blockType.Description</span>
+                    <span id="@descriptionId" class="bb-dialog-tile-description">@blockType.Description</span>
                 }
             </button>
         }

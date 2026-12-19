@@ -42,8 +42,8 @@ public class EditorFlowTests : TestContext
 
     /// <summary>The blocks as they are on screen, e.g. "A B | C" for two columns. Groups are separated by "/".</summary>
     private static string Shown(IRenderedComponent<BlazorBlocksEditor> editor) =>
-        string.Join(" / ", editor.FindAll(".bb-editor__group").Select(group =>
-            string.Join(" | ", group.QuerySelectorAll(".bb-editor__column").Select(column =>
+        string.Join(" / ", editor.FindAll(".bb-editor-group").Select(group =>
+            string.Join(" | ", group.QuerySelectorAll(".bb-editor-column").Select(column =>
                 string.Join(" ", column.QuerySelectorAll("textarea[id$=-quote]").Select(i => i.GetAttribute("value")))))));
 
     /// <summary>The blocks as they would be saved, in the same form as <see cref="Shown"/>.</summary>
@@ -90,15 +90,15 @@ public class EditorFlowTests : TestContext
         editor.Find(target).TriggerEvent("ondrop", new DragEventArgs());
     }
 
-    private static string GroupHandle(int group) => $"[role=group][aria-label^='group {group} '] > .bb-draggable__sidebar .bb-draggable__handle";
+    private static string GroupHandle(int group) => $"[role=group][aria-label^='group {group} '] > .bb-draggable-sidebar .bb-draggable-handle";
 
     private static string BlockHandle(int group, int column, int block) =>
-        $"[aria-label^='group {group} '] [aria-label='Column {column}'] [aria-label='Quote (block {block})'] .bb-draggable__handle";
+        $"[aria-label^='group {group} '] [aria-label='Column {column}'] [aria-label='Quote (block {block})'] .bb-draggable-handle";
 
-    private static string GroupGap(int position) => $".bb-editor__add-row:has([aria-label='Add group at position {position}'])";
+    private static string GroupGap(int position) => $".bb-editor-add-row:has([aria-label='Add group at position {position}'])";
 
     private static string BlockGap(int group, int column, int position) =>
-        $".bb-editor__add-row:has([aria-label='Add block to group {group}, column {column}, position {position}'])";
+        $".bb-editor-add-row:has([aria-label='Add block to group {group}, column {column}, position {position}'])";
 
     // ---- Move buttons ----
 
@@ -189,7 +189,7 @@ public class EditorFlowTests : TestContext
         _model.Groups[1].Collapsed = true;
         var block = _model.Groups[0].Columns[0].Blocks[0];
 
-        editor.Find(".bb-draggable__move-to-column").Click();
+        editor.Find(".bb-draggable-move-to-column").Click();
         var targets = editor.FindAll("button.bb-dialog-tile").Where(b => b.TextContent.Contains(" in group ")).ToList();
         Assert.Equal(2, targets.Count); // not the column it is already in
         targets.Single(t => t.TextContent.Trim() == target).Click();
@@ -258,7 +258,7 @@ public class EditorFlowTests : TestContext
         // The dragged element is removed from its column, so the browser never raises dragend on it.
         Drag(editor, BlockHandle(1, 1, 1), BlockGap(1, 2, 1));
 
-        Assert.Empty(editor.FindAll(".bb-editor__add-row--dragging"));
+        Assert.Empty(editor.FindAll(".bb-editor-add-row-dragging"));
     }
 
     // ---- Deleting ----
@@ -283,7 +283,7 @@ public class EditorFlowTests : TestContext
         var editor = Render([["A", "B", "C"]]);
 
         Click(editor, "Delete Quote (block 2)");
-        editor.FindAll(".bb-draggable--block + dialog").Skip(1).First().QuerySelector(".bb-button--primary")!.Click();
+        editor.FindAll(".bb-draggable-block + dialog").Skip(1).First().QuerySelector(".bb-button-primary")!.Click();
 
         AssertDocument("A C", editor);
         Assert.Equal(1, _updates);
@@ -297,7 +297,7 @@ public class EditorFlowTests : TestContext
         var editor = Render([["A"]], [["B"]]);
 
         Click(editor, "Delete group 2 (G2)");
-        editor.FindAll(".bb-draggable--group + dialog").Skip(1).First().QuerySelector(".bb-button--primary")!.Click();
+        editor.FindAll(".bb-draggable-group + dialog").Skip(1).First().QuerySelector(".bb-button-primary")!.Click();
 
         AssertDocument("A", editor);
         Assert.Equal(1, _updates);
@@ -346,7 +346,7 @@ public class EditorFlowTests : TestContext
         var buttons = editor.FindAll(".bb-editor button").Where(b => b.Closest("dialog") is null).ToList();
         Assert.All(buttons, b => Assert.Equal("button", b.GetAttribute("type")));
 
-        var names = buttons.Select(b => (b.GetAttribute("aria-label"), b.Closest(".bb-editor__column"))).ToList();
+        var names = buttons.Select(b => (b.GetAttribute("aria-label"), b.Closest(".bb-editor-column"))).ToList();
         Assert.All(names, n => Assert.False(string.IsNullOrWhiteSpace(n.Item1)));
         Assert.Equal(names.Count, names.Distinct().Count());
     }

@@ -5,10 +5,10 @@
         @foreach (var groupRegistration in Groups)
         {
             <button type="button" class="bb-dialog-tile" @onclick="() => ItemClicked(groupRegistration)">
-                <div class="bb-dialog-tile__preview" aria-hidden="true">
+                <div class="bb-dialog-tile-preview" aria-hidden="true">
                     @foreach (var row in GroupPreview.GetRows(groupRegistration))
                     {
-                        <div class="bb-dialog-tile__preview-row">
+                        <div class="bb-dialog-tile-preview-row">
                             @foreach (var span in row)
                             {
                                 <span style="flex: @span"></span>

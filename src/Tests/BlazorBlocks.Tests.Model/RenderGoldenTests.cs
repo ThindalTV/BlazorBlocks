@@ -25,15 +25,15 @@ public sealed class RenderGoldenTests : IDisposable
 
     [Fact]
     public async Task Quote_RendersBlockquote() =>
-        Assert.Equal("""<figure class="bb-quote"><blockquote class="bb-quote__text">abc123</blockquote></figure>""", await Render(new QuoteBlockModel { Quote = "abc123" }));
+        Assert.Equal("""<figure class="bb-quote"><blockquote class="bb-quote-text">abc123</blockquote></figure>""", await Render(new QuoteBlockModel { Quote = "abc123" }));
 
     [Fact]
     public async Task Quote_Empty() =>
-        Assert.Equal("""<figure class="bb-quote"><blockquote class="bb-quote__text"></blockquote></figure>""", await Render(new QuoteBlockModel()));
+        Assert.Equal("""<figure class="bb-quote"><blockquote class="bb-quote-text"></blockquote></figure>""", await Render(new QuoteBlockModel()));
 
     [Fact]
     public async Task Quote_EncodesHtml() =>
-        Assert.Equal("""<figure class="bb-quote"><blockquote class="bb-quote__text">&lt;b&gt;x&lt;/b&gt;</blockquote></figure>""", await Render(new QuoteBlockModel { Quote = "<b>x</b>" }));
+        Assert.Equal("""<figure class="bb-quote"><blockquote class="bb-quote-text">&lt;b&gt;x&lt;/b&gt;</blockquote></figure>""", await Render(new QuoteBlockModel { Quote = "<b>x</b>" }));
 
     // ---- RawText ----
 
@@ -102,7 +102,7 @@ public sealed class RenderGoldenTests : IDisposable
             ]
         };
 
-        Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column--6"><h1>T</h1><figure class="bb-quote"><blockquote class="bb-quote__text">Q</blockquote></figure></div></div>""",
+        Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column-6"><h1>T</h1><figure class="bb-quote"><blockquote class="bb-quote-text">Q</blockquote></figure></div></div>""",
             await Render(new EditorGroupModel { LayoutId = "bb.one-column", Columns = [column] }));
     }
 
@@ -118,13 +118,13 @@ public sealed class RenderGoldenTests : IDisposable
         };
 
         Assert.Equal(
-            """<div class="my-grid script"><div class="my-side"></div><div class="bb-layout-column--8"></div></div>""",
+            """<div class="my-grid script"><div class="my-side"></div><div class="bb-layout-column-8"></div></div>""",
             await service.GetHtml(new BlazorBlocksModel { Groups = [group] }, _cts.Token));
     }
 
     [Fact]
     public async Task UnregisteredLayout_FallsBackToTheBuiltInGrid() =>
-        Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column--5"></div></div>""",
+        Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column-5"></div></div>""",
             await Render(new EditorGroupModel { LayoutId = "gone", Columns = [new EditorColumnModel { Width = 5 }] }));
 
     [Fact]
@@ -145,7 +145,7 @@ public sealed class RenderGoldenTests : IDisposable
         };
 
         Assert.Equal(
-            """<div class="bb-layout-grid"><div class="bb-layout-column--6"><div>x</div></div><div class="bb-layout-column--6"></div></div>""",
+            """<div class="bb-layout-grid"><div class="bb-layout-column-6"><div>x</div></div><div class="bb-layout-column-6"></div></div>""",
             await Render(group));
     }
 
@@ -168,8 +168,8 @@ public sealed class RenderGoldenTests : IDisposable
         var model = TestPages.Default.Load(json);
 
         Assert.Equal(
-            """<div class="bb-layout-grid"><div class="bb-layout-column--6"><figure class="bb-quote"><blockquote class="bb-quote__text">abc123</blockquote></figure></div><div class="bb-layout-column--6"></div></div>""" +
-            """<div class="bb-layout-grid"><div class="bb-layout-column--4"><div>Here's some <b>Raw</b> text</div></div><div class="bb-layout-column--8"><img class="bb-image" src="https://example.com/i.jpg" alt="" /></div></div>""",
+            """<div class="bb-layout-grid"><div class="bb-layout-column-6"><figure class="bb-quote"><blockquote class="bb-quote-text">abc123</blockquote></figure></div><div class="bb-layout-column-6"></div></div>""" +
+            """<div class="bb-layout-grid"><div class="bb-layout-column-4"><div>Here's some <b>Raw</b> text</div></div><div class="bb-layout-column-8"><img class="bb-image" src="https://example.com/i.jpg" alt="" /></div></div>""",
             await TestPages.Default.GetHtml(model, _cts.Token));
     }
 }
