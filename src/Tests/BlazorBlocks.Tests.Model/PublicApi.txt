@@ -31,6 +31,29 @@ static class BlazorBlocks.BlazorBlocksServiceCollectionExtensions
     static BlazorBlocksBuilder AddBlazorBlocks(IServiceCollection services, Action<BlazorBlocksBuilder> configure = null)
     static BlazorBlocksBuilder AddBlazorBlocks(IServiceCollection services, String name, Action<BlazorBlocksBuilder> configure = null)
 
+enum BlazorBlocks.Blocks.ButtonBlock.ButtonAlignment
+    Center = 1
+    Left = 0
+    Right = 2
+
+class BlazorBlocks.Blocks.ButtonBlock.ButtonBlockEditor : BlockEditor<ButtonBlockModel>
+    ButtonBlockEditor()
+
+class BlazorBlocks.Blocks.ButtonBlock.ButtonBlockModel : BaseBlockModel
+    Boolean OpenInNewTab { get; set; }
+    ButtonAlignment Alignment { get; set; }
+    ButtonBlockModel()
+    ButtonStyle Style { get; set; }
+    String Text { get; set; }
+    String Url { get; set; }
+
+class BlazorBlocks.Blocks.ButtonBlock.ButtonBlockRenderer : BlockRenderer<ButtonBlockModel>
+    ButtonBlockRenderer()
+
+enum BlazorBlocks.Blocks.ButtonBlock.ButtonStyle
+    Primary = 0
+    Secondary = 1
+
 class BlazorBlocks.Blocks.ImageBlock.ImageBlockEditor : BlockEditor<ImageBlockModel>
     ImageBlockEditor()
 
