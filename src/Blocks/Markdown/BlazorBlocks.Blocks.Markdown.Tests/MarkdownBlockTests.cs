@@ -14,6 +14,12 @@ public sealed class MarkdownBlockTests : IDisposable
 
     public void Dispose() => _cts.Dispose();
 
+    [Fact]
+    public void OnlyTheIntendedTypesArePublic() =>
+        Assert.Equal(
+            ["MarkdownBlockBuilderExtensions", "MarkdownBlockEditor", "MarkdownBlockModel", "MarkdownBlockRenderer"],
+            typeof(MarkdownBlockModel).Assembly.GetExportedTypes().Where(t => t.Name != "_Imports").Select(t => t.Name).Order(StringComparer.Ordinal));
+
     private Task<string> Render(string markdown) => Blocks.GetHtml(new MarkdownBlockModel { Markdown = markdown }, _cts.Token);
 
     [Fact]

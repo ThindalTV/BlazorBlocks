@@ -6,7 +6,7 @@ namespace BlazorBlocks.Blocks.Wysiwyg;
 /// Makes editor HTML safe to emit into a page: scripts, event handlers, script URLs and unsafe CSS are removed,
 /// while the formatting TinyMCE produces (including inline styles) is kept.
 /// </summary>
-public static class HtmlContentSanitizer
+internal static class HtmlContentSanitizer
 {
     private static readonly HtmlSanitizer Sanitizer = Create();
 

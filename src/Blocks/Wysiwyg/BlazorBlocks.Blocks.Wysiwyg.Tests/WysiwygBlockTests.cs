@@ -14,6 +14,12 @@ public sealed class WysiwygBlockTests : IDisposable
 
     public void Dispose() => _cts.Dispose();
 
+    [Fact]
+    public void OnlyTheIntendedTypesArePublic() =>
+        Assert.Equal(
+            ["WysiwygBlockBuilderExtensions", "WysiwygBlockEditor", "WysiwygBlockModel", "WysiwygBlockOptions", "WysiwygBlockRenderer"],
+            typeof(WysiwygBlockModel).Assembly.GetExportedTypes().Where(t => t.Name != "_Imports").Select(t => t.Name).Order(StringComparer.Ordinal));
+
     private Task<string> Render(string content) => Blocks.GetHtml(new WysiwygBlockModel { Content = content }, _cts.Token);
 
     [Fact]

@@ -42,11 +42,11 @@ public class ImageBlockModel : BaseBlockModel
         ? ToDataUri(EmbeddedContentType, EmbeddedData)
         : (string.IsNullOrEmpty(ImageUrl) ? null : ImageUrl);
 
-    public static bool IsEmbeddableType(string? contentType) =>
+    internal static bool IsEmbeddableType(string? contentType) =>
         contentType != null && EmbeddableTypes.Contains(contentType);
 
     /// <summary>Builds a <c>data:</c> URI, or returns null when the type is not an allowed image type or there is no data.</summary>
-    public static string? ToDataUri(string? contentType, string? base64) =>
+    internal static string? ToDataUri(string? contentType, string? base64) =>
         IsEmbeddableType(contentType) && !string.IsNullOrEmpty(base64)
             ? $"data:{contentType!.ToLowerInvariant()};base64,{base64}"
             : null;

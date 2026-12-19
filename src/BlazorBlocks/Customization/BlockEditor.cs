@@ -4,18 +4,20 @@ namespace BlazorBlocks.Customization;
 
 /// <summary>Base class for the component that edits a block. Call <see cref="OnValuesChanged"/> after every change to the model.</summary>
 /// <typeparam name="T">The block model to edit.</typeparam>
-public class BlockEditor<T> : ComponentBase, IDisposable where T : BaseBlockModel
+public abstract class BlockEditor<T> : ComponentBase, IDisposable where T : BaseBlockModel
 {
     private readonly CancellationTokenSource _disposed = new();
 
-    public BlockEditor() => DisposalToken = _disposed.Token;
+    protected BlockEditor() => DisposalToken = _disposed.Token;
 
     /// <summary>Cancelled when the editor is removed from the page. Pass it to everything an event handler awaits.</summary>
     protected CancellationToken DisposalToken { get; }
 
+    /// <summary>The page editor that the block is in.</summary>
     [CascadingParameter]
-    public required BlazorBlocksEditor Editor { get; set; }
+    protected BlazorBlocksEditor Editor { get; set; } = null!;
 
+    /// <summary>The block being edited.</summary>
     [Parameter, EditorRequired]
     public required T Model { get; set; }
 

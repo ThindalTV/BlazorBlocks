@@ -28,7 +28,7 @@
 
     protected override void OnParametersSet() => Configuration = Configurations.Get(Name);
 
-    protected bool AddNewGroupDialogVisible = false;
+    private bool AddNewGroupDialogVisible = false;
 
     private void ShowDialog() => AddNewGroupDialogVisible = true;
     private void HideDialog() => AddNewGroupDialogVisible = false;
@@ -66,7 +66,7 @@
     /// Deletes the specified group.
     /// </summary>
     /// <param name="rowToDelete">The group to delete.</param>
-    protected async Task DeleteGroup(BaseModel rowToDelete)
+    private async Task DeleteGroup(BaseModel rowToDelete)
     {
         // Add warning dialog here
         if (rowToDelete is EditorGroupModel rowModel)
@@ -76,7 +76,7 @@
         }
     }
 
-    protected async Task GroupDropped(ObjectDroppedResult dropObject)
+    private async Task GroupDropped(ObjectDroppedResult dropObject)
     {
         if (dropObject.Model == null)
         {

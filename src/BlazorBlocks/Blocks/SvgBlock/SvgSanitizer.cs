@@ -7,7 +7,7 @@ namespace BlazorBlocks.Blocks.SvgBlock;
 /// Makes untrusted SVG markup safe to emit inline into a page: removes scripts, event handlers,
 /// embedded foreign content and non-local references.
 /// </summary>
-public static class SvgSanitizer
+internal static class SvgSanitizer
 {
     private static readonly HashSet<string> BlockedElements = new(StringComparer.OrdinalIgnoreCase)
     {

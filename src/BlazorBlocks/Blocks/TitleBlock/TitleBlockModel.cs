@@ -10,7 +10,7 @@ public enum TitleSizeEnum
     Small
 }
 
-public partial class TitleBlockModel : BaseBlockModel
+public class TitleBlockModel : BaseBlockModel
 {
     public TitleSizeEnum TitleSize { get; set; } = TitleSizeEnum.Huge;
 

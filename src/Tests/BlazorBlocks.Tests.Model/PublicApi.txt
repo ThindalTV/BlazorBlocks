@@ -1,0 +1,145 @@
+sealed class BlazorBlocks.BlazorBlocksBuilder
+    BlazorBlocksBuilder AddBlock<TModel, TEditor, TRenderer>(String typeId, String name, String description = null, String iconUrl = null) where TModel : BaseBlockModel, new() where TEditor : BlockEditor<TModel> where TRenderer : BlockRenderer<TModel>
+    BlazorBlocksBuilder AddDefaultBlocks()
+    BlazorBlocksBuilder AddDefaultGroups()
+    BlazorBlocksBuilder AddGroup(String layoutId, String name, String cssClass, params IReadOnlyList<GroupColumn> columns)
+    BlazorBlocksBuilder AddGroup(String layoutId, String name, params IReadOnlyList<Int32> columnWidths)
+    IServiceCollection Services { get; }
+    String Name { get; }
+
+class BlazorBlocks.BlazorBlocksEditor : ComponentBase
+    BlazorBlocksEditor()
+    [Parameter] EventCallback OnModelUpdated { get; set; }
+    [Parameter] String Name { get; set; }
+    [Parameter] required BlazorBlocksModel Model { get; set; }
+
+sealed class BlazorBlocks.BlazorBlocksFormatException : FormatException
+
+sealed class BlazorBlocks.BlazorBlocksModel
+    BlazorBlocksModel()
+    List<EditorGroupModel> Groups { get; set; }
+
+sealed class BlazorBlocks.BlazorBlocksService
+    BlazorBlocksModel Load(String json)
+    String GetJson(BlazorBlocksModel model)
+    String Name { get; }
+    Task<String> GetHtml(BaseBlockModel block, CancellationToken ct)
+    Task<String> GetHtml(BlazorBlocksModel model, CancellationToken ct)
+
+static class BlazorBlocks.BlazorBlocksServiceCollectionExtensions
+    static BlazorBlocksBuilder AddBlazorBlocks(IServiceCollection services, Action<BlazorBlocksBuilder> configure = null)
+    static BlazorBlocksBuilder AddBlazorBlocks(IServiceCollection services, String name, Action<BlazorBlocksBuilder> configure = null)
+
+class BlazorBlocks.Blocks.ImageBlock.ImageBlockEditor : BlockEditor<ImageBlockModel>
+    ImageBlockEditor()
+
+class BlazorBlocks.Blocks.ImageBlock.ImageBlockModel : BaseBlockModel
+    ImageBlockModel()
+    ImageSourceMode Source { get; set; }
+    Int32? Height { get; set; }
+    String AltText { get; set; }
+    String EmbeddedContentType { get; set; }
+    String EmbeddedData { get; set; }
+    String ImageUrl { get; set; }
+    String ResolvedSource { get; }
+    Void SetEmbeddedImage(String contentType, ReadOnlySpan<Byte> bytes)
+    const Int64 MaxEmbeddedBytes = 1048576
+
+class BlazorBlocks.Blocks.ImageBlock.ImageBlockRenderer : BlockRenderer<ImageBlockModel>
+    ImageBlockRenderer()
+
+enum BlazorBlocks.Blocks.ImageBlock.ImageSourceMode
+    Embedded = 1
+    Url = 0
+
+class BlazorBlocks.Blocks.QuoteBlock.QuoteBlockEditor : BlockEditor<QuoteBlockModel>
+    QuoteBlockEditor()
+
+class BlazorBlocks.Blocks.QuoteBlock.QuoteBlockModel : BaseBlockModel
+    QuoteBlockModel()
+    String Quote { get; set; }
+
+class BlazorBlocks.Blocks.QuoteBlock.QuoteBlockRenderer : BlockRenderer<QuoteBlockModel>
+    QuoteBlockRenderer()
+
+class BlazorBlocks.Blocks.RawTextBlock.RawTextBlockModel : BaseBlockModel
+    RawTextBlockModel()
+    String Content { get; set; }
+
+class BlazorBlocks.Blocks.RawTextBlock.RawTextBlockRenderer : BlockRenderer<RawTextBlockModel>
+    RawTextBlockRenderer()
+
+class BlazorBlocks.Blocks.RawTextBlock.RawTextEditorBlock : BlockEditor<RawTextBlockModel>
+    RawTextEditorBlock()
+
+class BlazorBlocks.Blocks.SvgBlock.SvgBlockEditor : BlockEditor<SvgBlockModel>
+    SvgBlockEditor()
+
+class BlazorBlocks.Blocks.SvgBlock.SvgBlockModel : BaseBlockModel
+    String AltText { get; set; }
+    String Markup { get; set; }
+    String SafeMarkup { get; }
+    SvgBlockModel()
+    const Int64 MaxUploadBytes = 262144
+
+class BlazorBlocks.Blocks.SvgBlock.SvgBlockRenderer : BlockRenderer<SvgBlockModel>
+    SvgBlockRenderer()
+
+class BlazorBlocks.Blocks.TitleBlock.TitleBlockModel : BaseBlockModel
+    String Title { get; set; }
+    TitleBlockModel()
+    TitleSizeEnum TitleSize { get; set; }
+
+class BlazorBlocks.Blocks.TitleBlock.TitleBlockRenderer : BlockRenderer<TitleBlockModel>
+    TitleBlockRenderer()
+
+class BlazorBlocks.Blocks.TitleBlock.TitleEditorBlock : BlockEditor<TitleBlockModel>
+    TitleEditorBlock()
+
+enum BlazorBlocks.Blocks.TitleBlock.TitleSizeEnum
+    Big = 1
+    Huge = 0
+    Medium = 2
+    Small = 3
+
+sealed class BlazorBlocks.Blocks.UnknownBlock.UnknownBlockModel : BaseBlockModel
+    JsonObject Json { get; }
+    String TypeId { get; }
+
+abstract class BlazorBlocks.Customization.BaseBlockModel
+    protected BaseBlockModel()
+    virtual Task OnValuesChanged(CancellationToken ct)
+
+abstract class BlazorBlocks.Customization.BlockEditor<T> : ComponentBase, IDisposable where T : BaseBlockModel
+    [CascadingParameter] protected BlazorBlocksEditor Editor { get; set; }
+    [Parameter] required T Model { get; set; }
+    protected BlockEditor<T>()
+    protected CancellationToken DisposalToken { get; }
+    protected Task OnValuesChanged()
+    virtual Void Dispose()
+
+abstract class BlazorBlocks.Customization.BlockRenderer<T> : ComponentBase where T : BaseBlockModel
+    [Parameter] required T Model { get; set; }
+    protected BlockRenderer<T>()
+
+sealed class BlazorBlocks.GroupColumn : IEquatable<GroupColumn>
+    GroupColumn(Int32 width, String cssClass = null)
+    Int32 Width { get; }
+    String CssClass { get; }
+
+abstract class BlazorBlocks.Models.BaseModel
+
+sealed class BlazorBlocks.Models.EditorBlockModel : BaseModel
+    EditorBlockModel()
+    required BaseBlockModel Block { get; set; }
+
+sealed class BlazorBlocks.Models.EditorColumnModel : BaseModel
+    EditorColumnModel()
+    Int32 Width { get; set; }
+    List<EditorBlockModel> Blocks { get; set; }
+
+sealed class BlazorBlocks.Models.EditorGroupModel : BaseModel
+    EditorGroupModel()
+    List<EditorColumnModel> Columns { get; set; }
+    required String LayoutId { get; set; }
+
