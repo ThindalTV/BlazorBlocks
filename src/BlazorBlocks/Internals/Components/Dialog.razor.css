@@ -135,3 +135,27 @@
 .bb-dialog__body ::deep .bb-dialog-tile:hover .bb-dialog-tile__preview-row > span {
     background-color: var(--bb-color-neutral-400);
 }
+
+/* Block tiles: icon, name and a short description. Both are optional apart from the name. */
+
+.bb-dialog__body ::deep .bb-dialog-tiles--blocks {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+}
+
+.bb-dialog__body ::deep .bb-dialog-tile--block {
+    justify-content: flex-start;
+    gap: var(--bb-spacing-xs, 0.25rem);
+    min-width: 0;
+}
+
+.bb-dialog__body ::deep .bb-dialog-tile__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.bb-dialog__body ::deep .bb-dialog-tile__description {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--bb-color-neutral-600);
+    overflow-wrap: anywhere;
+}
