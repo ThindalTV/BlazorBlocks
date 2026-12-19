@@ -1,7 +1,7 @@
-﻿@using BlazorBlocks.Customization
+@using BlazorBlocks.Customization
 @inherits BlockEditor<QuoteBlockModel>
 
-@code {
-
-}
-Quote: <input type="text" @bind="Model.Quote" @bind:after="OnValuesChanged" />
+<div class="bb-field">
+    <label class="bb-field__label" for="@FieldId("quote")">Quote</label>
+    <input type="text" id="@FieldId("quote")" @bind="Model.Quote" @bind:after="OnValuesChanged" />
+</div>
