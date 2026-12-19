@@ -128,10 +128,6 @@ export async function create(host, dotNetRef, html, options) {
         return { dispose() { } }; // The block was removed while the script was loading.
     }
 
-    const textarea = document.createElement('textarea');
-    textarea.value = html ?? '';
-    host.appendChild(textarea);
-
     // In an expanded (near-fullscreen) dialog the editor fills the window instead of using the fixed height.
     // The offset leaves room for the dialog margin, its header and padding.
     const expanded = host.closest('.bb-dialog--expanded') !== null;
@@ -139,8 +135,7 @@ export async function create(host, dotNetRef, html, options) {
         host.style.height = 'calc(100vh - 11.5rem)';
     }
 
-    const [editor] = await tinymce.init({
-        target: textarea,
+    const settings = {
         license_key: options.licenseKey,
         height: expanded ? '100%' : options.height,
         // A modal <dialog> makes everything outside it inert, so menus and dialogs must not mount under document.body.
@@ -156,24 +151,62 @@ export async function create(host, dotNetRef, html, options) {
         plugins: 'lists link image table code autolink',
         toolbar: 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | ' +
             'alignleft aligncenter alignright | bullist numlist outdent indent | link image table | removeformat code'
-    });
+    };
 
-    const sender = createSender(
-        (part, index, count) => dotNetRef.invokeMethodAsync('OnContentChanged', part, index, count),
-        () => editor.getContent(),
-        () => host.isConnected);
+    let content = html ?? '';
+    let editor = null;
+    let sender = null;
+    let disposed = false;
+    const getContent = () => editor ? editor.getContent() : content;
 
-    editor.on('input change undo redo', sender.pushSoon);
-    editor.on('blur', sender.push);
+    async function start() {
+        const textarea = document.createElement('textarea');
+        textarea.value = content;
+        host.appendChild(textarea);
+
+        const [created] = await tinymce.init({ ...settings, target: textarea });
+        if (disposed || !created) {
+            created?.remove();
+            textarea.remove();
+            return;
+        }
+
+        editor = created;
+        sender ??= createSender(
+            (part, index, count) => dotNetRef.invokeMethodAsync('OnContentChanged', part, index, count),
+            getContent,
+            () => host.isConnected);
+        editor.on('input change undo redo', sender.pushSoon);
+        editor.on('blur', sender.push);
+
+        // Moving the block moves its elements, and browsers then load an iframe again, which leaves the editor empty and
+        // dead. The editor itself still knows the content, so it is replaced by a new one.
+        const restartIfReloaded = () => {
+            if (editor === created && created.iframeElement.contentDocument !== created.getDoc()) {
+                content = created.getContent();
+                editor = null;
+                created.remove();
+                textarea.remove();
+                start();
+            }
+        };
+        created.iframeElement.addEventListener('load', restartIfReloaded);
+        restartIfReloaded(); // It may have been moved while it was starting.
+    }
+
+    await start();
+
     // Before Blazor hears about the click, whatever it is on. Covers changes that were lost with the connection.
-    window.addEventListener('click', sender.pushUnconfirmed, true);
+    const onClick = () => sender?.pushUnconfirmed();
+    window.addEventListener('click', onClick, true);
 
     return {
         dispose() {
-            sender.stop();
-            window.removeEventListener('click', sender.pushUnconfirmed, true);
-            editor.remove();
-            textarea.remove();
+            disposed = true;
+            sender?.stop();
+            window.removeEventListener('click', onClick, true);
+            editor?.remove();
+            host.replaceChildren();
         }
     };
 }
