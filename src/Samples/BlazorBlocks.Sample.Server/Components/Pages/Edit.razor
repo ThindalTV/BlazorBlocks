@@ -1,0 +1,62 @@
+@page "/edit"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject PageStore Store
+@inject BlazorBlocksService Blocks
+
+@* Anyone can open this page in the sample. In a real app, protect it, for example with [Authorize(Policy = "EditPages")]. *@
+
+<PageTitle>Edit - BlazorBlocks</PageTitle>
+<HeadContent>
+    <link rel="stylesheet" href="@Assets["_content/BlazorBlocks/blazorblocks-editor.css"]" />
+    @* The styles of the editor's own components are in the app's style bundle. *@
+    <link rel="stylesheet" href="@Assets["BlazorBlocks.Sample.Server.styles.css"]" />
+</HeadContent>
+
+<div class="toolbar">
+    <button type="button" class="bb-button bb-button--primary" disabled="@(_page is null)" @onclick="Save">Save</button>
+    <span role="status">@_status</span>
+</div>
+
+@if (_page is not null)
+{
+    <BlazorBlocksEditor Model="_page" OnModelUpdated="PageChanged" />
+}
+
+@code {
+    // Cancelled when the user leaves the page.
+    private readonly CancellationTokenSource _disposal = new();
+
+    private BlazorBlocksModel? _page;
+    private string? _status;
+
+    // The server forgets a page whose connection has been lost for some minutes. Blazor keeps this property and starts the
+    // page again with it, so that a laptop that was asleep doesn't cost anyone their changes.
+    [PersistentState]
+    public string? Unsaved { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _page = Blocks.Load(Unsaved ?? await Store.Load(_disposal.Token));
+        _status = Unsaved is null ? null : "Not saved yet";
+    }
+
+    private void PageChanged()
+    {
+        Unsaved = Blocks.GetJson(_page!);
+        _status = "Not saved yet";
+    }
+
+    private async Task Save()
+    {
+        await Store.Save(Blocks.GetJson(_page!), _disposal.Token);
+        Unsaved = null;
+        _status = "Saved";
+    }
+
+    public void Dispose()
+    {
+        _disposal.Cancel();
+        _disposal.Dispose();
+    }
+}

@@ -19,6 +19,7 @@
     private IJSObjectReference? _module;
     private IJSObjectReference? _editor;
     private string? _error;
+    private readonly ContentParts _parts = new(ContentParts.DefaultMaxLength);
     private bool _disposed;
 
     // The component's own token is already cancelled when the JavaScript side is released, so that gets a limit of its own.
@@ -66,16 +67,32 @@
         }
     }
 
+    /// <summary>Called by the browser with the content, in parts and in order. Only for the block's own JavaScript.</summary>
+    /// <returns>False when parts are missing, so that the browser sends everything again.</returns>
     [JSInvokable]
-    public async Task OnContentChanged(string html)
+    public async Task<bool> OnContentChanged(string part, int index, int count)
     {
-        if (html == Model.Content)
+        var html = _parts.Add(part, index, count);
+        var error = _parts.TooLong ? "This text is too long, so the latest changes are not kept. Make it shorter or split it into several blocks." : null;
+        if (error != _error)
         {
-            return;
+            _error = error;
+            StateHasChanged();
         }
 
-        Model.Content = html;
-        await OnValuesChanged();
+        if (html is null)
+        {
+            return _parts.TooLong; // Sending it again wouldn't help.
+        }
+
+        if (html != Model.Content)
+        {
+            // Nothing may be awaited before this: a click on "Save" can be right behind the last part.
+            Model.Content = html;
+            await OnValuesChanged();
+        }
+
+        return true;
     }
 
     public async ValueTask DisposeAsync()

@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "layout": "bb.one-column",
+      "columns": [
+        {
+          "width": 12,
+          "blocks": [
+            { "type": "bb.title", "data": { "titleSize": "Huge", "title": "Welcome to BlazorBlocks" } },
+            { "type": "bb.rich-text", "data": { "content": "<p>This page was built from <strong>blocks</strong>. Choose <em>Edit</em> at the top to change it.</p>" } }
+          ]
+        }
+      ]
+    },
+    {
+      "layout": "bb.two-columns",
+      "columns": [
+        {
+          "width": 6,
+          "blocks": [
+            { "type": "bb.markdown", "data": { "markdown": "## Things to try\n\n- Drag a block to another column\n- Upload a picture\n- Add a group with three columns" } }
+          ]
+        },
+        {
+          "width": 6,
+          "blocks": [
+            { "type": "bb.quote", "data": { "quote": "Nothing is saved until you press Save, so go ahead and play." } }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+@page "/"
+@inject PageStore Store
+@inject BlazorBlocksService Blocks
+
+@* This page has no render mode, so it is plain HTML from the server. BlazorBlocksView needs nothing more. *@
+
+<PageTitle>BlazorBlocks</PageTitle>
+<HeadContent>
+    <link rel="stylesheet" href="@Assets["_content/BlazorBlocks/blazorblocks.css"]" />
+</HeadContent>
+
+<BlazorBlocksView Model="_page" />
+
+@code {
+    private BlazorBlocksModel _page = new();
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync() =>
+        _page = Blocks.Load(await Store.Load(HttpContext.RequestAborted));
+}
