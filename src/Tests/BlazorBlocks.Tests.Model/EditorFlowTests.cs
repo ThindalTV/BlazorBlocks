@@ -283,7 +283,7 @@ public class EditorFlowTests : TestContext
         var editor = Render([["A", "B", "C"]]);
 
         Click(editor, "Delete Quote (block 2)");
-        editor.FindAll(".bb-draggable--block + dialog")[1].QuerySelector(".bb-button--primary")!.Click();
+        editor.FindAll(".bb-draggable--block + dialog").Skip(1).First().QuerySelector(".bb-button--primary")!.Click();
 
         AssertDocument("A C", editor);
         Assert.Equal(1, _updates);
@@ -297,7 +297,7 @@ public class EditorFlowTests : TestContext
         var editor = Render([["A"]], [["B"]]);
 
         Click(editor, "Delete group 2 (G2)");
-        editor.FindAll(".bb-draggable--group + dialog")[1].QuerySelector(".bb-button--primary")!.Click();
+        editor.FindAll(".bb-draggable--group + dialog").Skip(1).First().QuerySelector(".bb-button--primary")!.Click();
 
         AssertDocument("A", editor);
         Assert.Equal(1, _updates);
