@@ -4,6 +4,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.0.0-preview.1</Version>
+    <Description>A Markdown block for BlazorBlocks, rendered with Markdig. Raw HTML in the Markdown is not passed through.</Description>
+    <PackageTags>blazor;razor-components;block-editor;markdown;markdig;blazorblocks</PackageTags>
     <RootNamespace>BlazorBlocks.Blocks.Markdown</RootNamespace>
   </PropertyGroup>
 
@@ -19,5 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\BlazorBlocks\BlazorBlocks.csproj" />
   </ItemGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('BlazorBlocks.Packaging.props'))" />
 
 </Project>

@@ -4,6 +4,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.0.0-preview.1</Version>
+    <Description>A rich text (WYSIWYG) block for BlazorBlocks, using TinyMCE for editing and HtmlSanitizer for rendering.</Description>
+    <PackageTags>blazor;razor-components;block-editor;wysiwyg;rich-text;tinymce;blazorblocks</PackageTags>
     <RootNamespace>BlazorBlocks.Blocks.Wysiwyg</RootNamespace>
   </PropertyGroup>
 
@@ -19,5 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\BlazorBlocks\BlazorBlocks.csproj" />
   </ItemGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('BlazorBlocks.Packaging.props'))" />
 
 </Project>
