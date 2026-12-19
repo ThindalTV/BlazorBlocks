@@ -5,7 +5,7 @@ using Markdig.Syntax.Inlines;
 namespace BlazorBlocks.Blocks.Markdown;
 
 /// <summary>Converts Markdown to HTML with Markdig, with raw HTML disabled and script-capable link schemes removed.</summary>
-public static class MarkdownConverter
+internal static class MarkdownConverter
 {
     private static readonly string[] UnsafeSchemes = ["javascript:", "vbscript:", "data:"];
 

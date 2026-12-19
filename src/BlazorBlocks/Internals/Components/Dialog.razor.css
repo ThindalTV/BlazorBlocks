@@ -10,32 +10,33 @@
 }
 
 /* Fills the window minus a margin; the body takes the remaining height so editors can stretch. */
-.bb-dialog--expanded {
+.bb-dialog-expanded {
     width: calc(100vw - 2rem);
     height: calc(100vh - 2rem);
     max-width: none;
 }
 
-.bb-dialog--expanded .bb-dialog__surface {
+.bb-dialog-expanded .bb-dialog-surface {
     height: 100%;
 }
 
-.bb-dialog--expanded .bb-dialog__body {
+.bb-dialog-expanded .bb-dialog-body {
     flex: 1;
     min-height: 0;
 }
 
 .bb-dialog::backdrop {
-    background-color: rgba(0, 0, 0, 0.45);
+    background-color: var(--bb-color-backdrop, rgba(0, 0, 0, 0.45)); /* older browsers can't read variables here */
 }
 
-.bb-dialog__surface {
+.bb-dialog-surface {
     display: flex;
     flex-direction: column;
-    max-height: calc(100vh - 2rem);
+    /* Without the dialog's own border, or the dialog gets a scrollbar next to the body's. */
+    max-height: calc(100vh - 2rem - 2 * var(--bb-border-width));
 }
 
-.bb-dialog__header {
+.bb-dialog-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -44,13 +45,13 @@
     border-bottom: var(--bb-border-width) solid var(--bb-color-neutral-200);
 }
 
-.bb-dialog__title {
+.bb-dialog-title {
     margin: 0;
     font-size: var(--bb-font-size-lg);
     font-weight: var(--bb-font-weight-normal);
 }
 
-.bb-dialog__close {
+.bb-dialog-close {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -64,29 +65,24 @@
     cursor: pointer;
 }
 
-.bb-dialog__close:hover {
+.bb-dialog-close:hover {
     background-color: var(--bb-color-neutral-200);
 }
 
-.bb-dialog__close:focus-visible {
-    outline: none;
-    box-shadow: var(--bb-shadow-focus);
-}
-
-.bb-dialog__body {
+.bb-dialog-body {
     padding: var(--bb-spacing-md);
     overflow-y: auto;
 }
 
 /* ---- Tile grid, used by the add group / add block dialogs ---- */
 
-.bb-dialog__body ::deep .bb-dialog-tiles {
+.bb-dialog-body ::deep .bb-dialog-tiles {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
     gap: var(--bb-spacing-sm);
 }
 
-.bb-dialog__body ::deep .bb-dialog-tile {
+.bb-dialog-body ::deep .bb-dialog-tile {
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -101,20 +97,16 @@
     font: inherit;
     font-size: 0.875rem;
     text-align: center;
+    white-space: normal;
     cursor: pointer;
 }
 
-.bb-dialog__body ::deep .bb-dialog-tile:hover {
+.bb-dialog-body ::deep .bb-dialog-tile:hover {
     background-color: var(--bb-color-neutral-100);
     border-color: var(--bb-color-border-dark);
 }
 
-.bb-dialog__body ::deep .bb-dialog-tile:focus-visible {
-    outline: none;
-    box-shadow: var(--bb-shadow-focus);
-}
-
-.bb-dialog__body ::deep .bb-dialog-tile__image {
+.bb-dialog-body ::deep .bb-dialog-tile-image {
     display: block;
     width: 100%;
     height: 2.5rem;
@@ -123,24 +115,48 @@
 
 /* Layout preview: rows of grey boxes whose widths follow the column spans. */
 
-.bb-dialog__body ::deep .bb-dialog-tile__preview {
+.bb-dialog-body ::deep .bb-dialog-tile-preview {
     display: flex;
     flex-direction: column;
     gap: 3px;
 }
 
-.bb-dialog__body ::deep .bb-dialog-tile__preview-row {
+.bb-dialog-body ::deep .bb-dialog-tile-preview-row {
     display: flex;
     gap: 3px;
     height: 1.25rem;
 }
 
-.bb-dialog__body ::deep .bb-dialog-tile__preview-row > span {
+.bb-dialog-body ::deep .bb-dialog-tile-preview-row > span {
     min-width: 0;
     border-radius: 2px;
     background-color: var(--bb-color-neutral-300);
 }
 
-.bb-dialog__body ::deep .bb-dialog-tile:hover .bb-dialog-tile__preview-row > span {
+.bb-dialog-body ::deep .bb-dialog-tile:hover .bb-dialog-tile-preview-row > span {
     background-color: var(--bb-color-neutral-400);
+}
+
+/* Block tiles: icon, name and a short description. Both are optional apart from the name. */
+
+.bb-dialog-body ::deep .bb-dialog-tiles-blocks {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+}
+
+.bb-dialog-body ::deep .bb-dialog-tile-block {
+    justify-content: flex-start;
+    gap: var(--bb-spacing-xs, 0.25rem);
+    min-width: 0;
+}
+
+.bb-dialog-body ::deep .bb-dialog-tile-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.bb-dialog-body ::deep .bb-dialog-tile-description {
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--bb-color-neutral-600);
+    overflow-wrap: anywhere;
 }

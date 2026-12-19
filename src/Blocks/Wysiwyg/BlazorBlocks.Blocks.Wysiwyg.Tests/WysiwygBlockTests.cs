@@ -1,29 +1,26 @@
-using System.Text.Json;
-using BlazorBlocks.Blocks.Wysiwyg;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace BlazorBlocks.Blocks.Wysiwyg.Tests;
 
-public class WysiwygBlockTests : IAsyncLifetime
+public sealed class WysiwygBlockTests : IDisposable
 {
-    private static readonly Lazy<bool> Registered = new(() =>
-    {
-        new ServiceCollection().AddBlazorBlocks().AddWysiwygBlock();
-        return true;
-    });
+    private static readonly BlazorBlocksService Blocks = new ServiceCollection()
+        .AddBlazorBlocks().AddWysiwygBlock().Services
+        .BuildServiceProvider()
+        .GetRequiredService<BlazorBlocksService>();
 
-    private BlockHtmlRenderer _renderer = null!;
+    private readonly CancellationTokenSource _cts = new();
 
-    public Task InitializeAsync()
-    {
-        _ = Registered.Value;
-        _renderer = BlockHtmlRenderer.CreateStandalone();
-        return Task.CompletedTask;
-    }
+    public void Dispose() => _cts.Dispose();
 
-    public async Task DisposeAsync() => await _renderer.DisposeAsync();
+    [Fact]
+    public void OnlyTheIntendedTypesArePublic() =>
+        Assert.Equal(
+            ["WysiwygBlockBuilderExtensions", "WysiwygBlockEditor", "WysiwygBlockModel", "WysiwygBlockOptions", "WysiwygBlockRenderer"],
+            typeof(WysiwygBlockModel).Assembly.GetExportedTypes().Where(t => t.Name != "_Imports").Select(t => t.Name).Order(StringComparer.Ordinal));
 
-    private Task<string> Render(string content) => _renderer.RenderBlockAsync(new WysiwygBlockModel { Content = content });
+    private Task<string> Render(string content) => Blocks.GetHtml(new WysiwygBlockModel { Content = content }, _cts.Token);
 
     [Fact]
     public async Task RendersFormattedContent() =>
@@ -58,10 +55,28 @@ public class WysiwygBlockTests : IAsyncLifetime
     }
 
     [Fact]
-    public void Serialization_StoresContentOnly()
+    public void SurvivesARoundTrip_StoringTheContentOnly()
     {
-        var json = JsonSerializer.Serialize(new WysiwygBlockModel { Content = "<p>a</p>" });
-        Assert.Contains("\"Content\"", json);
-        Assert.DoesNotContain("\"Html\"", json);
+        const string json = """{"version":1,"groups":[{"layout":"a","columns":[{"width":12,"blocks":[{"type":"bb.rich-text","data":{"content":"\u003Cp\u003Ea\u003C/p\u003E"}}]}]}]}""";
+
+        var page = Blocks.Load(json);
+
+        Assert.Equal("<p>a</p>", Assert.IsType<WysiwygBlockModel>(page.Groups[0].Columns[0].Blocks[0].Block).Content);
+        Assert.Equal(json, Blocks.GetJson(page));
+    }
+
+    [Fact]
+    public async Task NamedConfigurations_HaveTheirOwnOptions()
+    {
+        var services = new ServiceCollection();
+        services.AddBlazorBlocks().AddWysiwygBlock(o => o.Height = 100);
+        services.AddBlazorBlocks("Articles", editor => editor.AddWysiwygBlock(o => o.Height = 200));
+        var provider = services.BuildServiceProvider();
+
+        var options = provider.GetRequiredService<IOptionsMonitor<WysiwygBlockOptions>>();
+        Assert.Equal(100, options.Get(null).Height);
+        Assert.Equal(200, options.Get("Articles").Height);
+        Assert.Contains("<p>x</p>", await provider.GetRequiredKeyedService<BlazorBlocksService>("Articles")
+            .GetHtml(new WysiwygBlockModel { Content = "<p>x</p>" }, _cts.Token));
     }
 }

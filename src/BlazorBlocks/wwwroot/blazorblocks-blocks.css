@@ -1,0 +1,167 @@
+/* BlazorBlocks - Styles for the output of the built-in blocks */
+
+:root {
+    /* Button block. Text and background colors all meet WCAG AA (4.5:1). */
+    --bb-button-block-primary-bg: #1b6ec2;
+    --bb-button-block-primary-bg-hover: #155a9f;
+    --bb-button-block-primary-text: #fff;
+    --bb-button-block-secondary-bg: #f8f9fa;
+    --bb-button-block-secondary-bg-hover: #e2e6ea;
+    --bb-button-block-secondary-text: #212529;
+    --bb-button-block-secondary-border: #495057;
+    --bb-button-block-radius: var(--bb-border-radius-md);
+    --bb-button-block-padding: 0.6rem 1.25rem;
+
+    /* Divider block */
+    --bb-divider-block-color: #767676;
+    --bb-divider-block-space-small: var(--bb-spacing-md);
+    --bb-divider-block-space-medium: var(--bb-spacing-lg);
+    --bb-divider-block-space-large: var(--bb-spacing-xl);
+}
+
+/* Button block */
+.bb-button-block {
+    margin: var(--bb-spacing-sm) 0;
+}
+
+.bb-button-block-left {
+    text-align: left;
+}
+
+.bb-button-block-center {
+    text-align: center;
+}
+
+.bb-button-block-right {
+    text-align: right;
+}
+
+.bb-button-block-link {
+    display: inline-block;
+    padding: var(--bb-button-block-padding);
+    border: var(--bb-border-width) solid transparent;
+    border-radius: var(--bb-button-block-radius);
+    font-family: var(--bb-font-family);
+    font-size: var(--bb-font-size-base);
+    line-height: var(--bb-line-height-base);
+    text-decoration: none;
+    transition: background-color var(--bb-transition-fast);
+}
+
+.bb-button-block-link-primary {
+    background-color: var(--bb-button-block-primary-bg);
+    border-color: var(--bb-button-block-primary-bg);
+    color: var(--bb-button-block-primary-text);
+}
+
+.bb-button-block-link-primary:hover {
+    /* Repeated so that a host rule for a:hover cannot change it. */
+    color: var(--bb-button-block-primary-text);
+    background-color: var(--bb-button-block-primary-bg-hover);
+    border-color: var(--bb-button-block-primary-bg-hover);
+}
+
+.bb-button-block-link-secondary {
+    background-color: var(--bb-button-block-secondary-bg);
+    border-color: var(--bb-button-block-secondary-border);
+    color: var(--bb-button-block-secondary-text);
+}
+
+.bb-button-block-link-secondary:hover {
+    color: var(--bb-button-block-secondary-text);
+    background-color: var(--bb-button-block-secondary-bg-hover);
+}
+
+.bb-button-block-link:focus-visible {
+    outline: 3px solid var(--bb-color-focus-ring);
+    outline-offset: 2px;
+}
+
+/* Divider block */
+.bb-divider-block {
+    display: block;
+    border: 0;
+    height: 0;
+}
+
+.bb-divider-block-line {
+    border-top: var(--bb-border-width) solid var(--bb-divider-block-color);
+}
+
+.bb-divider-block-line.bb-divider-block-small {
+    margin: var(--bb-divider-block-space-small) 0;
+}
+
+.bb-divider-block-line.bb-divider-block-medium {
+    margin: var(--bb-divider-block-space-medium) 0;
+}
+
+.bb-divider-block-line.bb-divider-block-large {
+    margin: var(--bb-divider-block-space-large) 0;
+}
+
+.bb-divider-block-space.bb-divider-block-small {
+    height: var(--bb-divider-block-space-small);
+}
+
+.bb-divider-block-space.bb-divider-block-medium {
+    height: var(--bb-divider-block-space-medium);
+}
+
+.bb-divider-block-space.bb-divider-block-large {
+    height: var(--bb-divider-block-space-large);
+}
+
+/* Quote block */
+
+.bb-quote {
+    margin: 0 0 var(--bb-spacing-md);
+    padding-left: var(--bb-spacing-md);
+    border-left: 4px solid var(--bb-color-border-light);
+}
+
+.bb-quote-text {
+    margin: 0;
+    /* Keeps the line breaks the author typed, without inserting <br> elements */
+    white-space: pre-line;
+}
+
+.bb-quote-caption {
+    margin-top: var(--bb-spacing-sm);
+    color: var(--bb-color-neutral-900);
+    font-size: 0.875em;
+}
+
+.bb-quote-caption::before {
+    content: "\2014\00a0";
+}
+
+/* Video block */
+
+.bb-video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+}
+
+/* Image block */
+
+/* Each image starts on a line of its own, and never gets wider than its column. */
+.bb-image {
+    display: block;
+    max-width: 100%;
+    /* Keeps the proportions when the block sets a height and the column is too narrow for the full width. */
+    object-fit: contain;
+    object-position: left;
+}
+
+/* Browsers indent figures, which would move an image as soon as it gets a caption. */
+.bb-image-figure {
+    margin: 0;
+}
+
+.bb-image-figure-caption {
+    margin-top: var(--bb-spacing-sm);
+}

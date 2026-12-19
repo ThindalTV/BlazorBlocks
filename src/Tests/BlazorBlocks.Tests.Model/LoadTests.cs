@@ -1,94 +1,144 @@
 ﻿using System.Text.Json.Nodes;
 using BlazorBlocks.Blocks.ImageBlock;
 using BlazorBlocks.Blocks.QuoteBlock;
+using BlazorBlocks.Blocks.RawTextBlock;
+using BlazorBlocks.Blocks.SvgBlock;
+using BlazorBlocks.Blocks.TitleBlock;
 using BlazorBlocks.Blocks.UnknownBlock;
-using BlazorBlocks.Internals.Models;
+using BlazorBlocks.Customization;
 
 namespace BlazorBlocks.Tests.Model;
 
-public class LoadTests
+/// <summary>Covers the saved JSON, as described in docs/json-format.md (issue #40).</summary>
+public sealed class LoadTests : IDisposable
 {
-    [Fact]
-    public async Task LoadSemiComplicatedJson()
+    private readonly CancellationTokenSource _cts = new();
+
+    public void Dispose() => _cts.Dispose();
+
+    private static string PageWith(string blocks) =>
+        $$"""{"version":1,"groups":[{"layout":"bb.one-column","columns":[{"width":12,"blocks":[{{blocks}}]}]}]}""";
+
+    // ---- Saving ----
+
+    public static TheoryData<BaseBlockModel, string> BuiltInBlocks => new()
     {
-        // Model is created BEFORE the blocks are registered (issue #19).
-        BlazorBlocksModel model = new BlazorBlocksModel();
-        TestRegistration.EnsureRegistered();
+        { new QuoteBlockModel { Quote = "q" }, """{"type":"bb.quote","data":{"quote":"q"}}""" },
+        { new TitleBlockModel { Title = "t", TitleSize = TitleSize.Small }, """{"type":"bb.title","data":{"titleSize":"Small","title":"t"}}""" },
+        { new RawTextBlockModel { Content = "c" }, """{"type":"bb.raw-text","data":{"content":"c"}}""" },
+        { new SvgBlockModel { Markup = "m", AltText = "a" }, """{"type":"bb.svg","data":{"markup":"m","altText":"a"}}""" },
+        {
+            new ImageBlockModel { ImageUrl = "u.png", AltText = null, Height = 120 },
+            """{"type":"bb.image","data":{"source":"Url","imageUrl":"u.png","embeddedData":null,"embeddedContentType":null,"altText":null,"caption":null,"linkUrl":null,"height":120}}"""
+        },
+        {
+            new ImageBlockModel { Source = ImageSourceMode.Embedded, EmbeddedContentType = "image/png", EmbeddedData = "AQID", AltText = "a" },
+            """{"type":"bb.image","data":{"source":"Embedded","imageUrl":null,"embeddedData":"AQID","embeddedContentType":"image/png","altText":"a","caption":null,"linkUrl":null,"height":null}}"""
+        },
+    };
 
-        // Arrange
-        string t2 =
-"""{"Groups":[{"Columns":[{"ColumnClass":"bb-layout-column--6","Blocks":[{"Block":{"$modelType":"QuoteBlockModel","EditorName":"Quote","Quote":"abc123"}}]},{"ColumnClass":"bb-layout-column--6","Blocks":[]}],"GroupTypeName":"2 columns","CssClass":"bb-layout-grid"},{"Columns":[{"ColumnClass":"bb-layout-column--4","Blocks":[{"Block":{"$modelType":"RawTextBlockModel","EditorName":"Raw Text","Content":"Here's some <b>Raw</b> text"}}]},{"ColumnClass":"bb-layout-column--8","Blocks":[{"Block":{"$modelType":"ImageBlockModel","EditorName":"Image","ImageUrl":"https://static3.bigstockphoto.com/3/8/3/large1500/383884268.jpg","AltText":""}}]}],"GroupTypeName":"1+2 columns","CssClass":"bb-layout-grid"}]}""";
+    [Theory]
+    [MemberData(nameof(BuiltInBlocks))]
+    public void BuiltInBlock_HasAStableFormatAndSurvivesARoundTrip(BaseBlockModel block, string expected)
+    {
+        var json = TestPages.Default.GetJson(TestPages.With(block));
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(PageWith(expected)), JsonNode.Parse(json)), json);
 
-        // Act
-        model.Load(t2);
-        var html = await model.GetHtmlAsync();
+        var loaded = TestPages.Default.Load(json);
+        Assert.IsType(block.GetType(), Assert.Single(TestPages.BlocksOf(loaded)));
+        Assert.Equal(json, TestPages.Default.GetJson(loaded));
+    }
 
-        // Assert
-        Assert.NotNull(html);
+    // ---- Loading ----
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void Blank_GivesAnEmptyPage(string? json) => Assert.Empty(TestPages.Default.Load(json).Groups);
+
+    [Fact]
+    public void MissingData_KeepsTheModelsDefaults()
+    {
+        var page = TestPages.Default.Load(PageWith("""{"type":"bb.title","data":{"title":"t","addedLater":1}}"""));
+
+        var title = Assert.IsType<TitleBlockModel>(Assert.Single(TestPages.BlocksOf(page)));
+        Assert.Equal("t", title.Title);
+        Assert.Equal(TitleSize.Huge, title.TitleSize);
+    }
+
+    [Theory]
+    [InlineData("{", "not valid JSON")]
+    [InlineData("null", "$ must be an object")]
+    [InlineData("[]", "$ must be an object")]
+    [InlineData("""{"version":1,"version":1,"groups":[]}""", "not valid JSON")]
+    [InlineData("""{"groups":[]}""", "$.version must be")]
+    [InlineData("""{"version":"1","groups":[]}""", "$.version must be")]
+    [InlineData("""{"version":0,"groups":[]}""", "$.version must be")]
+    [InlineData("""{"version":2,"somethingNew":[]}""", "saved in version 2")]
+    [InlineData("""{"version":1}""", "$.groups must be an array")]
+    [InlineData("""{"version":1,"groups":null}""", "$.groups must be an array")]
+    [InlineData("""{"version":1,"groups":[null]}""", "$.groups[0] must be an object")]
+    [InlineData("""{"version":1,"groups":[{"columns":[]}]}""", "$.groups[0].layout must be")]
+    [InlineData("""{"version":1,"groups":[{"layout":"a","columns":null}]}""", "$.groups[0].columns must be an array")]
+    [InlineData("""{"version":1,"groups":[{"layout":"a","columns":[null]}]}""", "$.groups[0].columns[0] must be an object")]
+    [InlineData("""{"version":1,"groups":[{"layout":"a","columns":[{"blocks":[]}]}]}""", "$.groups[0].columns[0].width must be")]
+    [InlineData("""{"version":1,"groups":[{"layout":"a","columns":[{"width":13,"blocks":[]}]}]}""", "$.groups[0].columns[0].width must be")]
+    [InlineData("""{"version":1,"groups":[{"layout":"a","columns":[{"width":6,"blocks":null}]}]}""", "$.groups[0].columns[0].blocks must be an array")]
+    public void InvalidPage_HasAClearError(string json, string expected)
+    {
+        var error = Assert.Throws<BlazorBlocksFormatException>(() => TestPages.Default.Load(json));
+        Assert.Contains(expected, error.Message);
+    }
+
+    [Theory]
+    [InlineData("null", "blocks[0] must be an object")]
+    [InlineData("""{"data":{}}""", "blocks[0].type must be")]
+    [InlineData("""{"type":null,"data":{}}""", "blocks[0].type must be")]
+    [InlineData("""{"type":"bb.quote"}""", "blocks[0].data must have a value")]
+    [InlineData("""{"type":"bb.quote","data":null}""", "blocks[0].data must have a value")]
+    [InlineData("""{"type":"bb.quote","data":"text"}""", "blocks[0].data is not valid for a 'bb.quote' block")]
+    [InlineData("""{"type":"bb.quote","data":{"quote":1}}""", "blocks[0].data is not valid for a 'bb.quote' block")]
+    [InlineData("""{"type":"bb.title","data":{"titleSize":0}}""", "blocks[0].data is not valid for a 'bb.title' block")]
+    public void InvalidBlock_HasAClearError(string block, string expected)
+    {
+        var error = Assert.Throws<BlazorBlocksFormatException>(() => TestPages.Default.Load(PageWith(block)));
+        Assert.Contains(expected, error.Message);
+    }
+
+    // ---- Blocks the configuration does not have ----
+
+    private static readonly string WithRemovedBlock = PageWith(
+        """{"type":"bb.quote","data":{"quote":"abc123"}},{"type":"acme.gone","data":{"text":"keep me","nested":{"a":[1,2.50,3]}},"extra":true}""");
+
+    [Fact]
+    public void UnknownBlock_LoadsAsPlaceholder()
+    {
+        var blocks = TestPages.BlocksOf(TestPages.Default.Load(WithRemovedBlock));
+
+        Assert.IsType<QuoteBlockModel>(blocks[0]);
+        Assert.Equal("acme.gone", Assert.IsType<UnknownBlockModel>(blocks[1]).TypeId);
     }
 
     [Fact]
-    public void ImageHeight_SurvivesSaveAndLoad()
-    {
-        TestRegistration.EnsureRegistered();
-        var source = new BlazorBlocksModel();
-        var group = new EditorGroupModel();
-        source.Groups = [group];
-        var column = new EditorColumnModel();
-        group.Columns = [column];
-        column.Blocks = [new EditorBlockModel { Block = new ImageBlockModel { ImageUrl = "u.png", Height = 120 } }];
-
-        var json = source.GetJson();
-        var loaded = new BlazorBlocksModel();
-        loaded.Load(json);
-
-        var image = Assert.IsType<ImageBlockModel>(loaded.Groups[0].Columns[0].Blocks[0].Block);
-        Assert.Equal(120, image.Height);
-    }
-
-    private const string WithRemovedBlock =
-"""{"Groups":[{"Columns":[{"ColumnClass":"bb-layout-column--6","Blocks":[{"Block":{"$modelType":"QuoteBlockModel","Quote":"abc123"}},{"Block":{"$modelType":"GoneBlockModel","Text":"keep me","Nested":{"a":[1,2,3]}}}]}],"GroupTypeName":"1 column","CssClass":"bb-layout-grid"}]}""";
+    public void UnknownBlock_IsWrittenBackUnchanged() =>
+        Assert.Equal(WithRemovedBlock, TestPages.Default.GetJson(TestPages.Default.Load(WithRemovedBlock)));
 
     [Fact]
-    public void UnknownBlockType_LoadsAsPlaceholder()
+    public async Task UnknownBlock_IsSkippedInRenderedOutput()
     {
-        TestRegistration.EnsureRegistered();
-        var model = new BlazorBlocksModel();
-
-        model.Load(WithRemovedBlock);
-
-        var blocks = model.Groups[0].Columns[0].Blocks;
-        Assert.IsType<QuoteBlockModel>(blocks[0].Block);
-        var unknown = Assert.IsType<UnknownBlockModel>(blocks[1].Block);
-        Assert.Equal("GoneBlockModel", unknown.OriginalType);
-    }
-
-    [Fact]
-    public void UnknownBlockType_IsWrittenBackUnchanged()
-    {
-        TestRegistration.EnsureRegistered();
-        var model = new BlazorBlocksModel();
-        model.Load(WithRemovedBlock);
-
-        var saved = JsonNode.Parse(model.GetJson())!;
-        var original = JsonNode.Parse(WithRemovedBlock)!;
-
-        Assert.True(JsonNode.DeepEquals(
-            original["Groups"]![0]!["Columns"]![0]!["Blocks"]![1],
-            saved["Groups"]![0]!["Columns"]![0]!["Blocks"]![1]));
-    }
-
-    [Fact]
-    public async Task UnknownBlockType_IsSkippedInRenderedOutput()
-    {
-        TestRegistration.EnsureRegistered();
-        var model = new BlazorBlocksModel();
-        model.Load(WithRemovedBlock);
-
-        var html = await model.GetHtmlAsync();
+        var html = await TestPages.Default.GetHtml(TestPages.Default.Load(WithRemovedBlock), _cts.Token);
 
         Assert.Contains("abc123", html);
         Assert.DoesNotContain("keep me", html);
         Assert.DoesNotContain("Unknown", html);
+    }
+
+    [Fact]
+    public void UnregisteredLayout_IsKept()
+    {
+        const string json = """{"version":1,"groups":[{"layout":"acme.gone","columns":[{"width":5,"blocks":[]},{"width":7,"blocks":[]}]}]}""";
+
+        Assert.Equal(json, TestPages.Default.GetJson(TestPages.Default.Load(json)));
     }
 }

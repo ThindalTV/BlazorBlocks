@@ -1,0 +1,26 @@
+<Project>
+
+  <!-- Imported by the three packable library projects. -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <Authors>ThindalTV</Authors>
+    <Copyright>Copyright (c) ThindalTV</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/ThindalTV/BlazorBlocks</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ThindalTV/BlazorBlocks</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Symbols and Source Link -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

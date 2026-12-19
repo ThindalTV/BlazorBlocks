@@ -1,91 +1,64 @@
 @page "/"
+@implements IDisposable
+@inject DemoPage Demo
+
+<PageTitle>Editor - BlazorBlocks demo</PageTitle>
+
+<PageIntro Title="Edit a page" Docs="https://github.com/ThindalTV/BlazorBlocks/blob/main/docs/getting-started.md" DocsText="Get started with BlazorBlocks">
+    A block-based page editor for Blazor. Edit the page on the left and the preview follows. This demo runs
+    entirely in your browser, and the page below is yours to change.
+</PageIntro>
 
 <div class="workspace">
-	<section class="panel">
-		<div class="panel__header">
-			<h2 class="panel__title">Editor</h2>
-		</div>
-		<div class="panel__body">
-			<BlazorBlocksEditor Model="@_blazorBlocksModel" OnModelUpdated="OnModelUpdated" />
-		</div>
-	</section>
+    <section class="panel" aria-labelledby="editor-title">
+        <h2 id="editor-title" class="panel-title">Editor</h2>
+        <div class="panel-body">
+            <BlazorBlocksEditor Model="Demo.Model" OnModelUpdated="Update" />
+        </div>
+    </section>
 
-	<section class="panel">
-		<div class="panel__header">
-			<h2 class="panel__title">Rendered HTML</h2>
-			<div class="panel__actions">
-				<button @onclick="ReRender" class="bb-button bb-button--primary">Re-render</button>
-			</div>
-		</div>
-		<div class="panel__body preview-body">
-			@if (string.IsNullOrWhiteSpace(_renderContent))
-			{
-				<p class="preview-empty">Nothing to render yet.</p>
-			}
-			else
-			{
-				@((MarkupString)_renderContent)
-			}
-		</div>
-	</section>
+    <section class="panel" aria-labelledby="preview-title">
+        <h2 id="preview-title" class="panel-title">Live preview</h2>
+        <div class="panel-body">
+            <BlazorBlocksView Model="Demo.Model" />
+        </div>
+    </section>
 </div>
 
-<details class="panel json-panel">
-	<summary class="panel__header">
-		<h2 class="panel__title">Serialization (JSON)</h2>
-	</summary>
-	<div class="panel__body">
-		<div class="panel__actions" style="margin-bottom: 0.75rem;">
-			<button @onclick="() => Import()" class="bb-button bb-button--primary">Load from JSON</button>
-			<button @onclick="() => Export()" class="bb-button bb-button--primary">Export to JSON</button>
-		</div>
-		<InputTextArea class="bb-input" @bind-Value="@_serialized" rows="10" />
-	</div>
+<details class="panel">
+    <summary class="panel-title">Page as JSON</summary>
+    <div class="panel-body">
+        <p>This is what you store. <code>BlazorBlocksService.GetJson</code> writes it and <code>Load</code> reads it back.</p>
+        <p><button type="button" class="bb-button bb-button-secondary" @onclick="CopyJson">Copy JSON</button> <span role="status">@_copied</span></p>
+        <textarea class="json" readonly rows="14" aria-label="The page as JSON" value="@_json"></textarea>
+    </div>
 </details>
 
 @code {
-	#pragma warning disable CS0414 // Field is assigned but never used
+    private readonly CancellationTokenSource _disposed = new();
+    private string _json = "";
+    private string? _copied;
 
-	readonly BlazorBlocksModel _blazorBlocksModel = new BlazorBlocksModel();
+    protected override void OnInitialized() => Update();
 
-	string? _renderContent;
-	string? _serialized;
+    private void Update() => _json = Demo.Json;
 
-	string t2 =
-	"""{"Groups":[{"Columns":[{"ColumnClass":"bb-layout-column--6","Blocks":[{"Block":{"$modelType":"QuoteBlockModel","EditorName":"Quote","Quote":"abc123"}}]},{"ColumnClass":"bb-layout-column--6","Blocks":[]}],"GroupTypeName":"2 columns","CssClass":"bb-layout-grid"},{"Columns":[{"ColumnClass":"bb-layout-column--4","Blocks":[{"Block":{"$modelType":"RawTextBlockModel","EditorName":"Raw Text","Content":"Here's some <b>Raw</b> text"}}]},{"ColumnClass":"bb-layout-column--8","Blocks":[{"Block":{"$modelType":"ImageBlockModel","EditorName":"Image","ImageUrl":"https://static3.bigstockphoto.com/3/8/3/large1500/383884268.jpg","AltText":""}}]}],"GroupTypeName":"1+2 columns","CssClass":"bb-layout-grid"}]}""";
-#pragma warning restore CS0414 // Field is assigned but never used
-	[Inject] private BlockHtmlRenderer HtmlRenderer { get; set; } = default!;
+    private async Task CopyJson()
+    {
+        try
+        {
+            await Demo.Copy(_json, _disposed.Token);
+            _copied = "Copied.";
+        }
+        catch (JSException)
+        {
+            _copied = "Your browser did not allow copying. Select the text and copy it yourself.";
+        }
+    }
 
-	protected override async Task OnInitializedAsync()
-	{
-		await base.OnInitializedAsync();
-		// Read in and save some default blocks for testing
-		_blazorBlocksModel.Load(t2);
-
-		_serialized = _blazorBlocksModel.GetJson();
-
-		await OnModelUpdated();
-	}
-
-	protected async Task ReRender()
-	{
-		_renderContent = await _blazorBlocksModel.GetHtmlAsync(HtmlRenderer);
-	}
-
-	protected void Import()
-	{
-		_blazorBlocksModel.Load(_serialized ?? "");
-		StateHasChanged();
-	}
-
-	protected void Export()
-	{
-		_serialized = _blazorBlocksModel.GetJson();
-	}
-
-	private async Task OnModelUpdated()
-	{
-		_renderContent = await _blazorBlocksModel.GetHtmlAsync(HtmlRenderer);
-		_serialized = _blazorBlocksModel.GetJson();
-	}
+    public void Dispose()
+    {
+        _disposed.Cancel();
+        _disposed.Dispose();
+    }
 }

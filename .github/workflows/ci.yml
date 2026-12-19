@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
+jobs:
+  build:
+    name: Build, test and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: src/global.json
+
+      - name: Restore
+        run: dotnet restore BlazorBlocks.slnx
+
+      - name: Build (Release)
+        run: dotnet build BlazorBlocks.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test BlazorBlocks.slnx -c Release --no-build --logger "trx;LogFileName=test-results.trx"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test the JavaScript
+        run: node --test "**/*.test.mjs"
+
+      - name: Check for vulnerable packages
+        shell: bash
+        run: |
+          dotnet list BlazorBlocks.slnx package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt
+          if grep -qE '^\s+>' vulnerable.txt; then
+            echo "::error::Vulnerable packages found, see the list above."
+            exit 1
+          fi
+
+      - name: Pack
+        run: |
+          dotnet pack BlazorBlocks/BlazorBlocks.csproj -c Release --no-build -o ../artifacts
+          dotnet pack Blocks/Markdown/BlazorBlocks.Blocks.Markdown/BlazorBlocks.Blocks.Markdown.csproj -c Release --no-build -o ../artifacts
+          dotnet pack Blocks/Wysiwyg/BlazorBlocks.Blocks.Wysiwyg/BlazorBlocks.Blocks.Wysiwyg.csproj -c Release --no-build -o ../artifacts
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
+          if-no-files-found: error
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: src/**/TestResults/*.trx
+          if-no-files-found: ignore

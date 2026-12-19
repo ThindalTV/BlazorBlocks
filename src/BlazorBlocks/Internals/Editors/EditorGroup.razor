@@ -1,15 +1,19 @@
-﻿@using BlazorBlocks.Internals.Models
+﻿@using BlazorBlocks.Models
 
 @code {
     [Parameter, EditorRequired]
     public required EditorGroupModel Model { get; set; }
+
+    [CascadingParameter]
+    public required BlazorBlocksEditor Editor { get; set; }
 }
 
-<div class="bb-editor__group">
-    <div class="bb-editor__group-content">
-        @foreach (var column in Model.Columns)
+<div class="bb-editor-group">
+    <div class="bb-editor-group-content">
+        @for (var index = 0; index < Model.Columns.Count; index++)
         {
-            <EditorColumn Model="@column" ParentModel="@Model" />
+            var column = Model.Columns[index];
+            <EditorColumn @key="column" Model="@column" Index="@index" CssClass="@Editor.Configuration.GetColumnClass(Model, index)" />
         }
     </div>
 </div>

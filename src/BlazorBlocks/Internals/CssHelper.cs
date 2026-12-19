@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace BlazorBlocks.Internals;
 
-public static class CssHelper
+internal static class CssHelper
 {
     // Strips any characters that are not valid in a CSS class attribute value.
     public static string SanitizeCssClass(string? value)

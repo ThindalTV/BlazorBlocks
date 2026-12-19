@@ -1,0 +1,40 @@
+@page "/two-editors"
+
+<PageTitle>Two editors - BlazorBlocks demo</PageTitle>
+
+<PageIntro Title="Two editors, two sets of blocks" Docs="https://github.com/ThindalTV/BlazorBlocks/blob/main/docs/multiple-editors.md" DocsText="Read about named editor configurations">
+    Each editor has a name and offers its own blocks and groups. Open "Add new block" in both to compare.
+</PageIntro>
+
+<div class="workspace">
+    <section class="panel" aria-labelledby="article-title">
+        <h2 id="article-title" class="panel-title">Article: title, Markdown, image, quote</h2>
+        <div class="panel-body">
+            <BlazorBlocksEditor Name="article" Model="_article" />
+        </div>
+    </section>
+
+    <section class="panel" aria-labelledby="promo-title">
+        <h2 id="promo-title" class="panel-title">Promo: title, button, divider</h2>
+        <div class="panel-body">
+            <BlazorBlocksEditor Name="promo" Model="_promo" />
+        </div>
+    </section>
+</div>
+
+@code {
+    [Inject(Key = "article")]
+    private BlazorBlocksService Article { get; set; } = null!;
+
+    [Inject(Key = "promo")]
+    private BlazorBlocksService Promo { get; set; } = null!;
+
+    private BlazorBlocksModel _article = null!;
+    private BlazorBlocksModel _promo = null!;
+
+    protected override void OnInitialized()
+    {
+        _article = Article.Load(StarterPage.Article);
+        _promo = Promo.Load(StarterPage.Promo);
+    }
+}

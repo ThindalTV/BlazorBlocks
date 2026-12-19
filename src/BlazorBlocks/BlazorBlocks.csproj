@@ -4,6 +4,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.0.0-preview.1</Version>
+    <Description>A block-based content editor and renderer for Blazor. Compose pages from groups, columns and blocks, edit them in the browser and render them anywhere.</Description>
+    <PackageTags>blazor;razor-components;cms;block-editor;page-builder;content-editor</PackageTags>
   </PropertyGroup>
 
 
@@ -12,7 +15,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
   </ItemGroup>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('BlazorBlocks.Packaging.props'))" />
 
 </Project>

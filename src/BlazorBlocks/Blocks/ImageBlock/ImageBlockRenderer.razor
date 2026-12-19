@@ -1,10 +1,27 @@
 @inherits BlazorBlocks.Customization.BlockRenderer<ImageBlockModel>
-@if (Model.ResolvedSource is not { } src)
+@if (Model.ResolvedSource is { } source)
 {
-    <text>No image</text>
+    if (string.IsNullOrWhiteSpace(Model.Caption))
+    {
+        @LinkedImage(source)
+    }
+    else
+    {
+        <figure class="bb-image-figure">@LinkedImage(source)<figcaption class="bb-image-figure-caption">@Model.Caption</figcaption></figure>
+    }
 }
-else
-{
-    var hasAlt = !string.IsNullOrWhiteSpace(Model.AltText);
-    <img src="@src" alt="@(Model.AltText ?? "")" aria-label="@(hasAlt ? Model.AltText : null)" aria-hidden="@(hasAlt ? "false" : "true")" height="@Model.Height" /><br />
+@code {
+    private RenderFragment LinkedImage(string source)
+    {
+        if (SafeLink.Clean(Model.LinkUrl) is not { } link)
+        {
+            return Image(source);
+        }
+
+        return @<a href="@link">@Image(source)</a>;
+    }
+
+    // An empty alt tells screen readers to skip the image. Without the attribute they may read out the file name.
+    private RenderFragment Image(string source) =>
+        @<img class="bb-image" src="@source" alt="@(string.IsNullOrWhiteSpace(Model.AltText) ? "" : Model.AltText)" height="@Model.Height" />;
 }

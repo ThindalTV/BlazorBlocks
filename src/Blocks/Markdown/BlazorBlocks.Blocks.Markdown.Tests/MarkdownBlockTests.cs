@@ -1,28 +1,26 @@
-using BlazorBlocks.Blocks.Markdown;
+using BlazorBlocks.Models;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BlazorBlocks.Blocks.Markdown.Tests;
 
-public class MarkdownBlockTests : IAsyncLifetime
+public sealed class MarkdownBlockTests : IDisposable
 {
-    private static readonly Lazy<bool> Registered = new(() =>
-    {
-        new ServiceCollection().AddBlazorBlocks().AddMarkdownBlock();
-        return true;
-    });
+    private static readonly BlazorBlocksService Blocks = new ServiceCollection()
+        .AddBlazorBlocks().AddMarkdownBlock().Services
+        .BuildServiceProvider()
+        .GetRequiredService<BlazorBlocksService>();
 
-    private BlockHtmlRenderer _renderer = null!;
+    private readonly CancellationTokenSource _cts = new();
 
-    public Task InitializeAsync()
-    {
-        _ = Registered.Value;
-        _renderer = BlockHtmlRenderer.CreateStandalone();
-        return Task.CompletedTask;
-    }
+    public void Dispose() => _cts.Dispose();
 
-    public async Task DisposeAsync() => await _renderer.DisposeAsync();
+    [Fact]
+    public void OnlyTheIntendedTypesArePublic() =>
+        Assert.Equal(
+            ["MarkdownBlockBuilderExtensions", "MarkdownBlockEditor", "MarkdownBlockModel", "MarkdownBlockRenderer"],
+            typeof(MarkdownBlockModel).Assembly.GetExportedTypes().Where(t => t.Name != "_Imports").Select(t => t.Name).Order(StringComparer.Ordinal));
 
-    private Task<string> Render(string markdown) => _renderer.RenderBlockAsync(new MarkdownBlockModel { Markdown = markdown });
+    private Task<string> Render(string markdown) => Blocks.GetHtml(new MarkdownBlockModel { Markdown = markdown }, _cts.Token);
 
     [Fact]
     public async Task RendersHeadingAndEmphasis() =>
@@ -68,15 +66,29 @@ public class MarkdownBlockTests : IAsyncLifetime
     [Fact]
     public void Model_SurvivesJsonRoundTrip()
     {
-        _ = Registered.Value;
-        var group = new BlazorBlocks.Internals.Models.EditorGroupModel
+        var group = new EditorGroupModel
         {
+            LayoutId = "bb.one-column",
             Columns = [new() { Blocks = [new() { Block = new MarkdownBlockModel { Markdown = "# Hi" } }] }]
         };
-        var loaded = new BlazorBlocksModel();
-        loaded.Load(new BlazorBlocksModel { Groups = [group] }.GetJson());
+
+        var loaded = Blocks.Load(Blocks.GetJson(new BlazorBlocksModel { Groups = [group] }));
 
         var block = Assert.IsType<MarkdownBlockModel>(loaded.Groups[0].Columns[0].Blocks[0].Block);
         Assert.Equal("# Hi", block.Markdown);
+    }
+
+    [Fact]
+    public async Task CanBeAddedToANamedConfigurationOnly()
+    {
+        var services = new ServiceCollection();
+        services.AddBlazorBlocks();
+        services.AddBlazorBlocks("Articles", editor => editor.AddMarkdownBlock().AddMarkdownBlock());
+        var provider = services.BuildServiceProvider();
+        var block = new MarkdownBlockModel { Markdown = "x" };
+
+        Assert.Contains("<p>x</p>", await provider.GetRequiredKeyedService<BlazorBlocksService>("Articles").GetHtml(block, _cts.Token));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            provider.GetRequiredService<BlazorBlocksService>().GetHtml(block, _cts.Token));
     }
 }

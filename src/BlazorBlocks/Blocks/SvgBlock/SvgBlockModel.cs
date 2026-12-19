@@ -3,12 +3,11 @@ using BlazorBlocks.Customization;
 
 namespace BlazorBlocks.Blocks.SvgBlock;
 
+/// <summary>The data of the SVG block: an inline vector graphic. Saved with the type ID <c>bb.svg</c>.</summary>
 public class SvgBlockModel : BaseBlockModel
 {
     /// <summary>SVG files larger than this are rejected by the editor.</summary>
     public const long MaxUploadBytes = 256 * 1024;
-
-    public override string EditorName => "SVG";
 
     /// <summary>The SVG markup, as XML. Sanitized when rendered, never trusted as stored.</summary>
     public string Markup { get; set; } = string.Empty;
@@ -19,8 +18,4 @@ public class SvgBlockModel : BaseBlockModel
     /// <summary>The sanitized markup, or null when <see cref="Markup"/> is empty or not a valid SVG document.</summary>
     [JsonIgnore]
     public string? SafeMarkup => SvgSanitizer.Sanitize(Markup);
-
-    public SvgBlockModel() : base(typeof(SvgBlockEditor))
-    {
-    }
 }

@@ -1,23 +1,18 @@
 @using BlazorBlocks.Customization
-@using BlazorBlocks.Internals.Support
+
 
 @code {
-    [Inject]
-    internal DragService? DragService { get; set; }
 
     [Parameter, EditorRequired]
     public required BaseBlockModel Model { get; set; }
 
-    public Type BlockType => Model.BlockType;
-
-    public IDictionary<string, object> Attributes => Model.Parameters;
+    [CascadingParameter]
+    public required BlazorBlocksEditor Editor { get; set; }
 }
 
-@if (BlockType != null && Attributes != null)
-{
-    <div class="bb-block">
-        <div class="bb-block__content">
-            <DynamicComponent Type="@BlockType" Parameters="@Attributes" />
-        </div>
+<div class="bb-block">
+    <div class="bb-block-content">
+        <DynamicComponent Type="@Editor.Configuration.GetEditorType(Model)"
+                          Parameters="@(new Dictionary<string, object> { ["Model"] = Model })" />
     </div>
-}
+</div>

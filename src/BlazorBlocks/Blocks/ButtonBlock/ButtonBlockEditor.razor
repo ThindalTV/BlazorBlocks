@@ -1,0 +1,46 @@
+@using BlazorBlocks.Customization
+@inherits BlockEditor<ButtonBlockModel>
+
+<div class="bb-field">
+    <label class="bb-field-label" for="@FieldId("text")">Button text</label>
+    <input type="text" id="@FieldId("text")" @bind="Model.Text" @bind:after="OnValuesChanged" />
+</div>
+<div class="bb-field">
+    <label class="bb-field-label" for="@FieldId("url")">Link</label>
+    <input type="text" id="@FieldId("url")" aria-describedby="@FieldId("url-help")" @bind="Model.Url" @bind:after="OnValuesChanged" />
+    <div class="bb-field-hint" id="@FieldId("url-help")">A web address, a relative link, mailto: or tel:.</div>
+</div>
+<div class="bb-field">
+    <label class="bb-field-label" for="@FieldId("style")">Style</label>
+    <select id="@FieldId("style")" @bind="Model.Style" @bind:after="OnValuesChanged">
+        @foreach (var style in Enum.GetValues<ButtonStyle>())
+        {
+            <option value="@style">@style</option>
+        }
+    </select>
+</div>
+<div class="bb-field">
+    <label class="bb-field-label" for="@FieldId("alignment")">Alignment</label>
+    <select id="@FieldId("alignment")" @bind="Model.Alignment" @bind:after="OnValuesChanged">
+        @foreach (var alignment in Enum.GetValues<ButtonAlignment>())
+        {
+            <option value="@alignment">@alignment</option>
+        }
+    </select>
+</div>
+<div class="bb-field">
+    <input type="checkbox" id="@FieldId("new-tab")" @bind="Model.OpenInNewTab" @bind:after="OnValuesChanged" />
+    <label for="@FieldId("new-tab")">Open in a new tab</label>
+</div>
+@if (string.IsNullOrWhiteSpace(Model.Url))
+{
+    <div class="bb-field-hint" role="status">The button has no link yet. Nothing is shown on the page until you add one.</div>
+}
+else if (SafeLink.Clean(Model.Url) is null)
+{
+    <div class="bb-field-error" role="alert">This link is not allowed, so the button is left out of the page. Use a web address, a relative link, mailto: or tel:.</div>
+}
+else if (string.IsNullOrWhiteSpace(Model.Text))
+{
+    <div class="bb-field-hint" role="status">The button has no text yet. Nothing is shown on the page until you add some.</div>
+}

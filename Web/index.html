@@ -15,6 +15,7 @@
         <a href="#features">Features</a>
         <a href="#how-it-works">How it works</a>
         <a href="#get-started">Get started</a>
+        <a href="demo/">Live demo</a>
         <a href="https://github.com/ThindalTV/BlazorBlocks">GitHub</a>
       </nav>
     </div>
@@ -39,10 +40,10 @@
         <div class="grid">
           <article><h3>Drag &amp; drop</h3><p>Rearrange groups and blocks, including moving blocks between columns.</p></article>
           <article><h3>Flexible layouts</h3><p>Six built-in group layouts: 1, 2, 3 and 4 columns, plus 1+2 and 1+2+full.</p></article>
-          <article><h3>Built-in blocks</h3><p>Title, Raw Text, Image, and Quote, ready to use.</p></article>
+          <article><h3>Built-in blocks</h3><p>Title, Quote, Image, SVG and Raw Text, plus Markdown and rich text in optional packages.</p></article>
           <article><h3>Live preview</h3><p>See the rendered HTML of the page while you edit.</p></article>
           <article><h3>JSON round trip</h3><p>Export the whole page to JSON and load it back whenever you need.</p></article>
-          <article><h3>Extensible</h3><p>Register your own block types with a model and an editor component.</p></article>
+          <article><h3>Extensible</h3><p>Register your own block types with a model, an editor component and a renderer.</p></article>
           <article><h3>Themeable</h3><p>Style it with <code>--bb-*</code> CSS custom properties and <code>bb-</code> prefixed classes.</p></article>
         </div>
       </div>
@@ -70,10 +71,17 @@
         <pre><code>builder.Services.AddBlazorBlocks();</code></pre>
         <p>Then add the editor to a page:</p>
         <pre><code>&lt;BlazorBlocksEditor Model="_model" OnModelUpdated="OnModelUpdated" /&gt;</code></pre>
-        <h3>Custom blocks</h3>
-        <p>Register your own model and editor component:</p>
+        <h3>Stylesheet</h3>
+        <p>Link <code>_content/BlazorBlocks/blazorblocks-editor.css</code> in your host page for the editor, together with your app's own style bundle, <code>YourApp.styles.css</code>. For a page that only shows rendered output, link <code>_content/BlazorBlocks/blazorblocks.css</code> instead.</p>
+        <h3>Optional blocks</h3>
+        <p>Markdown and rich text blocks live in separate projects, <code>BlazorBlocks.Blocks.Markdown</code> and <code>BlazorBlocks.Blocks.Wysiwyg</code>, because they bring third-party libraries. Register them after <code>AddBlazorBlocks()</code>:</p>
         <pre><code>builder.Services.AddBlazorBlocks()
-    .AddBlazorBlockEditor&lt;SampleBlockModel, SampleBlockEditor&gt;("Sample");</code></pre>
+    .AddMarkdownBlock()
+    .AddWysiwygBlock();</code></pre>
+        <h3>Custom blocks</h3>
+        <p>A custom block is a model, an editor component and a renderer component. Register all three, in that order:</p>
+        <pre><code>builder.Services.AddBlazorBlocks()
+    .AddBlock&lt;SampleBlockModel, SampleBlockEditor, SampleBlockRenderer&gt;("acme.sample", "Sample");</code></pre>
       </div>
     </section>
   </main>

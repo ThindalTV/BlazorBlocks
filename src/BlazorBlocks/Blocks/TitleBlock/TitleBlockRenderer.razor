@@ -1,13 +1,13 @@
 @inherits BlazorBlocks.Customization.BlockRenderer<TitleBlockModel>
 @switch (Model.TitleSize)
 {
-    case TitleSizeEnum.Big:
+    case TitleSize.Big:
         <h2>@Model.Title</h2>
         break;
-    case TitleSizeEnum.Medium:
+    case TitleSize.Medium:
         <h3>@Model.Title</h3>
         break;
-    case TitleSizeEnum.Small:
+    case TitleSize.Small:
         <h4>@Model.Title</h4>
         break;
     default:

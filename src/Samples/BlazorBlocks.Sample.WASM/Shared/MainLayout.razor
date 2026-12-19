@@ -1,14 +1,63 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Nav
 
-<div class="page">
-    <header class="app-header">
-        <div class="app-header__inner">
-            <span class="app-header__brand">BlazorBlocks</span>
-            <span class="app-header__tag">Test bench</span>
-        </div>
-    </header>
+<a class="skip-link" href="@Nav.Uri" @onclick="FocusMain" @onclick:preventDefault>Skip to the content</a>
 
-    <main class="app-main">
-        @Body
-    </main>
-</div>
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="brand" href="">
+            <img src="favicon.svg" alt="" width="28" height="28" />
+            <span>BlazorBlocks <span class="brand-tag">demo</span></span>
+        </a>
+        <nav aria-label="Demo pages">
+            <ul>
+                @foreach (var (href, label) in Pages)
+                {
+                    <li><a href="@href" class="@(IsCurrent(href) ? "current" : null)" aria-current="@(IsCurrent(href) ? "page" : null)">@label</a></li>
+                }
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<main id="main" tabindex="-1" @ref="_main">
+    @Body
+</main>
+
+<footer class="site-footer">
+    <p>
+        Everything you write here stays in your browser: nothing is sent to a server, and a saved page lives in this
+        browser's local storage only. Two parts load from other sites, without sending anything you write: the rich text
+        block loads the TinyMCE editor from the jsDelivr CDN (cdn.jsdelivr.net) whenever the editor shows one, and a
+        video block shows the YouTube player (youtube-nocookie.com).
+    </p>
+    <p>
+        <a href="https://github.com/ThindalTV/BlazorBlocks">BlazorBlocks on GitHub</a>
+        &middot; <a href="https://github.com/ThindalTV/BlazorBlocks/tree/main/src/Samples/BlazorBlocks.Sample.WASM">Source of this demo</a>
+    </p>
+</footer>
+
+@code {
+    private static readonly (string Href, string Label)[] Pages =
+    [
+        ("", "Editor"),
+        ("saving", "Saving and loading"),
+        ("custom-block", "Custom block"),
+        ("two-editors", "Two editors"),
+        ("theming", "Theming"),
+        ("view", "Saved page"),
+    ];
+
+    private ElementReference _main;
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, EventArgs e) => StateHasChanged();
+
+    private bool IsCurrent(string href) => Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/') == href;
+
+    private async Task FocusMain() => await _main.FocusAsync();
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

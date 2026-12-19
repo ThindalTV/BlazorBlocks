@@ -21,119 +21,18 @@
    ======================================== */
 
 .bb-editor {
+    position: relative;
     font-family: var(--bb-font-family);
 }
 
-/* ========================================
-   Editor Column
-   ======================================== */
-
-.bb-editor__column {
-    min-height: 100px;
+/* Read out by screen readers, not shown */
+.bb-editor-announcer {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
-.bb-editor__column:not(:first-child) {
-    border-left: var(--bb-border-width) solid var(--bb-color-border-light);
-}
-
-/* Columns stack below the medium breakpoint, so separate them from above instead of from the left */
-@media (max-width: 767.98px) {
-    .bb-editor__column:not(:first-child) {
-        border-left: 0;
-        border-top: var(--bb-border-width) solid var(--bb-color-border-light);
-    }
-}
-
-.bb-editor__column-add-block {
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.bb-editor__column-drop-zone {
-    height: 20px;
-    margin-top: 10px;
-    margin-bottom: 10px;
-    position: relative;
-    right: 0;
-    left: 0;
-}
-
-.bb-editor__column-drop-zone--active {
-    border-top: var(--bb-border-width) dashed green;
-    border-bottom: var(--bb-border-width) dashed green;
-}
-
-/* ========================================
-   Editor Group
-   ======================================== */
-
-.bb-editor__group {
-    margin-top: var(--bb-spacing-md);
-}
-
-.bb-editor__group + .bb-editor__group {
-    margin-top: var(--bb-spacing-md);
-}
-
-.bb-editor__group-header {
-    position: relative;
-    bottom: -1px;
-    padding: var(--bb-spacing-sm);
-    display: inline-block;
-    border-radius: var(--bb-border-radius-md) var(--bb-border-radius-md) 0 0;
-    border: var(--bb-border-width) solid var(--bb-color-border-medium);
-    border-bottom: var(--bb-border-width) var(--bb-color-background-white) dotted;
-}
-
-.bb-editor__group-header button {
-    margin-left: 13px;
-}
-
-.bb-editor__group-header button + button {
-    margin-left: var(--bb-spacing-sm);
-}
-
-.bb-editor__group-content {
-    padding: var(--bb-spacing-md);
-    display: flex;
-    flex-wrap: wrap;
-    margin-right: calc(var(--bb-spacing-gutter) * -1);
-    margin-left: calc(var(--bb-spacing-gutter) * -1);
-}
-
-/* ========================================
-   Block Container (in editor)
-   ======================================== */
-
-.bb-block {
-    margin-top: var(--bb-spacing-md);
-}
-
-.bb-block + .bb-block {
-    margin-top: var(--bb-spacing-md);
-}
-
-.bb-block__header {
-    position: relative;
-    bottom: -1px;
-    padding: var(--bb-spacing-sm);
-    display: inline-block;
-    border-radius: var(--bb-border-radius-md) var(--bb-border-radius-md) 0 0;
-    border: var(--bb-border-width) solid var(--bb-color-border-medium);
-    border-bottom: var(--bb-border-width) var(--bb-color-background-white) dotted;
-}
-
-.bb-block__content {
-    padding: var(--bb-spacing-md);
-    text-align: center;
-}
-
-.bb-block__actions button {
-    margin-left: 15px;
-}
-
-.bb-block__actions button + button {
-    margin-left: var(--bb-spacing-sm);
-}
-
-/* Dialog styles live in Internals/Components/Dialog.razor.css */
+/* The styles of each part of the editor live next to its component, in the .razor.css files */

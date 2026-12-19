@@ -1,21 +1,29 @@
-@using BlazorBlocks
-@using BlazorBlocks.Customization
 @using BlazorBlocks.Internals
-@using BlazorBlocks.Internals.Components;
+@using BlazorBlocks.Internals.Components
+@using BlazorBlocks.Internals.Configuration
 @using BlazorBlocks.Internals.Containers
-@using BlazorBlocks.Internals.Models
+@using BlazorBlocks.Models
 @using BlazorBlocks.Internals.Support
-@using BlazorBlocks.Services
-@using BlazorBlocks.Services.Registrations
 
-@inject DragService DropService
+@implements IDisposable
 
 @code {
-    [Parameter, EditorRequired]
-    public required BaseModel? ParentModel { get; set; }
+    private static int _nextInstance;
+
+    private readonly CancellationTokenSource _disposal = new();
+
+    // Makes the IDs that connect a block tile to its name and description unique, as a page has one dialog per column.
+    private readonly string _dialogId = $"bb-add-block{Interlocked.Increment(ref _nextInstance)}";
 
     [Parameter, EditorRequired]
     public required EditorColumnModel Model { get; set; }
+
+    [Parameter, EditorRequired]
+    public required string CssClass { get; set; }
+
+    /// <summary>The position of the column in its group.</summary>
+    [Parameter]
+    public int Index { get; set; }
 
     [CascadingParameter]
     public required BlazorBlocksEditor Editor { get; set; }
@@ -43,26 +51,16 @@
 
     private async Task AddBlock(BlockRegistration blockType)
     {
-        var blockModel = Activator.CreateInstance(blockType.BlockModel) as BaseBlockModel;
-        if (blockModel == null) throw new InvalidOperationException($"Attempting to create a block model that is not a EditorBlockBaseModel. (It is {blockType.BlockModel.Name})");
-
-        var blockEditorModel = new EditorBlockModel { Block = blockModel, ParentModel = Model };
-
-        Model.AddBlock(blockEditorModel, _addingBlockIndex ?? 0);
+        Model.Blocks.Insert(_addingBlockIndex, new EditorBlockModel { Block = blockType.CreateModel() });
         AddNewBlockDialogOpen = false;
-        await Editor.OnModelUpdated.InvokeAsync();
+        await Editor.DocumentChanged($"{blockType.Name} added", _disposal.Token);
     }
 
-    private int? _addingBlockIndex;
-    protected void AddBlockClicked(int index)
+    private int _addingBlockIndex;
+
+    private void AddBlockClicked(int index)
     {
         _addingBlockIndex = index;
-        // Open dialog to add a new block
-        OpenAddNewBlockDialog();
-    }
-
-    protected void OpenAddNewBlockDialog()
-    {
         AddNewBlockDialogOpen = true;
     }
 
@@ -70,118 +68,49 @@
     {
         if (block is EditorBlockModel model)
         {
-            Model.RemoveBlock(model);
-            await Editor.OnModelUpdated.InvokeAsync();
+            var index = Model.Blocks.IndexOf(model);
+            Model.Blocks.Remove(model);
+
+            // The button at the place the block had is always there, and what followed the block comes next.
+            Editor.RequestFocus(new FocusRequest(Model, EditorControl.Add, index));
+            await Editor.DocumentChanged($"{Editor.Configuration.GetTitle(model.Block)} deleted", _disposal.Token);
         }
     }
-
-    private bool _dragging;
-
-
-    public void SetReadyToDrop()
-    {
-        StateHasChanged();
-    }
-
-    protected override void OnInitialized()
-    {
-        DropService.DraggedBlockChanged += (dragging) =>
-        {
-            _dragging = dragging;
-            StateHasChanged();
-        };
-    }
-
-    protected string ActiveDraggableClass => _dragging ? "dropZone active" : "dropZone";
 
     private async Task BlockDropped(ObjectDroppedResult dropped)
     {
-        if (dropped.Model is not EditorBlockModel droppedBlock)
+        if (dropped.Model is EditorBlockModel block)
         {
-            return;
+            await Editor.MoveBlock(block, Model, dropped.Index, _disposal.Token);
         }
-
-        if (dropped.ParentColumn is not EditorColumnModel previousColumn)
-        {
-            return;
-        }
-
-        // If we're dropping on the same column, we'll just reorder the blocks
-        if (previousColumn.Id == Model.Id)
-        {
-            var oldIndex = Model.Blocks.IndexOf(droppedBlock);
-            // If the group is being dropped on itself, do nothing
-            if (oldIndex == dropped.Index)
-            {
-                return;
-            }
-
-            // If the group is being dropped on a different index, move it
-            if (oldIndex < dropped.Index)
-            {
-                // We're moving down, insert at new index then remove the old one
-                Model.Blocks.Insert(dropped.Index, droppedBlock);
-                Model.Blocks.RemoveAt(oldIndex);
-            }
-            else
-            {
-                // We're moving up, remove the old one then insert at new index
-                Model.Blocks.RemoveAt(oldIndex);
-                Model.Blocks.Insert(dropped.Index, droppedBlock);
-            }
-        }
-        else
-        {
-            droppedBlock.ParentModel = Model;
-            // We're dropping on another column than where the block originated.
-            previousColumn.Blocks.Remove(droppedBlock);
-            Model.Blocks.Insert(dropped.Index, droppedBlock);
-        }
-
-        await Editor.OnModelUpdated.InvokeAsync();
-        await InvokeAsync(StateHasChanged);
     }
 
+    public void Dispose()
+    {
+        _disposal.Cancel();
+        _disposal.Dispose();
+    }
 }
 
-<Dialog @bind-IsOpen="AddNewBlockDialogOpen" Title="Add new block" OnClose="() => { AddNewBlockDialogOpen = false; }">
-    <div class="bb-dialog-tiles">
-        @foreach (var blockType in BlockRegistrationService.Blocks)
-        {
-            <button type="button" class="bb-dialog-tile" @onclick="() => AddBlock(blockType)">
-                @if (!string.IsNullOrEmpty(blockType.Image))
-                {
-                    <img class="bb-dialog-tile__image" src="@blockType.Image" alt="" />
-                }
-                <span>@blockType.Name</span>
-            </button>
-        }
-    </div>
-</Dialog>
-
-@* The dialog element is always rendered; only its content depends on the expanded block, so the editor exists once. *@
-<Dialog @bind-IsOpen="_expandedDialogOpen" Expanded="true" Title="@(_expandedBlock?.Block.EditorName)" OnClose="CollapseExpandedBlock">
-    @if (_expandedBlock is not null)
-    {
-        <BlockContainer Model="@_expandedBlock.Block" />
-    }
-</Dialog>
-
-<div class="@Model.ColumnClass bb-editor__column">
+<div class="@CssClass bb-editor-column" role="group" aria-label="@($"Column {Index + 1}")">
     @for (var index = 0; index < Model.Blocks.Count; index++)
     {
         var block = Model.Blocks[index];
+        var name = DocumentOperations.BlockName(Editor.Configuration, block, index);
 
-        <AddBlockRow ObjectType="DragObjectType.Block" OnDropped="BlockDropped" Index="@index" OnClicked="AddBlockClicked" />
+        <AddBlockRow ObjectType="DragObjectType.Block" OnDropped="BlockDropped" Index="@index" Column="@Model" OnClicked="AddBlockClicked" />
         <DraggableContainer @key="block"
                             Model="@block"
                             ObjectType="DragObjectType.Block"
-                            Title="@block.Block.EditorName"
-                            Draggable="true" OnDelete="(model) => DeleteBlock(model)" OnExpand="ExpandBlock" ParentModel="@Model"
-                            AdditionalCssClasses="bb-draggable--block">
+                            Title="@Editor.Configuration.GetTitle(block.Block)"
+                            Draggable="true" OnDelete="(model) => DeleteBlock(model)" OnExpand="ExpandBlock"
+                            Name="@name" Index="@index" SiblingCount="@Model.Blocks.Count"
+                            OnMove="(insertIndex) => Editor.MoveBlock(block, Model, insertIndex, _disposal.Token)"
+                            CanMoveToColumn="Editor.HasSeveralColumns" OnMoveToColumn="(_) => Editor.ChooseColumn(block)"
+                            AdditionalCssClasses="bb-draggable-block">
             @if (block == _expandedBlock)
             {
-                <p class="bb-block__expanded-note">Editing in expanded view</p>
+                <p class="bb-block-expanded-note">Editing in expanded view</p>
             }
             else
             {
@@ -189,6 +118,36 @@
             }
         </DraggableContainer>
     }
-    <AddBlockRow ObjectType="DragObjectType.Block" OnDropped="BlockDropped" OnClicked="AddBlockClicked" Index="@Model.Blocks.Count" />
+    <AddBlockRow ObjectType="DragObjectType.Block" OnDropped="BlockDropped" OnClicked="AddBlockClicked" Index="@Model.Blocks.Count" Column="@Model" />
 </div>
 
+<Dialog @bind-IsOpen="AddNewBlockDialogOpen" Title="Add new block" OnClose="() => { AddNewBlockDialogOpen = false; }">
+    <div class="bb-dialog-tiles bb-dialog-tiles-blocks">
+        @foreach (var blockType in Editor.Configuration.Blocks)
+        {
+            var nameId = $"{_dialogId}-{blockType.TypeId}-name";
+            var descriptionId = $"{_dialogId}-{blockType.TypeId}-description";
+            var hasDescription = !string.IsNullOrWhiteSpace(blockType.Description);
+            <button type="button" class="bb-dialog-tile bb-dialog-tile-block" @onclick="() => AddBlock(blockType)"
+                    aria-labelledby="@nameId" aria-describedby="@(hasDescription ? descriptionId : null)">
+                @if (!string.IsNullOrEmpty(blockType.IconUrl))
+                {
+                    <img class="bb-dialog-tile-image" src="@blockType.IconUrl" alt="" />
+                }
+                <span id="@nameId" class="bb-dialog-tile-name">@blockType.Name</span>
+                @if (hasDescription)
+                {
+                    <span id="@descriptionId" class="bb-dialog-tile-description">@blockType.Description</span>
+                }
+            </button>
+        }
+    </div>
+</Dialog>
+
+@* The dialog element is always rendered; only its content depends on the expanded block, so the editor exists once. *@
+<Dialog @bind-IsOpen="_expandedDialogOpen" Expanded="true" Title="@(_expandedBlock is null ? null : Editor.Configuration.GetTitle(_expandedBlock.Block))" OnClose="CollapseExpandedBlock">
+    @if (_expandedBlock is not null)
+    {
+        <BlockContainer Model="@_expandedBlock.Block" />
+    }
+</Dialog>

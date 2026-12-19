@@ -8,6 +8,7 @@
     <Project Path="Blocks/Wysiwyg/BlazorBlocks.Blocks.Wysiwyg.Tests/BlazorBlocks.Blocks.Wysiwyg.Tests.csproj" />
   </Folder>
   <Folder Name="/Samples/">
+    <Project Path="Samples/BlazorBlocks.Sample.Server/BlazorBlocks.Sample.Server.csproj" />
     <Project Path="Samples/BlazorBlocks.Sample.WASM/BlazorBlocks.Sample.WASM.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">

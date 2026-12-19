@@ -1,0 +1,21 @@
+@using BlazorBlocks.Customization
+@inherits BlockEditor<DividerBlockModel>
+
+<div class="bb-field">
+    <label class="bb-field-label" for="@FieldId("kind")">Divider type</label>
+    <select id="@FieldId("kind")" @bind="Model.Kind" @bind:after="OnValuesChanged">
+        @foreach (var kind in Enum.GetValues<DividerKind>())
+        {
+            <option value="@kind">@kind</option>
+        }
+    </select>
+</div>
+<div class="bb-field">
+    <label class="bb-field-label" for="@FieldId("size")">Size</label>
+    <select id="@FieldId("size")" @bind="Model.Size" @bind:after="OnValuesChanged">
+        @foreach (var size in Enum.GetValues<DividerSize>())
+        {
+            <option value="@size">@size</option>
+        }
+    </select>
+</div>

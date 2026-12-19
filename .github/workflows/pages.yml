@@ -1,31 +1,76 @@
 name: Deploy site to GitHub Pages
 
+# The site (Web/) and the WebAssembly demo are one deployment, because each deployment replaces the last.
+# The demo is served at /BlazorBlocks/demo/.
 on:
   push:
     branches: [main]
-    paths: [Web/**]
+    paths:
+      - Web/**
+      - src/BlazorBlocks/**
+      - src/Blocks/Markdown/BlazorBlocks.Blocks.Markdown/**
+      - src/Blocks/Wysiwyg/BlazorBlocks.Blocks.Wysiwyg/**
+      - src/Samples/BlazorBlocks.Sample.WASM/**
+      - src/Directory.Build.props
+      - src/BlazorBlocks.Packaging.props
+      - src/global.json
+      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+
 jobs:
-  deploy:
+  build:
+    name: Build the site and the demo
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: src/global.json
+
+      # GitHub Pages compresses files itself, so the .br and .gz copies would only make the artifact bigger.
+      - name: Publish the demo (Release)
+        run: dotnet publish src/Samples/BlazorBlocks.Sample.WASM/BlazorBlocks.Sample.WASM.csproj -c Release -p:CompressionEnabled=false -o publish
+
+      - name: Assemble the site
+        run: |
+          mkdir -p site/demo
+          cp -R Web/. site/
+          cp -R publish/wwwroot/. site/demo/
+          # The base path is set in the published copy only, so the source still runs at / in development.
+          sed -i 's|<base href="/" />|<base href="/BlazorBlocks/demo/" />|' site/demo/index.html
+          grep -q '<base href="/BlazorBlocks/demo/" />' site/demo/index.html \
+            || { echo "::error::The base path was not set in the demo's index.html."; exit 1; }
+          # The _framework and _content folders start with an underscore, which Jekyll would skip.
+          touch site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: Web
       - id: deployment
         uses: actions/deploy-pages@v4

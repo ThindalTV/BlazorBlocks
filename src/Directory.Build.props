@@ -1,0 +1,15 @@
+<Project>
+
+  <!-- Settings shared by every project. Version, description and tags live in each library project. -->
+  <PropertyGroup>
+    <Deterministic>true</Deterministic>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- CI builds: reproducible output, and warnings fail the build. Local builds stay relaxed. -->
+  <PropertyGroup Condition="'$(CI)' == 'true' Or '$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+</Project>

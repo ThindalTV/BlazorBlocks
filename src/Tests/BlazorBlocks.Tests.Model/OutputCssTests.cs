@@ -35,6 +35,14 @@ public class OutputCssTests
             .SelectMany(s => s.Split(','))
             .Select(s => s.Trim());
 
+    /// <summary>Everything the output stylesheet imports, so that a new file is checked too.</summary>
+    public static TheoryData<string> OutputStylesheets() =>
+        new(Regex.Matches(Css("blazorblocks.css"), @"url\('([^']+)'\)").Select(m => m.Groups[1].Value));
+
+    [Fact]
+    public void OutputStylesheet_ImportsTheStylesheetsWithContent() =>
+        Assert.NotEmpty(OutputStylesheets());
+
     [Fact]
     public void OutputStylesheet_ImportsNoEditorStyles()
     {
@@ -45,9 +53,7 @@ public class OutputCssTests
     }
 
     [Theory]
-    [InlineData("blazorblocks-layout.css")]
-    [InlineData("blazorblocks-utilities.css")]
-    [InlineData("blazorblocks-variables.css")]
+    [MemberData(nameof(OutputStylesheets))]
     public void OutputStylesheets_OnlyTargetBlazorBlocksClasses(string file)
     {
         foreach (var selector in Selectors(Css(file)))
@@ -61,7 +67,7 @@ public class OutputCssTests
     public void Columns_AreFullWidthUntilTheMediumBreakpoint()
     {
         var css = Css("blazorblocks-layout.css");
-        var firstWidthRule = css.IndexOf(".bb-layout-column--6", StringComparison.Ordinal);
+        var firstWidthRule = css.IndexOf(".bb-layout-column-6", StringComparison.Ordinal);
         var mediaQuery = css.IndexOf("@media (min-width: 768px)", StringComparison.Ordinal);
 
         Assert.True(mediaQuery >= 0 && mediaQuery < firstWidthRule, "Column widths must only apply inside the min-width media query.");

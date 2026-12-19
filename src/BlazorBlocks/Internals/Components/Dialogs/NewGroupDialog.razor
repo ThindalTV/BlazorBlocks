@@ -1,16 +1,14 @@
-﻿@using BlazorBlocks
-@using BlazorBlocks.Internals
-@using BlazorBlocks.Services
-@using BlazorBlocks.Services.Registrations
+﻿@using BlazorBlocks.Internals
+@using BlazorBlocks.Internals.Configuration
 <Dialog Title="Add new group" OnClose="HideDialog" @bind-IsOpen="Visible">
     <div class="bb-dialog-tiles">
-        @foreach (var groupRegistration in BlockRegistrationService.Groups)
+        @foreach (var groupRegistration in Groups)
         {
             <button type="button" class="bb-dialog-tile" @onclick="() => ItemClicked(groupRegistration)">
-                <div class="bb-dialog-tile__preview" aria-hidden="true">
+                <div class="bb-dialog-tile-preview" aria-hidden="true">
                     @foreach (var row in GroupPreview.GetRows(groupRegistration))
                     {
-                        <div class="bb-dialog-tile__preview-row">
+                        <div class="bb-dialog-tile-preview-row">
                             @foreach (var span in row)
                             {
                                 <span style="flex: @span"></span>
@@ -25,6 +23,7 @@
 </Dialog>
 @code {
 
+    [Parameter, EditorRequired] public required IReadOnlyList<GroupRegistration> Groups { get; set; }
     [Parameter, EditorRequired] public bool Visible { get; set; }
     [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
 

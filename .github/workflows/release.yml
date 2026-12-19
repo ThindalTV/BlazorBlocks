@@ -1,0 +1,164 @@
+name: Release
+
+# One tag releases one package: <Package>-v<version>, for example
+#   BlazorBlocks-v1.0.0
+#   BlazorBlocks.Blocks.Markdown-v1.0.1
+#   BlazorBlocks.Blocks.Wysiwyg-v1.0.0-preview.1
+# The patterns include the dash, so 'BlazorBlocks-v*' does not match the add-on tags.
+on:
+  push:
+    tags:
+      - 'BlazorBlocks-v*'
+      - 'BlazorBlocks.Blocks.Markdown-v*'
+      - 'BlazorBlocks.Blocks.Wysiwyg-v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    name: Build, test and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      package: ${{ steps.info.outputs.package }}
+      version: ${{ steps.info.outputs.version }}
+      prerelease: ${{ steps.info.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the tag
+        id: info
+        env:
+          TAG: ${{ github.ref_name }}
+        run: .github/scripts/release-info.sh parse
+
+      - name: Check the tagged commit is on main
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::The tagged commit is not on main."; exit 1; }
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: src/global.json
+
+      - name: Restore
+        working-directory: src
+        run: dotnet restore BlazorBlocks.slnx
+
+      - name: Build (Release)
+        working-directory: src
+        run: dotnet build BlazorBlocks.slnx -c Release --no-restore
+
+      - name: Test
+        working-directory: src
+        run: dotnet test BlazorBlocks.slnx -c Release --no-build
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test the JavaScript
+        run: node --test "**/*.test.mjs"
+
+      - name: Pack
+        env:
+          PROJECT: ${{ steps.info.outputs.project }}
+          PACKAGE: ${{ steps.info.outputs.package }}
+        # An add-on is rebuilt against the BlazorBlocks package on NuGet, not the engine code in this commit.
+        # This fails if that version hasn't been published yet.
+        run: |
+          if [ "$PACKAGE" = "BlazorBlocks" ]; then
+            dotnet pack "$PROJECT" -c Release --no-build -o artifacts
+          else
+            dotnet pack "$PROJECT" -c Release -p:UsePublishedEngine=true -o artifacts
+          fi
+
+      - name: Check the packed dependencies
+        env:
+          PACKAGE: ${{ steps.info.outputs.package }}
+          VERSION: ${{ steps.info.outputs.version }}
+        run: |
+          export NUPKG="artifacts/${PACKAGE}.${VERSION}.nupkg"
+          test -f "$NUPKG" || { echo "::error::Expected $NUPKG was not produced."; exit 1; }
+          .github/scripts/release-info.sh deps
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget-package
+          path: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
+          if-no-files-found: error
+
+  publish:
+    name: Publish to NuGet
+    needs: build
+    runs-on: ubuntu-latest
+    # Protected environment: add required reviewers and restrict it to these tags in the repository settings.
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write # trusted publishing (OIDC)
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuget-package
+          path: artifacts
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: NuGet login (trusted publishing)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          dotnet nuget push "artifacts/*.snupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+  github-release:
+    name: GitHub release
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuget-package
+          path: artifacts
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          PACKAGE: ${{ needs.build.outputs.package }}
+          VERSION: ${{ needs.build.outputs.version }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+          REPO: ${{ github.repository }}
+        run: |
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
+          gh release create "$TAG" artifacts/*.nupkg artifacts/*.snupkg \
+            --repo "$REPO" \
+            --title "$PACKAGE $VERSION" \
+            --generate-notes \
+            "${flags[@]}"

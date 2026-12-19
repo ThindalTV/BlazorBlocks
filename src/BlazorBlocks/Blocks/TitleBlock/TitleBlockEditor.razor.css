@@ -1,0 +1,8 @@
+.bb-title-editor-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--bb-spacing-sm);
+    font-size: var(--bb-font-size-xl);
+    line-height: var(--bb-line-height-base);
+    text-align: center;
+}

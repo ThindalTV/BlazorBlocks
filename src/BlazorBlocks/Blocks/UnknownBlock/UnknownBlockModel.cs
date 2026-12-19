@@ -4,22 +4,22 @@ using BlazorBlocks.Customization;
 namespace BlazorBlocks.Blocks.UnknownBlock;
 
 /// <summary>
-/// Stands in for a block whose type is no longer registered, for example because it was removed or renamed.
+/// Stands in for a block whose type the editor configuration does not have, for example because it was removed
+/// or because the page was saved with another configuration.
 /// It keeps the original JSON and writes it back unchanged on save, and the rendered output skips it.
 /// </summary>
-public class UnknownBlockModel : BaseBlockModel
+public sealed class UnknownBlockModel : BaseBlockModel
 {
-    public override string EditorName => "Unknown";
 
-    /// <summary>The <c>$modelType</c> the saved block had, or null if it had none.</summary>
-    public string? OriginalType { get; }
+    /// <summary>The type ID the block was saved with.</summary>
+    public string TypeId { get; }
 
-    /// <summary>The block's original JSON.</summary>
+    /// <summary>The block's original JSON, with its <c>type</c> and <c>data</c>.</summary>
     public JsonObject Json { get; }
 
-    public UnknownBlockModel(string? originalType, JsonObject json) : base(typeof(UnknownBlockEditor))
+    internal UnknownBlockModel(string typeId, JsonObject json)
     {
-        OriginalType = originalType;
+        TypeId = typeId;
         Json = json;
     }
 }
