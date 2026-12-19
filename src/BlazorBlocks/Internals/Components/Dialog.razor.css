@@ -32,7 +32,8 @@
 .bb-dialog__surface {
     display: flex;
     flex-direction: column;
-    max-height: calc(100vh - 2rem);
+    /* Without the dialog's own border, or the dialog gets a scrollbar next to the body's. */
+    max-height: calc(100vh - 2rem - 2 * var(--bb-border-width));
 }
 
 .bb-dialog__header {

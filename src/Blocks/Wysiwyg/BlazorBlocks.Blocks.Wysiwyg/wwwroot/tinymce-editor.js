@@ -30,10 +30,10 @@ export async function create(host, dotNetRef, html, options) {
     host.appendChild(textarea);
 
     // In an expanded (near-fullscreen) dialog the editor fills the window instead of using the fixed height.
-    // The offset leaves room for the dialog margin, its header, padding and the block's own heading.
+    // The offset leaves room for the dialog margin, its header and padding.
     const expanded = host.closest('.bb-dialog--expanded') !== null;
     if (expanded) {
-        host.style.height = 'calc(100vh - 14.5rem)';
+        host.style.height = 'calc(100vh - 11.5rem)';
     }
 
     const [editor] = await tinymce.init({
@@ -45,8 +45,11 @@ export async function create(host, dotNetRef, html, options) {
         menubar: false,
         branding: false,
         promotion: false,
-        // Pasted image files would become data: addresses, which the sanitizer removes when the page is published.
+        // Images without a real address would be saved but not published, because the sanitizer removes data: and blob:
+        // addresses. So they are not accepted, neither as files nor as part of content copied from elsewhere.
         paste_data_images: false,
+        paste_postprocess: (_, args) =>
+            args.node.querySelectorAll('img[src^="data:" i], img[src^="blob:" i]').forEach(img => img.remove()),
         plugins: 'lists link image table code autolink',
         toolbar: 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | ' +
             'alignleft aligncenter alignright | bullist numlist outdent indent | link image table | removeformat code',

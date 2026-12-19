@@ -225,4 +225,5 @@ time through the same instance.
 - With a store, embedding is no longer offered. Pages with embedded images still work, and an embedded image is kept
   until the user replaces it.
 
-The rich text block doesn't use the image store yet.
+The rich text block doesn't use the image store yet. It only takes images that have an address, so image files that are
+pasted into it are ignored.
