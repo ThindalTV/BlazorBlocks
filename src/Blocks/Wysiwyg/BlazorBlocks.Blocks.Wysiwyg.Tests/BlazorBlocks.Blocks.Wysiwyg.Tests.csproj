@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\..\..\Tests\Shared\*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\BlazorBlocks.Blocks.Wysiwyg\BlazorBlocks.Blocks.Wysiwyg.csproj" />
   </ItemGroup>
 

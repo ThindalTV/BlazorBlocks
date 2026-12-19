@@ -65,6 +65,13 @@ jobs:
         working-directory: src
         run: dotnet test BlazorBlocks.slnx -c Release --no-build
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test the JavaScript
+        run: node --test "**/*.test.mjs"
+
       - name: Pack
         env:
           PROJECT: ${{ steps.info.outputs.project }}

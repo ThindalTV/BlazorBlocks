@@ -41,6 +41,13 @@ jobs:
       - name: Test
         run: dotnet test BlazorBlocks.slnx -c Release --no-build --logger "trx;LogFileName=test-results.trx"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test the JavaScript
+        run: node --test "**/*.test.mjs"
+
       - name: Check for vulnerable packages
         shell: bash
         run: |

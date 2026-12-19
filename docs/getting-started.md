@@ -30,7 +30,10 @@ The editor needs `blazorblocks-editor.css`. A page that only shows a saved page 
 
 ```html
 <link rel="stylesheet" href="_content/BlazorBlocks/blazorblocks-editor.css" />
+<link rel="stylesheet" href="YourApp.styles.css" />
 ```
+
+`YourApp.styles.css` is your app's own style bundle, named after your project. It brings in the styles of the editor's own components. The Blazor templates already link it, so only add it if it is missing. A page that only shows content doesn't need it.
 
 - In a Blazor WebAssembly app, this goes in `wwwroot/index.html`.
 - In a Blazor Web App, it goes in `App.razor`.

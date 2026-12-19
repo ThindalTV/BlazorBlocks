@@ -12,7 +12,7 @@ So the editor has to run in an interactive render mode, and everything that show
 
 ## Blazor WebAssembly
 
-Register the services in the `Program.cs` of the WebAssembly app, and link the stylesheet in `wwwroot/index.html`:
+Register the services in the `Program.cs` of the WebAssembly app, and link the stylesheets in `wwwroot/index.html`:
 
 ```csharp
 using BlazorBlocks;
@@ -22,9 +22,12 @@ builder.Services.AddBlazorBlocks();
 
 ```html
 <link rel="stylesheet" href="_content/BlazorBlocks/blazorblocks-editor.css" />
+<link rel="stylesheet" href="YourApp.styles.css" />
 ```
 
-Nothing else is needed. Saving means sending the JSON to your server, for example with `HttpClient`:
+`YourApp.styles.css` is your app's own style bundle. The editor's own components have their styles there.
+
+Saving means sending the JSON to your server, for example with `HttpClient`:
 
 ```razor
 @page "/editor"
@@ -100,7 +103,24 @@ Register `AddBlazorBlocks()` in every project that runs the components:
 
 Register the same blocks everywhere a page is loaded or rendered, because a page can only be loaded with blocks that the configuration has.
 
-Link `blazorblocks-editor.css` in `App.razor`, on pages that have the editor.
+Link `blazorblocks-editor.css` and `YourApp.styles.css` on pages that have the editor, in `App.razor` or in the page's `<HeadContent>`.
 
-<!-- SERVER NOTES -->
-<!-- Details about interactive server (connection lifetime, scoped services, image stores, TinyMCE and prerendering) are added here after they have been tested. -->
+### Interactive server
+
+The [server sample](../src/Samples/BlazorBlocks.Sample.Server) is a complete app with static pages, an editor page and image uploads.
+
+**Long texts.** The browser sends the whole text of a field, twice, in one message. SignalR closes the connection when a message is over 32 KB, so a change in a Markdown, Raw Text or SVG block of more than about 16,000 characters (fewer with non-English letters) is lost. Raise the limit if your authors write long texts or upload SVG files:
+
+```csharp
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents()
+    .AddHubOptions(options => options.MaximumReceiveMessageSize = 1024 * 1024);
+```
+
+1 MB is enough for about 500,000 plain characters. A higher limit lets each connection use more server memory, so don't set it higher than you need, and protect the editor page. The rich text block sends its content in parts and doesn't need this. Image and SVG files are also uploaded in parts, but an uploaded SVG becomes text, and editing it needs the higher limit.
+
+**Prerendering.** The editor is shown before it is connected. Its buttons do nothing until then, and rich text editors appear afterwards. Use `@rendermode @(new InteractiveServerRenderMode(prerender: false))` if you don't want that.
+
+**Lost connections.** After a short interruption, the editor continues where it was. If the server has dropped the circuit (after 3 minutes by default), Blazor starts the page again and unsaved changes are lost, unless you keep the JSON in a `[PersistentState]` property as the sample does. A server restart loses them in any case, so save often if that matters.
+
+**One model per user.** The editor changes the model directly. Never keep a `BlazorBlocksModel` in a singleton or a cache. Keep the JSON, and call `Load` for each user.

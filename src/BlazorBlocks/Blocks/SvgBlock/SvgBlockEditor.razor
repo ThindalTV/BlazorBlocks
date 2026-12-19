@@ -1,5 +1,6 @@
 @using BlazorBlocks.Customization
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
 @inherits BlockEditor<SvgBlockModel>
 
 <div class="bb-field">
@@ -27,16 +28,28 @@
 
     private async Task OnFileSelected(InputFileChangeEventArgs e)
     {
-        _error = null;
+        if (e.FileCount == 0)
+        {
+            return; // The user closed the file dialog.
+        }
 
+        _error = null;
         if (e.File.Size > SvgBlockModel.MaxUploadBytes)
         {
             _error = $"The file is larger than {SvgBlockModel.MaxUploadBytes / 1024} KB.";
             return;
         }
 
-        using var reader = new StreamReader(e.File.OpenReadStream(SvgBlockModel.MaxUploadBytes, DisposalToken));
-        Model.Markup = await reader.ReadToEndAsync(DisposalToken);
+        try
+        {
+            using var reader = new StreamReader(e.File.OpenReadStream(SvgBlockModel.MaxUploadBytes, DisposalToken));
+            Model.Markup = await reader.ReadToEndAsync(DisposalToken);
+        }
+        catch (Exception exception) when (exception is IOException or JSException)
+        {
+            _error = "The file couldn't be read. Nothing has been changed.";
+            return;
+        }
 
         await OnValuesChanged();
     }

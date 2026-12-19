@@ -4,11 +4,12 @@ Thanks for helping out. Bug reports, ideas and pull requests are all welcome. Fo
 
 ## Build and test
 
-You need the .NET 10 SDK. `src/global.json` pins the version.
+You need the .NET 10 SDK. `src/global.json` pins the version. The JavaScript tests need Node.js 22, but no packages.
 
 ```bash
 dotnet build src/BlazorBlocks.slnx
 dotnet test src/BlazorBlocks.slnx
+node --test "src/**/*.test.mjs"
 ```
 
 To try the editor in a browser, run the sample:
@@ -24,6 +25,7 @@ dotnet run --project src/Samples/BlazorBlocks.Sample.WASM
 | `src/BlazorBlocks` | The library: editor, document model, built-in blocks and groups, stylesheets |
 | `src/Blocks/Markdown`, `src/Blocks/Wysiwyg` | Optional block packages, each with a test project next to it |
 | `src/Samples/BlazorBlocks.Sample.WASM` | Blazor WebAssembly demo app, including a custom block |
+| `src/Samples/BlazorBlocks.Sample.Server` | Blazor Web App with static pages and an interactive server editor |
 | `src/Tests/BlazorBlocks.Tests.Model` | Tests for the core library |
 | `Web` | The GitHub Pages site |
 
@@ -44,9 +46,8 @@ A block is a model, an editor component and a renderer component, registered wit
 
 A new block needs tests before it is merged:
 
-1. **Round trip.** Serialise a page that contains the block and load it back. The result must be equal.
-2. **Encoding.** Render the block with hostile input, such as `<script>` in every text property, and check the output is encoded or sanitised.
-3. **Render.** Check the rendered HTML for normal input.
+1. **The shared checks.** Add a class that derives from `BlockContractTests<TModel>` (in `src/Tests/Shared`) and returns a block with every property filled in. It checks saving and loading, hostile input in every text property, that every field has a label, and that every field reports its changes. A test fails if a built-in block has no such class.
+2. **What only this block does.** Check the rendered HTML, and everything special about the editor.
 
 If you change the public API of the core library on purpose, run the tests once with the environment variable `UPDATE_PUBLIC_API=1` and commit the updated `PublicApi.txt`. A change to the saved JSON must also be made in [docs/json-format.md](./docs/json-format.md).
 

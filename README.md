@@ -45,7 +45,10 @@ Link the stylesheet in the HTML head:
 
 ```html
 <link rel="stylesheet" href="_content/BlazorBlocks/blazorblocks-editor.css" />
+<link rel="stylesheet" href="YourApp.styles.css" />
 ```
+
+`YourApp.styles.css` is your app's own style bundle, named after your project. It brings in the styles of the editor's own components. The Blazor templates already link it, so only add it if it is missing. A page that only shows content doesn't need it.
 
 A page with the editor:
 

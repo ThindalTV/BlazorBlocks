@@ -6,7 +6,7 @@ BlazorBlocks styles itself with CSS custom properties that start with `--bb-`, a
 
 | File | For |
 |---|---|
-| `_content/BlazorBlocks/blazorblocks-editor.css` | Pages with the editor. It includes everything below. |
+| `_content/BlazorBlocks/blazorblocks-editor.css` | Pages with the editor, together with your app's own style bundle, `YourApp.styles.css`. It includes everything below. |
 | `_content/BlazorBlocks/blazorblocks.css` | Pages that only show a saved page. |
 
 `blazorblocks.css` imports three files: `blazorblocks-variables.css` (the properties), `blazorblocks-layout.css` (the grid) and `blazorblocks-blocks.css` (the built-in blocks). The editor's file adds the editor's own styles.

@@ -55,5 +55,6 @@ A block-based page editor for Blazor, for .NET 10.
 - A rich text block, `bb.rich-text`, edited with TinyMCE and sanitized with HtmlSanitizer 11.0.90 when it is rendered.
 - `AddWysiwygBlock(options => ...)` extends `BlazorBlocksBuilder`. Each editor configuration has its own `WysiwygBlockOptions`: `ScriptUrl` (to host TinyMCE yourself), `LicenseKey` (`gpl` by default) and `Height`.
 - TinyMCE is loaded from jsDelivr, version 7.9.3, unless `ScriptUrl` is set.
+- Works with interactive server rendering, also with long texts: the content is sent in parts, and again if it gets lost with the connection. At most 10 million characters.
 - Images need an address. Pasted or dropped image files and `data:` or `blob:` images are not accepted.
 - Package metadata, symbols, Source Link and XML documentation for NuGet.
