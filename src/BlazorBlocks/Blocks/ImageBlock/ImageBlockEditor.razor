@@ -61,7 +61,7 @@ else
         }
 
         using var buffer = new MemoryStream();
-        await file.OpenReadStream(ImageBlockModel.MaxEmbeddedBytes).CopyToAsync(buffer);
+        await file.OpenReadStream(ImageBlockModel.MaxEmbeddedBytes, DisposalToken).CopyToAsync(buffer, DisposalToken);
         Model.SetEmbeddedImage(file.ContentType, buffer.ToArray());
 
         await OnValuesChanged();

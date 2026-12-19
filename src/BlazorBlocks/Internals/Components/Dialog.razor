@@ -1,4 +1,5 @@
 ﻿@using Microsoft.JSInterop
+@implements IDisposable
 @inject IJSRuntime JSRuntime
 
 @code {
@@ -27,11 +28,11 @@
 
             if (value)
             {
-                InvokeAsync(ShowDialog);
+                InvokeAsync(() => ShowDialog(_disposed.Token));
             }
             else
             {
-                InvokeAsync(CloseDialog);
+                InvokeAsync(() => CloseDialog(_disposed.Token));
             }
 
 
@@ -46,22 +47,30 @@
     [EditorRequired]
     public RenderFragment ChildContent { get; set; } = null!;
 
+    private readonly CancellationTokenSource _disposed = new();
+
+    public void Dispose()
+    {
+        _disposed.Cancel();
+        _disposed.Dispose();
+    }
+
     private readonly Guid _diagId = Guid.NewGuid();
 
     private string DialogElementId => $"dialog{_diagId}";
     private string TitleElementId => $"dialog-title{_diagId}";
 
-    private async Task ShowDialog()
+    private async Task ShowDialog(CancellationToken ct)
     {
-        var jsObj = await JSRuntime.InvokeAsync<IJSObjectReference>($"document.getElementById", DialogElementId);
-        await jsObj.InvokeVoidAsync("showModal");
+        var jsObj = await JSRuntime.InvokeAsync<IJSObjectReference>($"document.getElementById", ct, DialogElementId);
+        await jsObj.InvokeVoidAsync("showModal", ct);
         await jsObj.DisposeAsync();
     }
 
-    private async void CloseDialog()
+    private async Task CloseDialog(CancellationToken ct)
     {
-        var jsObj = await JSRuntime.InvokeAsync<IJSObjectReference>($"document.getElementById", DialogElementId);
-        await jsObj.InvokeVoidAsync("close");
+        var jsObj = await JSRuntime.InvokeAsync<IJSObjectReference>($"document.getElementById", ct, DialogElementId);
+        await jsObj.InvokeVoidAsync("close", ct);
         await jsObj.DisposeAsync();
     }
 

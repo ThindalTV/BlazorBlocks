@@ -6,5 +6,6 @@ namespace BlazorBlocks.Customization;
 public abstract class BaseBlockModel
 {
     /// <summary>Called after the user has changed the block in the editor, for example to update derived values.</summary>
-    public virtual Task OnValuesChanged() => Task.CompletedTask;
+    /// <param name="ct">Cancelled when the block's editor is removed from the page.</param>
+    public virtual Task OnValuesChanged(CancellationToken ct) => Task.CompletedTask;
 }

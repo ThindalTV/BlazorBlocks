@@ -32,8 +32,8 @@
             return;
         }
 
-        using var reader = new StreamReader(e.File.OpenReadStream(SvgBlockModel.MaxUploadBytes));
-        Model.Markup = await reader.ReadToEndAsync();
+        using var reader = new StreamReader(e.File.OpenReadStream(SvgBlockModel.MaxUploadBytes, DisposalToken));
+        Model.Markup = await reader.ReadToEndAsync(DisposalToken);
 
         await OnValuesChanged();
     }
