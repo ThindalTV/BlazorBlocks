@@ -35,6 +35,14 @@ public class OutputCssTests
             .SelectMany(s => s.Split(','))
             .Select(s => s.Trim());
 
+    /// <summary>Everything the output stylesheet imports, so that a new file is checked too.</summary>
+    public static TheoryData<string> OutputStylesheets() =>
+        new(Regex.Matches(Css("blazorblocks.css"), @"url\('([^']+)'\)").Select(m => m.Groups[1].Value));
+
+    [Fact]
+    public void OutputStylesheet_ImportsTheStylesheetsWithContent() =>
+        Assert.NotEmpty(OutputStylesheets());
+
     [Fact]
     public void OutputStylesheet_ImportsNoEditorStyles()
     {
@@ -45,9 +53,7 @@ public class OutputCssTests
     }
 
     [Theory]
-    [InlineData("blazorblocks-layout.css")]
-    [InlineData("blazorblocks-utilities.css")]
-    [InlineData("blazorblocks-variables.css")]
+    [MemberData(nameof(OutputStylesheets))]
     public void OutputStylesheets_OnlyTargetBlazorBlocksClasses(string file)
     {
         foreach (var selector in Selectors(Css(file)))
