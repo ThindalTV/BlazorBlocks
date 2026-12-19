@@ -10,9 +10,10 @@
 
 <div class="bb-editor__group">
     <div class="bb-editor__group-content">
-        @for (var i = 0; i < Model.Columns.Count; i++)
+        @for (var index = 0; index < Model.Columns.Count; index++)
         {
-            <EditorColumn Model="@Model.Columns[i]" CssClass="@Editor.Configuration.GetColumnClass(Model, i)" ParentModel="@Model" />
+            var column = Model.Columns[index];
+            <EditorColumn @key="column" Model="@column" Index="@index" CssClass="@Editor.Configuration.GetColumnClass(Model, index)" />
         }
     </div>
 </div>

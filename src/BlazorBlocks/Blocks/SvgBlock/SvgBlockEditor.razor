@@ -4,21 +4,25 @@
 
 <h3>SVG</h3>
 <div class="bb-field">
-    <label class="bb-field__label" for="svgMarkup">SVG markup</label>
-    <textarea id="svgMarkup" rows="8" spellcheck="false" @bind="Model.Markup" @bind:after="OnValuesChanged" @bind:event="oninput"></textarea>
+    <label class="bb-field__label" for="@FieldId("markup")">SVG markup</label>
+    <textarea id="@FieldId("markup")" rows="8" spellcheck="false" @bind="Model.Markup" @bind:after="OnValuesChanged" @bind:event="oninput"></textarea>
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="svgFile">Load from file</label>
-    <InputFile id="svgFile" OnChange="OnFileSelected" accept=".svg,image/svg+xml" />
+    <label class="bb-field__label" for="@FieldId("file")">Load from file</label>
+    <InputFile id="@FieldId("file")" OnChange="OnFileSelected" accept=".svg,image/svg+xml" />
     @if (_error is not null)
     {
         <div class="bb-field__error" role="alert">@_error</div>
     }
 </div>
 <div class="bb-field">
-    <label class="bb-field__label" for="svgAlt">Alt text</label>
-    <input type="text" id="svgAlt" @bind="Model.AltText" @bind:after="OnValuesChanged" />
+    <label class="bb-field__label" for="@FieldId("alt")">Alt text</label>
+    <input type="text" id="@FieldId("alt")" @bind="Model.AltText" @bind:after="OnValuesChanged" />
 </div>
+@if (!string.IsNullOrWhiteSpace(Model.Markup) && SvgSanitizer.Sanitize(Model.Markup, out var svgError) is null && svgError is not null)
+{
+    <div class="bb-field__error" role="alert">Invalid SVG: @svgError. Nothing is shown on the page until this is fixed.</div>
+}
 @code {
     private string? _error;
 

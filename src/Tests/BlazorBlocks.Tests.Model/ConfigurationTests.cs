@@ -3,6 +3,7 @@ using BlazorBlocks.Blocks.TitleBlock;
 using BlazorBlocks.Blocks.UnknownBlock;
 using BlazorBlocks.Customization;
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
@@ -131,26 +132,43 @@ public sealed class ConfigurationTests : TestContext
         Assert.Equal(["Note"], OfferedBlocks(editor));
     }
 
-    [Fact]
-    public void DraggingToAnotherEditor_ChangesNothing()
+    [Theory]
+    [InlineData("block", ".bb-editor__column .bb-editor__add-row")]
+    [InlineData("group", ".bb-editor > .bb-editor__add-row")]
+    public void ADrag_StaysWithinItsOwnEditor(string kind, string target)
     {
         Services.AddBlazorBlocks();
         Services.AddBlazorBlocks("A", editor => editor.AddDefaultGroups().AddBlock<NoteModel, NoteEditor, NoteRenderer>("test.note", "Note"));
         var sourcePage = new BlazorBlocksModel { Groups = [.. TestPages.With(new TitleBlockModel()).Groups, .. TestPages.With().Groups] };
-        var targetPage = TestPages.With();
-        var source = RenderEditor(model: sourcePage);
-        var target = RenderEditor("A", targetPage);
+        var otherPage = TestPages.With();
+        var updates = 0;
+        IRenderedComponent<BlazorBlocksEditor> Render(BlazorBlocksModel page, string? name) => RenderComponent<BlazorBlocksEditor>(p => p
+            .Add(c => c.Model, page).Add(c => c.Name, name)
+            .Add(c => c.OnModelUpdated, EventCallback.Factory.Create(this, () => updates++)));
+        var source = Render(sourcePage, null);
+        var other = Render(otherPage, "A");
 
-        source.Find(".bb-draggable--block .bb-draggable__handle").TriggerEvent("ondragstart", new DragEventArgs());
-        target.Find(".bb-editor__column .bb-editor__add-row").TriggerEvent("ondrop", new DragEventArgs());
-        source.Find(".bb-draggable--block .bb-draggable__handle").TriggerEvent("ondragend", new DragEventArgs());
-        source.Find(".bb-draggable--group .bb-draggable__handle").TriggerEvent("ondragstart", new DragEventArgs());
-        target.FindAll(".bb-editor > .bb-editor__add-row").Last().TriggerEvent("ondrop", new DragEventArgs());
+        source.Find($".bb-draggable--{kind} .bb-draggable__handle").TriggerEvent("ondragstart", new DragEventArgs());
 
+        // The drop targets show up in the editor the drag started in, and nowhere else.
+        Assert.NotEmpty(source.FindAll(".bb-editor__add-row--dragging"));
+        Assert.Empty(other.FindAll(".bb-editor__add-row--dragging, .bb-editor__add-row--droppable"));
+
+        other.FindAll(target).Last().TriggerEvent("ondragenter", new DragEventArgs());
+        Assert.Empty(other.FindAll(".bb-editor__add-row--over"));
+
+        other.FindAll(target).Last().TriggerEvent("ondrop", new DragEventArgs());
+        Assert.Equal(0, updates);
         Assert.Equal(2, sourcePage.Groups.Count);
         Assert.Single(TestPages.BlocksOf(sourcePage));
-        Assert.Single(targetPage.Groups);
-        Assert.Empty(TestPages.BlocksOf(targetPage));
+        Assert.Single(otherPage.Groups);
+        Assert.Empty(TestPages.BlocksOf(otherPage));
+
+        // The drag is still on, so it can be finished where it started.
+        source.FindAll(target).Last().TriggerEvent("ondrop", new DragEventArgs());
+        Assert.Equal(1, updates);
+        Assert.Equal(2, sourcePage.Groups.Count);
+        Assert.Single(otherPage.Groups);
     }
 
     [Fact]

@@ -36,9 +36,9 @@
     color: var(--bb-color-neutral-700);
 }
 
-:where(.bb-editor, .bb-dialog) button:focus,
-.bb-button:focus {
-    outline: 0;
+:where(.bb-editor, .bb-dialog) button:focus-visible,
+.bb-button:focus-visible {
+    outline: 2px solid transparent; /* shown in forced colours mode, where shadows aren't */
     box-shadow: var(--bb-shadow-focus);
 }
 
@@ -55,10 +55,6 @@
     border-color: var(--bb-color-primary-border-hover);
 }
 
-.bb-button--primary:focus {
-    box-shadow: var(--bb-shadow-focus);
-}
-
 /* Secondary action button */
 .bb-button--secondary {
     color: var(--bb-color-background-white);
@@ -71,39 +67,11 @@
     background-color: var(--bb-color-secondary-hover);
     border-color: var(--bb-color-secondary-border);
 }
-
-.bb-button--secondary:focus {
-    box-shadow: 0 0 0 0.2rem rgba(58, 176, 195, 0.5);
-}
-
-/* Link-style button */
-.bb-button--link {
-    font-weight: var(--bb-font-weight-normal);
-    color: var(--bb-color-link);
-    background-color: transparent;
-    border-color: transparent;
-    text-decoration: none;
-}
-
-.bb-button--link:hover {
-    color: var(--bb-color-link-hover);
-    text-decoration: underline;
-    background-color: transparent;
-    border-color: transparent;
-}
-
-.bb-button--link:focus {
-    text-decoration: underline;
-    border-color: transparent;
-    box-shadow: none;
-}
-
 /* ========================================
    Form Inputs
    ======================================== */
 
 .bb-input,
-.bb-textarea,
 :where(.bb-editor, .bb-dialog) input[type="text"],
 :where(.bb-editor, .bb-dialog) input[type="number"],
 :where(.bb-editor, .bb-dialog) textarea,
@@ -123,7 +91,6 @@
 }
 
 .bb-input:focus,
-.bb-textarea:focus,
 :where(.bb-editor, .bb-dialog) input[type="text"]:focus,
 :where(.bb-editor, .bb-dialog) input[type="number"]:focus,
 :where(.bb-editor, .bb-dialog) textarea:focus,
@@ -131,7 +98,7 @@
     color: var(--bb-color-neutral-600);
     background-color: var(--bb-color-background-white);
     border-color: var(--bb-color-focus-border);
-    outline: 0;
+    outline: 2px solid transparent;
     box-shadow: var(--bb-shadow-focus-input);
 }
 
@@ -145,18 +112,11 @@
     margin-bottom: var(--bb-spacing-sm);
 }
 
-/* ========================================
-   Validation States
-   ======================================== */
-
-.bb-input--valid {
-    outline: var(--bb-border-width) solid var(--bb-color-success);
+.bb-field__hint {
+    color: var(--bb-color-neutral-600);
+    font-size: 0.875rem;
 }
 
-.bb-input--invalid {
-    outline: var(--bb-border-width) solid var(--bb-color-error);
-}
-
-.bb-validation-message {
+.bb-field__error {
     color: var(--bb-color-error);
 }

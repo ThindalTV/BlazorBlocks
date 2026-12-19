@@ -26,8 +26,8 @@ public sealed class EditorsTests : IDisposable
     }
 
     [Fact]
-    public async Task Image_Embedded_WithoutData_RendersPlaceholder() =>
-        Assert.Equal("No image",
+    public async Task Image_Embedded_WithoutData_RendersNothing() =>
+        Assert.Equal("",
             await Render(new ImageBlockModel { Source = ImageSourceMode.Embedded, ImageUrl = "ignored.png" }));
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class EditorsTests : IDisposable
 
     [Fact]
     public async Task Image_Embedded_RejectsNonImageContentTypeAtRenderTime() =>
-        Assert.Equal("No image", await Render(new ImageBlockModel
+        Assert.Equal("", await Render(new ImageBlockModel
         {
             Source = ImageSourceMode.Embedded,
             EmbeddedContentType = "text/html",
@@ -103,11 +103,8 @@ public sealed class EditorsTests : IDisposable
     [InlineData("not xml")]
     [InlineData("<html><body/></html>")]
     [InlineData("<svg><unclosed></svg>")]
-    public async Task Svg_Invalid_RendersErrorMessage(string markup)
-    {
-        var html = await Render(new SvgBlockModel { Markup = markup });
-        Assert.StartsWith("""<div class="bb-svg bb-svg--invalid" role="alert">Invalid SVG: """, html);
-    }
+    public async Task Svg_Invalid_RendersNothing(string markup) =>
+        Assert.Equal("", await Render(new SvgBlockModel { Markup = markup }));
 
     [Fact]
     public void Sanitize_RemovesScriptsAndForeignContent()

@@ -10,8 +10,4 @@ public sealed class BlazorBlocksModel
 {
     /// <summary>The groups on the page, from top to bottom.</summary>
     public List<EditorGroupModel> Groups { get; set; } = [];
-
-    internal void AddGroup(EditorGroupModel group, int index) => Groups.Insert(index, group);
-
-    internal void RemoveGroup(EditorGroupModel group) => Groups.Remove(group);
 }

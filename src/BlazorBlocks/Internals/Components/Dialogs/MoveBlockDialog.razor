@@ -1,0 +1,55 @@
+@using BlazorBlocks.Models
+@using BlazorBlocks.Internals.Support
+@implements IDisposable
+
+<Dialog @ref="_dialog" Title="@(Block is null ? null : $"Move {Editor.Configuration.GetTitle(Block.Block)} to")" IsOpen="Visible" IsOpenChanged="VisibleChanged">
+    @if (Block is not null)
+    {
+        var currentColumn = DocumentOperations.FindColumn(Editor.Model, Block);
+        <div class="bb-dialog-tiles">
+            @for (var g = 0; g < Editor.Model.Groups.Count; g++)
+            {
+                var group = Editor.Model.Groups[g];
+                var groupName = DocumentOperations.GroupName(Editor.Configuration, group, g);
+                for (var c = 0; c < group.Columns.Count; c++)
+                {
+                    var column = group.Columns[c];
+                    if (column != currentColumn)
+                    {
+                        <button type="button" class="bb-dialog-tile" @onclick="() => ColumnClicked(column)">
+                            Column @(c + 1) in @groupName
+                        </button>
+                    }
+                }
+            }
+        </div>
+    }
+</Dialog>
+
+@code {
+    private readonly CancellationTokenSource _disposal = new();
+    private Dialog _dialog = null!;
+
+    [Parameter, EditorRequired] public bool Visible { get; set; }
+    [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
+
+    [CascadingParameter] public required BlazorBlocksEditor Editor { get; set; }
+
+    /// <summary>The block to move. Its own column isn't offered.</summary>
+    [Parameter, EditorRequired] public required EditorBlockModel? Block { get; set; }
+
+    [Parameter] public EventCallback<EditorColumnModel> OnColumnSelected { get; set; }
+
+    private async Task ColumnClicked(EditorColumnModel column)
+    {
+        // Nothing outside an open dialog can be focused, so it has to be closed before the block is moved.
+        await _dialog.Close(_disposal.Token);
+        await OnColumnSelected.InvokeAsync(column);
+    }
+
+    public void Dispose()
+    {
+        _disposal.Cancel();
+        _disposal.Dispose();
+    }
+}

@@ -16,8 +16,19 @@ public class PublicApiTests
 
     private static readonly Assembly Library = typeof(BlazorBlocksEditor).Assembly;
 
-    private static string SnapshotPath([CallerFilePath] string thisFile = "") =>
-        Path.Combine(Path.GetDirectoryName(thisFile)!, "PublicApi.txt");
+    // Found from the output folder, since CI builds replace the source paths in the compiled code.
+    private static string SnapshotPath()
+    {
+        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
+        {
+            if (folder.EnumerateFiles("BlazorBlocks.Tests.Model.csproj").Any())
+            {
+                return Path.Combine(folder.FullName, "PublicApi.txt");
+            }
+        }
+
+        throw new DirectoryNotFoundException("Could not find the BlazorBlocks.Tests.Model project folder.");
+    }
 
     [Fact]
     public void PublicApi_MatchesTheSnapshot()
@@ -44,8 +55,9 @@ public class PublicApiTests
 
     [Fact]
     public void PublicInternals_AreHidden() =>
-        Assert.Empty(Library.GetExportedTypes()
-            .Where(t => t.Namespace!.StartsWith("BlazorBlocks.Internals", StringComparison.Ordinal) && !IsHidden(t)));
+        Assert.All(
+            Library.GetExportedTypes().Where(t => t.Namespace!.StartsWith("BlazorBlocks.Internals", StringComparison.Ordinal)),
+            t => Assert.True(IsHidden(t), $"{t.FullName} must be internal, or hidden with [EditorBrowsable] if a component needs it."));
 
     private static bool IsHidden(Type type) =>
         type.GetCustomAttribute<EditorBrowsableAttribute>()?.State == EditorBrowsableState.Never;

@@ -6,9 +6,14 @@ namespace BlazorBlocks.Customization;
 /// <typeparam name="T">The block model to edit.</typeparam>
 public abstract class BlockEditor<T> : ComponentBase, IDisposable where T : BaseBlockModel
 {
-    private readonly CancellationTokenSource _disposed = new();
+    private static int _nextInstance;
 
-    protected BlockEditor() => DisposalToken = _disposed.Token;
+    private readonly string _idPrefix = $"bb-f{Interlocked.Increment(ref _nextInstance)}";
+
+    private readonly CancellationTokenSource _disposal = new();
+
+    /// <summary>Creates the editor.</summary>
+    protected BlockEditor() => DisposalToken = _disposal.Token;
 
     /// <summary>Cancelled when the editor is removed from the page. Pass it to everything an event handler awaits.</summary>
     protected CancellationToken DisposalToken { get; }
@@ -20,6 +25,13 @@ public abstract class BlockEditor<T> : ComponentBase, IDisposable where T : Base
     /// <summary>The block being edited.</summary>
     [Parameter, EditorRequired]
     public required T Model { get; set; }
+
+    /// <summary>
+    /// An element ID that is unique to this editor instance, for example for connecting a <c>label for</c> to its input.
+    /// Two editors of the same kind on one page get different IDs.
+    /// </summary>
+    /// <param name="name">A name for the field, unique within this editor.</param>
+    protected string FieldId(string name) => $"{_idPrefix}-{name}";
 
     /// <summary>Tells the page editor, and then the model, that the block has changed. Made for <c>@bind:after</c>.</summary>
     protected async Task OnValuesChanged()
@@ -35,8 +47,8 @@ public abstract class BlockEditor<T> : ComponentBase, IDisposable where T : Base
     /// </summary>
     public virtual void Dispose()
     {
-        _disposed.Cancel();
-        _disposed.Dispose();
+        _disposal.Cancel();
+        _disposal.Dispose();
         GC.SuppressFinalize(this);
     }
 }

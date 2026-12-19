@@ -64,7 +64,7 @@ public class ModelUpdatedTests : TestContext
         var model = ModelOf(Group(Column()));
         var editor = RenderEditor(model);
 
-        editor.Find(".bb-draggable__sidebar > span:last-child").Click();
+        editor.Find(".bb-draggable__sidebar .bb-draggable__delete").Click();
         ConfirmDelete(editor);
 
         Assert.Empty(model.Groups);
@@ -90,7 +90,7 @@ public class ModelUpdatedTests : TestContext
         var model = ModelOf(Group(Column(Quote)));
         var editor = RenderEditor(model);
 
-        editor.Find(".bb-draggable__header__row > span:last-child").Click();
+        editor.Find(".bb-draggable__header .bb-draggable__delete").Click();
         ConfirmDelete(editor);
 
         Assert.Empty(model.Groups[0].Columns[0].Blocks);
@@ -135,7 +135,7 @@ public class ModelUpdatedTests : TestContext
         var editor = RenderEditor(model);
 
         editor.Find(".bb-draggable--block .bb-draggable__handle").TriggerEvent("ondragstart", new DragEventArgs());
-        editor.FindAll(".bb-editor__column")[1].QuerySelector(".bb-editor__add-row")!.TriggerEvent("ondrop", new DragEventArgs());
+        editor.FindAll(".bb-editor__column").Skip(1).First().QuerySelector(".bb-editor__add-row")!.TriggerEvent("ondrop", new DragEventArgs());
 
         Assert.Empty(model.Groups[0].Columns[0].Blocks);
         Assert.Same(block, model.Groups[0].Columns[1].Blocks[0]);
@@ -146,12 +146,12 @@ public class ModelUpdatedTests : TestContext
 
     [Theory]
     [InlineData(Quote, "input[type=text]", "changed")]
-    [InlineData(Title, "#titleText", "changed")]
+    [InlineData(Title, ".bb-title-editor__input", "changed")]
     [InlineData(RawText, "textarea", "changed")]
-    [InlineData(Image, "#imageSrc", "changed.png")]
-    [InlineData(Image, "#imageAlt", "changed")]
-    [InlineData(Image, "#imageHeight", "50")]
-    [InlineData(Svg, "#svgAlt", "changed")]
+    [InlineData(Image, "[id$=-url]", "changed.png")]
+    [InlineData(Image, "[id$=-alt]", "changed")]
+    [InlineData(Image, "[id$=-height]", "50")]
+    [InlineData(Svg, "[id$=-alt]", "changed")]
     public void ChangingABlockField_RaisesOnModelUpdated(string block, string selector, string value)
     {
         var editor = RenderEditor(ModelOf(Group(Column(block))));
@@ -166,7 +166,7 @@ public class ModelUpdatedTests : TestContext
     {
         var editor = RenderEditor(ModelOf(Group(Column(Svg))));
 
-        editor.Find("#svgMarkup").Input("<svg><g/></svg>");
+        editor.Find("[id$=-markup]").Input("<svg><g/></svg>");
 
         Assert.Equal(1, _updates);
     }
@@ -176,7 +176,7 @@ public class ModelUpdatedTests : TestContext
     {
         var editor = RenderEditor(ModelOf(Group(Column(Title))));
 
-        editor.Find("#titleSize").Change(nameof(TitleSizeEnum.Small));
+        editor.Find("[id$=-size]").Change(nameof(TitleSizeEnum.Small));
 
         Assert.Equal(1, _updates);
     }
@@ -186,7 +186,7 @@ public class ModelUpdatedTests : TestContext
     {
         var editor = RenderEditor(ModelOf(Group(Column(Image))));
 
-        editor.Find("#imageSource").Change(nameof(ImageSourceMode.Embedded));
+        editor.Find("[id$=-source]").Change(nameof(ImageSourceMode.Embedded));
 
         Assert.Equal(1, _updates);
     }

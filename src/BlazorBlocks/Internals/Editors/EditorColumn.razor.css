@@ -2,24 +2,19 @@
     padding-left: var(--bb-spacing-sm);
     padding-right: var(--bb-spacing-sm);
     position: relative;
+    min-height: 100px;
 }
 
-.bb-editor__column + .bb-editor__column {
+.bb-editor__column:not(:first-child) {
     border-left: var(--bb-border-width) solid var(--bb-color-border-light);
 }
 
-.bb-editor__column-add-block {
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.bb-editor__column-drop-zone {
-    height: 20px;
-    margin-top: 10px;
-    margin-bottom: 10px;
-    position: relative;
-    right: 0;
-    left: 0;
+/* Columns stack below the medium breakpoint, so separate them from above instead of from the left */
+@media (max-width: 767.98px) {
+    .bb-editor__column:not(:first-child) {
+        border-left: 0;
+        border-top: var(--bb-border-width) solid var(--bb-color-border-light);
+    }
 }
 
 .bb-block__expanded-note {
@@ -28,9 +23,4 @@
     color: var(--bb-color-neutral-600);
     font-size: 0.875rem;
     text-align: center;
-}
-
-.bb-editor__column-drop-zone--active {
-    border-top: var(--bb-border-width) dashed green;
-    border-bottom: var(--bb-border-width) dashed green;
 }

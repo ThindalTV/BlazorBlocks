@@ -1,9 +1,7 @@
 @using BlazorBlocks.Customization
-@using BlazorBlocks.Internals.Support
+
 
 @code {
-    [Inject]
-    internal DragService? DragService { get; set; }
 
     [Parameter, EditorRequired]
     public required BaseBlockModel Model { get; set; }

@@ -1,5 +1,5 @@
 using BlazorBlocks.Internals.Configuration;
-using BlazorBlocks.Internals.Support;
+
 using Microsoft.Extensions.DependencyInjection;
 
 namespace BlazorBlocks;
@@ -70,7 +70,6 @@ public static class BlazorBlocksServiceCollectionExtensions
         registry = new EditorConfigurationRegistry();
         services.AddSingleton(registry);
         services.AddSingleton(_ => new EditorConfigurations(registry.Builders));
-        services.AddScoped<DragService>();
 
         services.AddScoped(sp => CreateService(sp, null));
         // One registration for every key, so an unknown name reaches our own error instead of a generic one.

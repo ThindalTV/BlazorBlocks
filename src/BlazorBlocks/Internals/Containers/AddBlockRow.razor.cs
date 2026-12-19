@@ -6,6 +6,8 @@ namespace BlazorBlocks.Internals.Containers;
 
 public partial class AddBlockRow : IDisposable
 {
+    private readonly CancellationTokenSource _disposal = new();
+    private ElementReference _button;
     private bool _beingDragged;
     private bool _beingHoveredOver = false;
 
@@ -21,16 +23,25 @@ public partial class AddBlockRow : IDisposable
 
     [Parameter, EditorRequired] public required int Index { get; set; }
     [Parameter, EditorRequired] public required DragObjectType ObjectType { get; set; }
+    /// <summary>The column the blocks are added to, or null when adding groups.</summary>
+    [Parameter] public EditorColumnModel? Column { get; set; }
+
+    [CascadingParameter] public required BlazorBlocksEditor Editor { get; set; }
+
     [Parameter] public EventCallback<int> OnClicked { get; set; }
     [Parameter] public EventCallback<ObjectDroppedResult> OnDropped { get; set; }
+
+    private string Label => Column is not null
+        ? $"{_text} to {DocumentOperations.ColumnName(Editor.Model, Column)}, position {Index + 1}"
+        : $"{_text} at position {Index + 1}";
 
     protected override void OnInitialized()
     {
         _dragBlockChanged = (dragging) => DragChanged(dragging, DragObjectType.Block);
         _dragGroupChanged = (dragging) => DragChanged(dragging, DragObjectType.Group);
 
-        DragService.DraggedGroupChanged += _dragGroupChanged;
-        DragService.DraggedBlockChanged += _dragBlockChanged;
+        Editor.Drag.DraggedGroupChanged += _dragGroupChanged;
+        Editor.Drag.DraggedBlockChanged += _dragBlockChanged;
 
         (_cssClasses, _text) = ObjectType switch
         {
@@ -42,30 +53,35 @@ public partial class AddBlockRow : IDisposable
         base.OnInitialized();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Editor.TakeFocusRequest(new FocusRequest(Column, EditorControl.Add, Index)))
+        {
+            await _button.TryFocus(_disposal.Token);
+        }
+    }
+
     public void Dispose()
     {
+        _disposal.Cancel();
+        _disposal.Dispose();
+
         if (_dragGroupChanged is not null)
         {
-            DragService.DraggedGroupChanged -= _dragGroupChanged;
+            Editor.Drag.DraggedGroupChanged -= _dragGroupChanged;
         }
         if (_dragBlockChanged is not null)
         {
-            DragService.DraggedBlockChanged -= _dragBlockChanged;
+            Editor.Drag.DraggedBlockChanged -= _dragBlockChanged;
         }
 
         GC.SuppressFinalize(this);
     }
 
+    private async Task AddClicked() => await OnClicked.InvokeAsync(Index);
 
-    private void AddClicked()
-    {
-        if (OnClicked.HasDelegate)
-        {
-            OnClicked.InvokeAsync(Index);
-        }
-    }
-
-    private bool CanDrop() => ObjectType == _draggedObjectType;
+    // Nothing is being dragged here when the drag started in another editor, or outside the page.
+    private bool CanDrop() => _draggedModel is not null && ObjectType == _draggedObjectType;
 
     private void DropEntered()
     {
@@ -89,11 +105,10 @@ public partial class AddBlockRow : IDisposable
         if (CanDrop() && _draggedModel is not null)
         {
             _beingHoveredOver = false;
-            var result = 
-                new ObjectDroppedResult(
-                    Index
-                    , DragService.DraggedObjectParent
-                    , _draggedModel);
+            var result = new ObjectDroppedResult(Index, _draggedModel);
+
+            // The dragged element may be removed by the move, and then it never gets a dragend event.
+            Editor.Drag.EndDrag();
 
             if (OnDropped.HasDelegate)
             {
@@ -114,8 +129,8 @@ public partial class AddBlockRow : IDisposable
             _beingDragged = dragging;
             _draggedModel = _draggedObjectType switch
             {
-                DragObjectType.Group => DragService.DraggedGroup,
-                DragObjectType.Block => DragService.DraggedBlock,
+                DragObjectType.Group => Editor.Drag.DraggedGroup,
+                DragObjectType.Block => Editor.Drag.DraggedBlock,
                 _ => throw new ArgumentOutOfRangeException(nameof(objectTypeBeingDragged), objectTypeBeingDragged, null)
             };
 

@@ -7,8 +7,9 @@ sealed class BlazorBlocks.BlazorBlocksBuilder
     IServiceCollection Services { get; }
     String Name { get; }
 
-class BlazorBlocks.BlazorBlocksEditor : ComponentBase
+class BlazorBlocks.BlazorBlocksEditor : ComponentBase, IDisposable
     BlazorBlocksEditor()
+    Void Dispose()
     [Parameter] EventCallback OnModelUpdated { get; set; }
     [Parameter] String Name { get; set; }
     [Parameter] required BlazorBlocksModel Model { get; set; }
@@ -115,6 +116,7 @@ abstract class BlazorBlocks.Customization.BlockEditor<T> : ComponentBase, IDispo
     [Parameter] required T Model { get; set; }
     protected BlockEditor<T>()
     protected CancellationToken DisposalToken { get; }
+    protected String FieldId(String name)
     protected Task OnValuesChanged()
     virtual Void Dispose()
 
