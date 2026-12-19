@@ -3,7 +3,17 @@
 /// <summary>A column in a group.</summary>
 public sealed class EditorColumnModel : BaseModel
 {
-    public string? ColumnClass { get; set; }
+    /// <summary>The width in twelfths of the group, from 1 to 12. The default is the full width.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The value is not from 1 to 12.</exception>
+    public int Width
+    {
+        get;
+        set
+        {
+            GroupColumn.CheckWidth(value);
+            field = value;
+        }
+    } = GroupColumn.MaxWidth;
 
     /// <summary>The blocks in the column, from top to bottom.</summary>
     public List<EditorBlockModel> Blocks { get; set; } = [];

@@ -17,9 +17,11 @@ public sealed class BlazorBlocksBuilder
 {
     private readonly List<BlockRegistration> _blocks = [];
     private readonly List<GroupRegistration> _groups = [];
+    private readonly EditorConfigurationRegistry _registry;
 
-    internal BlazorBlocksBuilder(IServiceCollection services, string? name)
+    internal BlazorBlocksBuilder(IServiceCollection services, string? name, EditorConfigurationRegistry registry)
     {
+        _registry = registry;
         Services = services;
         Name = name;
     }
@@ -35,66 +37,89 @@ public sealed class BlazorBlocksBuilder
     internal IReadOnlyList<GroupRegistration> Groups => _groups;
 
     /// <summary>
-    /// Adds a block. Adding a model that the configuration already has replaces the earlier registration and keeps its
+    /// Adds a block. Adding a block that the configuration already has replaces the earlier registration and keeps its
     /// place in the list, so a built-in block can be given another name, icon, editor or renderer.
     /// </summary>
     /// <typeparam name="TModel">The block's data.</typeparam>
     /// <typeparam name="TEditor">The component that edits the block.</typeparam>
     /// <typeparam name="TRenderer">The component that produces the block's public HTML.</typeparam>
+    /// <param name="typeId">
+    /// Identifies the block in saved JSON, for example <c>acme.product</c>. Never change it once pages have been saved.
+    /// A prefix of your own avoids clashes; <c>bb.</c> is used by the blocks that come with BlazorBlocks.
+    /// </param>
     /// <param name="name">The name shown in the editor.</param>
     /// <param name="description">A short explanation of what the block is for.</param>
     /// <param name="iconUrl">The address of the block's icon.</param>
-    public BlazorBlocksBuilder AddBlock<TModel, TEditor, TRenderer>(string name, string? description = null, string? iconUrl = null)
+    /// <exception cref="InvalidOperationException">
+    /// The type ID is used for another model, or the model has another type ID, in this or another configuration.
+    /// </exception>
+    public BlazorBlocksBuilder AddBlock<TModel, TEditor, TRenderer>(
+        string typeId, string name, string? description = null, string? iconUrl = null)
         where TModel : BaseBlockModel, new()
         where TEditor : BlockEditor<TModel>
         where TRenderer : BlockRenderer<TModel>
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(typeId);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        _registry.CheckTypeId(typeId, typeof(TModel));
 
         AddOrReplace(
             _blocks,
-            new BlockRegistration(name, description, iconUrl, typeof(TModel), typeof(TEditor), typeof(TRenderer), () => new TModel()),
-            b => b.ModelType == typeof(TModel));
+            new BlockRegistration(typeId, name, description, iconUrl, typeof(TModel), typeof(TEditor), typeof(TRenderer), () => new TModel()),
+            b => b.TypeId == typeId);
         return this;
     }
 
+    /// <summary>Adds a group layout that uses the built-in grid.</summary>
+    /// <param name="layoutId">
+    /// Identifies the layout in saved JSON, for example <c>acme.sidebar</c>. Never change it once pages have been saved.
+    /// Adding an ID that the configuration already has replaces the earlier layout.
+    /// </param>
+    /// <param name="name">The name shown in the editor.</param>
+    /// <param name="columnWidths">The width of each column in twelfths, so 6, 6 gives two equal columns.</param>
+    public BlazorBlocksBuilder AddGroup(string layoutId, string name, params IReadOnlyList<int> columnWidths) =>
+        AddGroup(layoutId, name, EditorConfiguration.DefaultGroupClass, [.. columnWidths.Select(w => new GroupColumn(w))]);
+
     /// <summary>
-    /// Adds a group layout. Adding a name that the configuration already has replaces the earlier layout.
+    /// Adds a group layout with your own CSS classes. The classes are not saved with the page, so they can be changed later.
     /// </summary>
+    /// <param name="layoutId">
+    /// Identifies the layout in saved JSON, for example <c>acme.sidebar</c>. Never change it once pages have been saved.
+    /// Adding an ID that the configuration already has replaces the earlier layout.
+    /// </param>
     /// <param name="name">The name shown in the editor.</param>
     /// <param name="cssClass">The CSS class of the group.</param>
     /// <param name="columns">The columns, in order.</param>
-    public BlazorBlocksBuilder AddGroup(string name, string cssClass, params IReadOnlyList<ColumnRegistration> columns)
+    public BlazorBlocksBuilder AddGroup(string layoutId, string name, string cssClass, params IReadOnlyList<GroupColumn> columns)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(layoutId);
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (columns.Count == 0)
+        {
+            throw new ArgumentException("A group needs at least one column.", nameof(columns));
+        }
 
-        AddOrReplace(_groups, new GroupRegistration(name, cssClass, [.. columns]), g => g.Name == name);
+        AddOrReplace(_groups, new GroupRegistration(layoutId, name, cssClass, [.. columns]), g => g.LayoutId == layoutId);
         return this;
     }
 
     /// <summary>Adds the built-in blocks: quote, title, image, SVG and raw text.</summary>
     public BlazorBlocksBuilder AddDefaultBlocks() =>
-        AddBlock<QuoteBlockModel, QuoteBlockEditor, QuoteBlockRenderer>("Quote")
-            .AddBlock<TitleBlockModel, TitleEditorBlock, TitleBlockRenderer>("Title")
-            .AddBlock<ImageBlockModel, ImageBlockEditor, ImageBlockRenderer>("Image")
-            .AddBlock<SvgBlockModel, SvgBlockEditor, SvgBlockRenderer>("SVG")
-            .AddBlock<RawTextBlockModel, RawTextEditorBlock, RawTextBlockRenderer>("Raw Text",
+        AddBlock<QuoteBlockModel, QuoteBlockEditor, QuoteBlockRenderer>("bb.quote", "Quote")
+            .AddBlock<TitleBlockModel, TitleEditorBlock, TitleBlockRenderer>("bb.title", "Title")
+            .AddBlock<ImageBlockModel, ImageBlockEditor, ImageBlockRenderer>("bb.image", "Image")
+            .AddBlock<SvgBlockModel, SvgBlockEditor, SvgBlockRenderer>("bb.svg", "SVG")
+            .AddBlock<RawTextBlockModel, RawTextEditorBlock, RawTextBlockRenderer>("bb.raw-text", "Raw Text",
                 iconUrl: "https://icon-sets.iconify.design/logo-iconify.svg");
 
     /// <summary>Adds the built-in group layouts: one to four equal columns, 1+2, and 1+2 with a full-width column below.</summary>
-    public BlazorBlocksBuilder AddDefaultGroups()
-    {
-        Add("1 column", 12);
-        Add("2 columns", 6, 6);
-        Add("3 columns", 4, 4, 4);
-        Add("4 columns", 3, 3, 3, 3);
-        Add("1+2 columns", 4, 8);
-        Add("1+2+full columns", 4, 8, 12);
-        return this;
-
-        void Add(string name, params int[] widths) =>
-            AddGroup(name, "bb-layout-grid", [.. widths.Select(w => new ColumnRegistration($"bb-layout-column--{w}"))]);
-    }
+    public BlazorBlocksBuilder AddDefaultGroups() =>
+        AddGroup("bb.one-column", "1 column", 12)
+            .AddGroup("bb.two-columns", "2 columns", 6, 6)
+            .AddGroup("bb.three-columns", "3 columns", 4, 4, 4)
+            .AddGroup("bb.four-columns", "4 columns", 3, 3, 3, 3)
+            .AddGroup("bb.one-two", "1+2 columns", 4, 8)
+            .AddGroup("bb.one-two-full", "1+2+full columns", 4, 8, 12);
 
     private static void AddOrReplace<T>(List<T> registrations, T registration, Predicate<T> isSame)
     {

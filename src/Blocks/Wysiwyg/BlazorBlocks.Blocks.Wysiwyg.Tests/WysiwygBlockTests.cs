@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
@@ -50,11 +49,14 @@ public sealed class WysiwygBlockTests : IDisposable
     }
 
     [Fact]
-    public void Serialization_StoresContentOnly()
+    public void SurvivesARoundTrip_StoringTheContentOnly()
     {
-        var json = JsonSerializer.Serialize(new WysiwygBlockModel { Content = "<p>a</p>" });
-        Assert.Contains("\"Content\"", json);
-        Assert.DoesNotContain("\"Html\"", json);
+        const string json = """{"version":1,"groups":[{"layout":"a","columns":[{"width":12,"blocks":[{"type":"bb.rich-text","data":{"content":"\u003Cp\u003Ea\u003C/p\u003E"}}]}]}]}""";
+
+        var page = Blocks.Load(json);
+
+        Assert.Equal("<p>a</p>", Assert.IsType<WysiwygBlockModel>(page.Groups[0].Columns[0].Blocks[0].Block).Content);
+        Assert.Equal(json, Blocks.GetJson(page));
     }
 
     [Fact]

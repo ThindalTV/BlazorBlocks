@@ -15,6 +15,9 @@
     [Parameter, EditorRequired]
     public required EditorColumnModel Model { get; set; }
 
+    [Parameter, EditorRequired]
+    public required string CssClass { get; set; }
+
     [CascadingParameter]
     public required BlazorBlocksEditor Editor { get; set; }
 
@@ -167,7 +170,7 @@
     }
 </Dialog>
 
-<div class="@Model.ColumnClass bb-editor__column">
+<div class="@CssClass bb-editor__column">
     @for (var index = 0; index < Model.Blocks.Count; index++)
     {
         var block = Model.Blocks[index];

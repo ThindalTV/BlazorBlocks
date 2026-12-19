@@ -5,5 +5,5 @@ public static class MarkdownBlockBuilderExtensions
 {
     /// <summary>Adds the Markdown block.</summary>
     public static BlazorBlocksBuilder AddMarkdownBlock(this BlazorBlocksBuilder builder) =>
-        builder.AddBlock<MarkdownBlockModel, MarkdownBlockEditor, MarkdownBlockRenderer>("Markdown");
+        builder.AddBlock<MarkdownBlockModel, MarkdownBlockEditor, MarkdownBlockRenderer>("bb.markdown", "Markdown");
 }

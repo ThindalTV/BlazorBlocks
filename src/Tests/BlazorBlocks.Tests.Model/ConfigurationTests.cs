@@ -82,7 +82,7 @@ public sealed class ConfigurationTests : TestContext
     [Fact]
     public void Default_CanBeExtendedAfterwards()
     {
-        Services.AddBlazorBlocks().AddBlock<NoteModel, NoteEditor, NoteRenderer>("Note");
+        Services.AddBlazorBlocks().AddBlock<NoteModel, NoteEditor, NoteRenderer>("test.note", "Note");
 
         Assert.Equal([.. BuiltInBlocks, "Note"], OfferedBlocks(RenderEditor()));
     }
@@ -91,8 +91,8 @@ public sealed class ConfigurationTests : TestContext
     public async Task NamedOnly_WorksByNameAndHasNoDefault()
     {
         Services.AddBlazorBlocks("A", editor => editor
-            .AddGroup("Sidebar", "my-grid", new("my-side"), new("my-main"))
-            .AddBlock<NoteModel, NoteEditor, NoteRenderer>("Note"));
+            .AddGroup("sidebar", "Sidebar", "my-grid", new GroupColumn(4, "my-side"), new GroupColumn(8, "my-main"))
+            .AddBlock<NoteModel, NoteEditor, NoteRenderer>("test.note", "Note"));
 
         var editor = RenderEditor("A", TestPages.With(new NoteModel { Text = "x" }));
 
@@ -112,7 +112,7 @@ public sealed class ConfigurationTests : TestContext
     public void DefaultAndNamed_CanBeUsedOnTheSamePage()
     {
         Services.AddBlazorBlocks();
-        Services.AddBlazorBlocks("A", editor => editor.AddDefaultGroups().AddBlock<NoteModel, NoteEditor, NoteRenderer>("Note"));
+        Services.AddBlazorBlocks("A", editor => editor.AddDefaultGroups().AddBlock<NoteModel, NoteEditor, NoteRenderer>("test.note", "Note"));
 
         Assert.Equal(BuiltInBlocks, OfferedBlocks(RenderEditor()));
         Assert.Equal(["Note"], OfferedBlocks(RenderEditor("A")));
@@ -123,7 +123,7 @@ public sealed class ConfigurationTests : TestContext
     public void Name_CanChangeWhileTheEditorIsShown()
     {
         Services.AddBlazorBlocks();
-        Services.AddBlazorBlocks("A", editor => editor.AddBlock<NoteModel, NoteEditor, NoteRenderer>("Note"));
+        Services.AddBlazorBlocks("A", editor => editor.AddBlock<NoteModel, NoteEditor, NoteRenderer>("test.note", "Note"));
         var editor = RenderEditor();
 
         editor.SetParametersAndRender(p => p.Add(c => c.Name, "A"));
@@ -135,7 +135,7 @@ public sealed class ConfigurationTests : TestContext
     public void DraggingToAnotherEditor_ChangesNothing()
     {
         Services.AddBlazorBlocks();
-        Services.AddBlazorBlocks("A", editor => editor.AddDefaultGroups().AddBlock<NoteModel, NoteEditor, NoteRenderer>("Note"));
+        Services.AddBlazorBlocks("A", editor => editor.AddDefaultGroups().AddBlock<NoteModel, NoteEditor, NoteRenderer>("test.note", "Note"));
         var sourcePage = new BlazorBlocksModel { Groups = [.. TestPages.With(new TitleBlockModel()).Groups, .. TestPages.With().Groups] };
         var targetPage = TestPages.With();
         var source = RenderEditor(model: sourcePage);
@@ -157,7 +157,7 @@ public sealed class ConfigurationTests : TestContext
     public void TwoContainersInOneProcess_DoNotShareRegistrations()
     {
         var first = TestPages.Create(s => s.AddBlazorBlocks());
-        var second = TestPages.Create(s => s.AddBlazorBlocks(editor => editor.AddBlock<NoteModel, NoteEditor, NoteRenderer>("Note")));
+        var second = TestPages.Create(s => s.AddBlazorBlocks(editor => editor.AddBlock<NoteModel, NoteEditor, NoteRenderer>("test.note", "Note")));
 
         var note = second.GetJson(TestPages.With(new NoteModel()));
         Assert.IsType<UnknownBlockModel>(Assert.Single(TestPages.BlocksOf(first.Load(note))));
@@ -169,9 +169,9 @@ public sealed class ConfigurationTests : TestContext
     {
         Services.AddBlazorBlocks();
         Services.AddBlazorBlocks()
-            .AddBlock<QuoteBlockModel, OtherQuoteEditor, QuoteBlockRenderer>("Pull quote")
-            .AddGroup("Sidebar", "my-grid", new ColumnRegistration("a"))
-            .AddGroup("Sidebar", "my-grid", new ColumnRegistration("b"));
+            .AddBlock<QuoteBlockModel, OtherQuoteEditor, QuoteBlockRenderer>("bb.quote", "Pull quote")
+            .AddGroup("sidebar", "Sidebar", "my-grid", new GroupColumn(6, "a"))
+            .AddGroup("sidebar", "Sidebar", "my-grid", new GroupColumn(6, "b"));
 
         var editor = RenderEditor(model: TestPages.With(new QuoteBlockModel()));
 
@@ -205,7 +205,7 @@ public sealed class ConfigurationTests : TestContext
     public void UnknownBlock_SurvivesAVisitToAnotherConfiguration()
     {
         Services.AddBlazorBlocks();
-        Services.AddBlazorBlocks("A", editor => editor.AddDefaultGroups().AddBlock<NoteModel, NoteEditor, NoteRenderer>("Note"));
+        Services.AddBlazorBlocks("A", editor => editor.AddDefaultGroups().AddBlock<NoteModel, NoteEditor, NoteRenderer>("test.note", "Note"));
         var standard = Services.GetRequiredService<BlazorBlocksService>();
         var named = Services.GetRequiredKeyedService<BlazorBlocksService>("A");
 
@@ -222,9 +222,34 @@ public sealed class ConfigurationTests : TestContext
     {
         var service = TestPages.Create(s => s.AddBlazorBlocks("A", _ => { }), "A");
 
-        var error = Assert.Throws<NotSupportedException>(() => service.GetJson(TestPages.With(new TitleBlockModel())));
+        var error = Assert.Throws<InvalidOperationException>(() => service.GetJson(TestPages.With(new TitleBlockModel())));
         Assert.Contains("TitleBlockModel", error.Message);
     }
+
+    [Fact]
+    public void TypeId_CannotMeanTwoDifferentBlocks_InOneConfiguration()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => Services.AddBlazorBlocks()
+            .AddBlock<NoteModel, NoteEditor, NoteRenderer>("bb.quote", "Note"));
+
+        Assert.Contains("'bb.quote'", error.Message);
+        Assert.Contains(nameof(NoteModel), error.Message);
+        Assert.Contains(nameof(QuoteBlockModel), error.Message);
+    }
+
+    [Fact]
+    public void TypeId_CannotMeanTwoDifferentBlocks_AcrossConfigurations()
+    {
+        Services.AddBlazorBlocks();
+
+        Assert.Throws<InvalidOperationException>(() => Services.AddBlazorBlocks("A", editor => editor
+            .AddBlock<NoteModel, NoteEditor, NoteRenderer>("bb.quote", "Note")));
+    }
+
+    [Fact]
+    public void Model_CannotHaveTwoTypeIds() =>
+        Assert.Throws<InvalidOperationException>(() => Services.AddBlazorBlocks()
+            .AddBlock<QuoteBlockModel, OtherQuoteEditor, QuoteBlockRenderer>("test.quote", "Quote 2"));
 
     [Fact]
     public async Task Service_CanBeUsedFromSeveralThreads()

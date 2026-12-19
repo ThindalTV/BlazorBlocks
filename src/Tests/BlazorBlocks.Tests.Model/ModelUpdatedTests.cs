@@ -12,11 +12,11 @@ namespace BlazorBlocks.Tests.Model;
 /// </summary>
 public class ModelUpdatedTests : TestContext
 {
-    private const string Quote = """{"$modelType":"QuoteBlockModel","Quote":"q"}""";
-    private const string Title = """{"$modelType":"TitleBlockModel","Title":"t","TitleSize":0}""";
-    private const string RawText = """{"$modelType":"RawTextBlockModel","Content":"c"}""";
-    private const string Image = """{"$modelType":"ImageBlockModel","ImageUrl":"u.png","AltText":"a"}""";
-    private const string Svg = """{"$modelType":"SvgBlockModel","Markup":"<svg/>","AltText":"a"}""";
+    private const string Quote = """{"type":"bb.quote","data":{"quote":"q"}}""";
+    private const string Title = """{"type":"bb.title","data":{"title":"t","titleSize":"Huge"}}""";
+    private const string RawText = """{"type":"bb.raw-text","data":{"content":"c"}}""";
+    private const string Image = """{"type":"bb.image","data":{"imageUrl":"u.png","altText":"a"}}""";
+    private const string Svg = """{"type":"bb.svg","data":{"markup":"<svg/>","altText":"a"}}""";
 
     private int _updates;
 
@@ -27,13 +27,13 @@ public class ModelUpdatedTests : TestContext
     }
 
     private static string Column(params string[] blocks) =>
-        $$"""{"ColumnClass":"bb-layout-column--6","Blocks":[{{string.Join(",", blocks.Select(b => $$"""{"Block":{{b}}}"""))}}]}""";
+        $$"""{"width":6,"blocks":[{{string.Join(",", blocks)}}]}""";
 
     private static string Group(params string[] columns) =>
-        $$"""{"Columns":[{{string.Join(",", columns)}}],"GroupTypeName":"group","CssClass":"bb-layout-grid"}""";
+        $$"""{"layout":"bb.two-columns","columns":[{{string.Join(",", columns)}}]}""";
 
     private static BlazorBlocksModel ModelOf(params string[] groups) =>
-        TestPages.Default.Load($$"""{"Groups":[{{string.Join(",", groups)}}]}""");
+        TestPages.Default.Load($$"""{"version":1,"groups":[{{string.Join(",", groups)}}]}""");
 
     private IRenderedComponent<BlazorBlocksEditor> RenderEditor(BlazorBlocksModel model) =>
         RenderComponent<BlazorBlocksEditor>(p => p

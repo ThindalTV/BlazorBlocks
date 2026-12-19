@@ -56,7 +56,7 @@
 	string? _serialized;
 
 	string t2 =
-	"""{"Groups":[{"Columns":[{"ColumnClass":"bb-layout-column--6","Blocks":[{"Block":{"$modelType":"QuoteBlockModel","EditorName":"Quote","Quote":"abc123"}}]},{"ColumnClass":"bb-layout-column--6","Blocks":[]}],"GroupTypeName":"2 columns","CssClass":"bb-layout-grid"},{"Columns":[{"ColumnClass":"bb-layout-column--4","Blocks":[{"Block":{"$modelType":"RawTextBlockModel","EditorName":"Raw Text","Content":"Here's some <b>Raw</b> text"}}]},{"ColumnClass":"bb-layout-column--8","Blocks":[{"Block":{"$modelType":"ImageBlockModel","EditorName":"Image","ImageUrl":"https://static3.bigstockphoto.com/3/8/3/large1500/383884268.jpg","AltText":""}}]}],"GroupTypeName":"1+2 columns","CssClass":"bb-layout-grid"}]}""";
+	"""{"version":1,"groups":[{"layout":"bb.two-columns","columns":[{"width":6,"blocks":[{"type":"bb.quote","data":{"quote":"abc123"}}]},{"width":6,"blocks":[]}]},{"layout":"bb.one-two","columns":[{"width":4,"blocks":[{"type":"bb.raw-text","data":{"content":"Here's some <b>Raw</b> text"}}]},{"width":8,"blocks":[{"type":"bb.image","data":{"imageUrl":"https://static3.bigstockphoto.com/3/8/3/large1500/383884268.jpg","altText":""}}]}]}]}""";
 #pragma warning restore CS0414 // Field is assigned but never used
 
 	protected override async Task OnInitializedAsync()

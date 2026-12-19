@@ -62,6 +62,7 @@ public sealed class MarkdownBlockTests : IDisposable
     {
         var group = new EditorGroupModel
         {
+            LayoutId = "bb.one-column",
             Columns = [new() { Blocks = [new() { Block = new MarkdownBlockModel { Markdown = "# Hi" } }] }]
         };
 

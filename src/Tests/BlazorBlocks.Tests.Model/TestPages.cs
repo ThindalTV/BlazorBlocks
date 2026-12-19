@@ -27,6 +27,7 @@ internal static class TestPages
         [
             new EditorGroupModel
             {
+                LayoutId = "bb.one-column",
                 Columns = [new EditorColumnModel { Blocks = [.. blocks.Select(b => new EditorBlockModel { Block = b })] }],
             },
         ],

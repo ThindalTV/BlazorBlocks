@@ -94,7 +94,7 @@ public sealed class RenderGoldenTests : IDisposable
     {
         var column = new EditorColumnModel
         {
-            ColumnClass = "bb-layout-column--6",
+            Width = 6,
             Blocks =
             [
                 new EditorBlockModel { Block = new TitleBlockModel { Title = "T" } },
@@ -103,28 +103,44 @@ public sealed class RenderGoldenTests : IDisposable
         };
 
         Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column--6"><h1>T</h1><blockquote>Q</blockquote></div></div>""",
-            await Render(new EditorGroupModel { Columns = [column] }));
+            await Render(new EditorGroupModel { LayoutId = "bb.one-column", Columns = [column] }));
     }
 
     [Fact]
-    public async Task Column_SanitizesClass() =>
-        Assert.Equal("""<div class="bb-layout-grid"><div class="abc"></div></div>""",
-            await Render(new EditorGroupModel { Columns = [new EditorColumnModel { ColumnClass = "a\"b<c>" }] }));
+    public async Task CustomLayout_UsesItsOwnClasses()
+    {
+        var service = TestPages.Create(s => s.AddBlazorBlocks()
+            .AddGroup("sidebar", "Sidebar", "my-grid \"><script>", new GroupColumn(4, "my-side<>"), new GroupColumn(8)));
+        var group = new EditorGroupModel
+        {
+            LayoutId = "sidebar",
+            Columns = [new EditorColumnModel { Width = 4 }, new EditorColumnModel { Width = 8 }],
+        };
+
+        Assert.Equal(
+            """<div class="my-grid script"><div class="my-side"></div><div class="bb-layout-column--8"></div></div>""",
+            await service.GetHtml(new BlazorBlocksModel { Groups = [group] }, _cts.Token));
+    }
+
+    [Fact]
+    public async Task UnregisteredLayout_FallsBackToTheBuiltInGrid() =>
+        Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column--5"></div></div>""",
+            await Render(new EditorGroupModel { LayoutId = "gone", Columns = [new EditorColumnModel { Width = 5 }] }));
 
     [Fact]
     public async Task Group_WrapsColumns()
     {
         var group = new EditorGroupModel
         {
-            CssClass = "bb-layout-grid",
+            LayoutId = "bb.two-columns",
             Columns =
             [
                 new EditorColumnModel
                 {
-                    ColumnClass = "bb-layout-column--6",
+                    Width = 6,
                     Blocks = [new EditorBlockModel { Block = new RawTextBlockModel { Content = "x" } }]
                 },
-                new EditorColumnModel { ColumnClass = "bb-layout-column--6" },
+                new EditorColumnModel { Width = 6 },
             ]
         };
 
@@ -147,7 +163,7 @@ public sealed class RenderGoldenTests : IDisposable
     public async Task Pipeline_LoadedJson_ProducesExpectedHtml()
     {
         const string json =
-"""{"Groups":[{"Columns":[{"ColumnClass":"bb-layout-column--6","Blocks":[{"Block":{"$modelType":"QuoteBlockModel","EditorName":"Quote","Quote":"abc123"}}]},{"ColumnClass":"bb-layout-column--6","Blocks":[]}],"GroupTypeName":"2 columns","CssClass":"bb-layout-grid"},{"Columns":[{"ColumnClass":"bb-layout-column--4","Blocks":[{"Block":{"$modelType":"RawTextBlockModel","EditorName":"Raw Text","Content":"Here's some <b>Raw</b> text"}}]},{"ColumnClass":"bb-layout-column--8","Blocks":[{"Block":{"$modelType":"ImageBlockModel","EditorName":"Image","ImageUrl":"https://example.com/i.jpg","AltText":""}}]}],"GroupTypeName":"1+2 columns","CssClass":"bb-layout-grid"}]}""";
+"""{"version":1,"groups":[{"layout":"bb.two-columns","columns":[{"width":6,"blocks":[{"type":"bb.quote","data":{"quote":"abc123"}}]},{"width":6,"blocks":[]}]},{"layout":"bb.one-two","columns":[{"width":4,"blocks":[{"type":"bb.raw-text","data":{"content":"Here's some <b>Raw</b> text"}}]},{"width":8,"blocks":[{"type":"bb.image","data":{"imageUrl":"https://example.com/i.jpg","altText":""}}]}]}]}""";
 
         var model = TestPages.Default.Load(json);
 

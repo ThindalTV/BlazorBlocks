@@ -1,5 +1,4 @@
 using System.Text;
-using System.Text.Json;
 using BlazorBlocks.Blocks.UnknownBlock;
 using BlazorBlocks.Customization;
 using BlazorBlocks.Internals;
@@ -21,13 +20,11 @@ public sealed class BlazorBlocksService
 {
     private readonly EditorConfiguration _configuration;
     private readonly IServiceProvider _services;
-    private readonly JsonSerializerOptions _jsonOptions;
 
     internal BlazorBlocksService(EditorConfiguration configuration, IServiceProvider services)
     {
         _configuration = configuration;
         _services = services;
-        _jsonOptions = new JsonSerializerOptions { Converters = { new BlockJsonConverter(configuration.Blocks) } };
     }
 
     /// <summary>The name of the configuration, or null for the default.</summary>
@@ -38,19 +35,20 @@ public sealed class BlazorBlocksService
     /// placeholders, which are saved back unchanged and left out of the HTML.
     /// </summary>
     /// <param name="json">The saved JSON. Null or blank gives an empty page.</param>
+    /// <exception cref="BlazorBlocksFormatException">The JSON is invalid, or was saved by a newer version of BlazorBlocks.</exception>
     public BlazorBlocksModel Load(string? json) =>
-        string.IsNullOrWhiteSpace(json)
-            ? new BlazorBlocksModel()
-            : JsonSerializer.Deserialize<BlazorBlocksModel>(json, _jsonOptions) ?? new BlazorBlocksModel();
+        string.IsNullOrWhiteSpace(json) ? new BlazorBlocksModel() : PageJson.Read(json, _configuration);
 
     /// <summary>Gets the JSON to store for a page.</summary>
+    /// <exception cref="InvalidOperationException">The page has a block that the configuration does not have.</exception>
     public string GetJson(BlazorBlocksModel model)
     {
         ArgumentNullException.ThrowIfNull(model);
-        return JsonSerializer.Serialize(model, _jsonOptions);
+        return PageJson.Write(model, _configuration);
     }
 
     /// <summary>Gets the public HTML of a page.</summary>
+    /// <exception cref="InvalidOperationException">The page has a block that the configuration does not have.</exception>
     public async Task<string> GetHtml(BlazorBlocksModel model, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(model);
@@ -59,11 +57,11 @@ public sealed class BlazorBlocksService
         var html = new StringBuilder();
         foreach (var group in model.Groups)
         {
-            html.Append($"<div class=\"{CssHelper.SanitizeCssClass(group.CssClass)}\">");
-            foreach (var column in group.Columns)
+            html.Append($"<div class=\"{_configuration.GetGroupClass(group)}\">");
+            for (var i = 0; i < group.Columns.Count; i++)
             {
-                html.Append($"<div class=\"{CssHelper.SanitizeCssClass(column.ColumnClass)}\">");
-                foreach (var block in column.Blocks)
+                html.Append($"<div class=\"{_configuration.GetColumnClass(group, i)}\">");
+                foreach (var block in group.Columns[i].Blocks)
                 {
                     html.Append(await RenderBlock(renderer, block.Block, ct));
                 }

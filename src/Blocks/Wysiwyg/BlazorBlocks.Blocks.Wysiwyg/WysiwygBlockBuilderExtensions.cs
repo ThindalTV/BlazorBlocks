@@ -17,6 +17,6 @@ public static class WysiwygBlockBuilderExtensions
             options.Configure(configure);
         }
 
-        return builder.AddBlock<WysiwygBlockModel, WysiwygBlockEditor, WysiwygBlockRenderer>("Rich text");
+        return builder.AddBlock<WysiwygBlockModel, WysiwygBlockEditor, WysiwygBlockRenderer>("bb.rich-text", "Rich text");
     }
 }

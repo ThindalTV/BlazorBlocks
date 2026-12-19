@@ -11,15 +11,15 @@ namespace BlazorBlocks.Blocks.UnknownBlock;
 public sealed class UnknownBlockModel : BaseBlockModel
 {
 
-    /// <summary>The <c>$modelType</c> the saved block had, or null if it had none.</summary>
-    public string? OriginalType { get; }
+    /// <summary>The type ID the block was saved with.</summary>
+    public string TypeId { get; }
 
-    /// <summary>The block's original JSON.</summary>
+    /// <summary>The block's original JSON, with its <c>type</c> and <c>data</c>.</summary>
     public JsonObject Json { get; }
 
-    internal UnknownBlockModel(string? originalType, JsonObject json)
+    internal UnknownBlockModel(string typeId, JsonObject json)
     {
-        OriginalType = originalType;
+        TypeId = typeId;
         Json = json;
     }
 }

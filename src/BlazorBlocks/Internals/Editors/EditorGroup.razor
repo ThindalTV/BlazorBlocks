@@ -3,13 +3,16 @@
 @code {
     [Parameter, EditorRequired]
     public required EditorGroupModel Model { get; set; }
+
+    [CascadingParameter]
+    public required BlazorBlocksEditor Editor { get; set; }
 }
 
 <div class="bb-editor__group">
     <div class="bb-editor__group-content">
-        @foreach (var column in Model.Columns)
+        @for (var i = 0; i < Model.Columns.Count; i++)
         {
-            <EditorColumn Model="@column" ParentModel="@Model" />
+            <EditorColumn Model="@Model.Columns[i]" CssClass="@Editor.Configuration.GetColumnClass(Model, i)" ParentModel="@Model" />
         }
     </div>
 </div>

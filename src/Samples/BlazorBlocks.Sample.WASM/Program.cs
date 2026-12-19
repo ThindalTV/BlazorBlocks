@@ -15,7 +15,7 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.
 builder.Services.AddBlazorBlocks()
     .AddMarkdownBlock()
     .AddWysiwygBlock()
-    .AddBlock<SampleBlockModel, SampleBlockEditor, SampleBlockRenderer>("Sample");
+    .AddBlock<SampleBlockModel, SampleBlockEditor, SampleBlockRenderer>("sample.sample", "Sample");
 
 await builder.Build().RunAsync();
 
