@@ -1,4 +1,3 @@
-using System.Text;
 using BlazorBlocks.Blocks.UnknownBlock;
 using BlazorBlocks.Customization;
 using BlazorBlocks.Internals;
@@ -53,26 +52,16 @@ public sealed class BlazorBlocksService
     {
         ArgumentNullException.ThrowIfNull(model);
 
+        ct.ThrowIfCancellationRequested();
         await using var renderer = CreateRenderer();
-        var html = new StringBuilder();
-        foreach (var group in model.Groups)
+        var parameters = ParameterView.FromDictionary(new Dictionary<string, object?>
         {
-            html.Append($"<div class=\"{_configuration.GetGroupClass(group)}\">");
-            for (var i = 0; i < group.Columns.Count; i++)
-            {
-                html.Append($"<div class=\"{_configuration.GetColumnClass(group, i)}\">");
-                foreach (var block in group.Columns[i].Blocks)
-                {
-                    html.Append(await RenderBlock(renderer, block.Block, ct));
-                }
-
-                html.Append("</div>");
-            }
-
-            html.Append("</div>");
-        }
-
-        return html.ToString();
+            [nameof(BlazorBlocksView.Model)] = model,
+            [nameof(BlazorBlocksView.Name)] = _configuration.Name,
+        });
+        return await renderer.Dispatcher
+            .InvokeAsync(async () => (await renderer.RenderComponentAsync<BlazorBlocksView>(parameters)).ToHtmlString())
+            .WaitAsync(ct);
     }
 
     /// <summary>Gets the public HTML of a single block, without the group and column around it.</summary>
