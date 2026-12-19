@@ -1,0 +1,36 @@
+.bb-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 2px;
+    border: none;
+    border-radius: var(--bb-border-radius-sm);
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--bb-transition-fast);
+}
+
+.bb-action:hover {
+    background-color: var(--bb-color-hover);
+}
+
+.bb-action--danger:hover {
+    background-color: var(--bb-color-hover-danger);
+}
+
+.bb-action[aria-disabled="true"] {
+    cursor: default;
+    background-color: transparent;
+}
+
+/* Only the icon is faded, so that the focus ring stays visible */
+.bb-action[aria-disabled="true"] svg {
+    opacity: 0.35;
+}
+
+.bb-action svg {
+    display: block;
+}

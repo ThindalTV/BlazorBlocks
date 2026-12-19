@@ -5,8 +5,11 @@
 @using BlazorBlocks.Internals.Models
 @using BlazorBlocks.Internals.Support
 @using BlazorBlocks.Services.Registrations
+@implements IDisposable
 
 @code {
+    private readonly CancellationTokenSource _disposal = new();
+
     /// <summary>
     /// Represents the editor component for the Blazor Blocks.
     /// </summary>
@@ -41,7 +44,7 @@
         }
 
         Model.AddGroup(insertGroup, addIndex);
-        await OnModelUpdated.InvokeAsync();
+        await DocumentChanged($"Added group {addIndex + 1} ({groupReg.Name})", _disposal.Token);
     }
 
     private async Task AddClicked(int index)
@@ -63,8 +66,10 @@
         // Add warning dialog here
         if (rowToDelete is EditorGroupModel rowModel)
         {
+            var index = Model.Groups.IndexOf(rowModel);
             Model.RemoveGroup(rowModel);
-            await OnModelUpdated.InvokeAsync();
+            RequestFocus(new FocusRequest(null, EditorControl.Add, index));
+            await DocumentChanged($"Deleted {DocumentOperations.GroupName(rowModel, index)}", _disposal.Token);
         }
     }
 
@@ -79,31 +84,96 @@
             return;
         }
 
-        // Find the placement of the group now
-        var oldIndex = Model.Groups.IndexOf(droppedGroup);
+        await MoveGroup(droppedGroup, dropObject.Index, _disposal.Token);
+    }
 
-        // If the group is being dropped on itself, do nothing
-        if (oldIndex == dropObject.Index)
+    // ---- Moving, used by both dragging and the move buttons ----
+
+    private async Task MoveGroup(EditorGroupModel group, int insertIndex, CancellationToken ct)
+    {
+        if (DocumentOperations.Move(Model.Groups, Model.Groups, group, insertIndex))
+        {
+            await DocumentChanged($"Group ({group.GroupTypeName}) moved to position {Model.Groups.IndexOf(group) + 1} of {Model.Groups.Count}", ct);
+        }
+    }
+
+    internal async Task MoveBlock(EditorBlockModel block, EditorColumnModel from, EditorColumnModel to, int insertIndex, CancellationToken ct)
+    {
+        if (!DocumentOperations.Move(from.Blocks, to.Blocks, block, insertIndex))
         {
             return;
         }
 
-        // If the group is being dropped on a different index, move it
-        if (oldIndex < dropObject.Index)
+        block.ParentModel = to;
+        var position = $"position {to.Blocks.IndexOf(block) + 1} of {to.Blocks.Count}";
+        await DocumentChanged(from == to
+            ? $"{block.Block.EditorName} moved to {position}"
+            : $"{block.Block.EditorName} moved to {DocumentOperations.ColumnName(Model, to)}, {position}", ct);
+    }
+
+    internal bool HasSeveralColumns => Model.Groups.Sum(g => g.Columns.Count) > 1;
+
+    private EditorBlockModel? _blockToMove;
+    private bool _moveBlockDialogVisible;
+
+    /// <summary>Lets the user choose which column to move a block to.</summary>
+    internal void ChooseColumn(EditorBlockModel block)
+    {
+        _blockToMove = block;
+        _moveBlockDialogVisible = true;
+        StateHasChanged();
+    }
+
+    private async Task MoveBlockToColumn(EditorColumnModel column)
+    {
+        if (_blockToMove is not { ParentModel: EditorColumnModel from } block)
         {
-            // We're moving down, insert at new index then remove the old one
-            Model.Groups.Insert(dropObject.Index, droppedGroup);
-            Model.Groups.RemoveAt(oldIndex);
-        }
-        else
-        {
-            // We're moving up, remove the old one then insert at new index
-            Model.Groups.RemoveAt(oldIndex);
-            Model.Groups.Insert(dropObject.Index, droppedGroup);
+            return;
         }
 
+        // The block has to be visible to get the focus.
+        if (Model.Groups.Find(g => g.Columns.Contains(column)) is { } group)
+        {
+            group.Collapsed = false;
+        }
+
+        RequestFocus(new FocusRequest(block, EditorControl.MoveToColumn));
+        await MoveBlock(block, from, column, column.Blocks.Count, _disposal.Token);
+    }
+
+    // ---- Focus and announcements ----
+
+    private FocusRequest? _focusRequest;
+    private string? _announcement;
+
+    /// <summary>Puts the focus on a control the next time it has rendered.</summary>
+    internal void RequestFocus(FocusRequest request) => _focusRequest = request;
+
+    /// <summary>Returns true, once, if the focus was requested for this control.</summary>
+    internal bool TakeFocusRequest(FocusRequest control)
+    {
+        if (_focusRequest != control)
+        {
+            return false;
+        }
+
+        _focusRequest = null;
+        return true;
+    }
+
+    /// <summary>Shows a change to the document, announces it to screen readers and tells the host about it.</summary>
+    internal async Task DocumentChanged(string announcement, CancellationToken ct)
+    {
+        // Screen readers only notice text that differs, so a repeated message gets a trailing space.
+        _announcement = announcement == _announcement ? announcement + "\u00A0" : announcement;
+        StateHasChanged();
         await OnModelUpdated.InvokeAsync();
-        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        _disposal.Cancel();
+        _disposal.Dispose();
     }
 }
 
@@ -111,13 +181,19 @@
                 @bind-Visible="AddNewGroupDialogVisible"
                 OnGroupSelected="(selectedResult) => NewGroupSelected(selectedResult.GroupType, selectedResult.InsertIndex)" />
 
+<MoveBlockDialog @bind-Visible="_moveBlockDialogVisible" Document="@Model" Block="@_blockToMove" OnColumnSelected="MoveBlockToColumn" />
+
 <div class="bb-editor">
+    <div class="bb-editor__announcer" role="status">@_announcement</div>
     <CascadingValue Value="this">
         @for (int r = 0; r < Model.Groups?.Count; r++)
         {
             var group = Model.Groups[r];
             <AddBlockRow Index="@r" OnClicked="AddClicked" OnDropped="GroupDropped" ObjectType="DragObjectType.Group" />
-            <DraggableContainer AdditionalCssClasses="bb-draggable--group" Model="@group" ObjectType="DragObjectType.Group" ParentModel="null" Title="@group.GroupTypeName" Draggable="Model.Groups.Count > 1" OnDelete="(model) => DeleteGroup(model)">
+            <DraggableContainer @key="group" AdditionalCssClasses="bb-draggable--group" Model="@group" ObjectType="DragObjectType.Group"
+                                Title="@group.GroupTypeName" Name="@DocumentOperations.GroupName(group, r)" Index="@r" SiblingCount="@Model.Groups.Count"
+                                Draggable="Model.Groups.Count > 1" OnDelete="(model) => DeleteGroup(model)"
+                                OnMove="(insertIndex) => MoveGroup(group, insertIndex, _disposal.Token)">
                 <EditorGroup Model="@group" />
             </DraggableContainer>
         }

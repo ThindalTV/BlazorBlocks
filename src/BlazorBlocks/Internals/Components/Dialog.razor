@@ -1,12 +1,18 @@
 ﻿@using Microsoft.JSInterop
+@implements IDisposable
 @inject IJSRuntime JSRuntime
 
 @code {
+    private readonly CancellationTokenSource _disposal = new();
+
+    // Whether the browser has been told to show the dialog.
+    private bool _shown;
+
     [Parameter]
     public string? Title { get; set; }
 
+    /// <summary>Raised when the user dismisses the dialog.</summary>
     [Parameter]
-    [EditorRequired]
     public EventCallback OnClose { get; set; }
 
     /// <summary>Makes the dialog fill the window (minus a margin), for editors that need room.</summary>
@@ -14,30 +20,7 @@
     public bool Expanded { get; set; }
 
     [Parameter]
-    public bool IsOpen
-    {
-        get;
-        set
-        {
-            if (value == field)
-            {
-                return;
-            }
-            field = value;
-
-            if (value)
-            {
-                InvokeAsync(ShowDialog);
-            }
-            else
-            {
-                InvokeAsync(CloseDialog);
-            }
-
-
-            IsOpenChanged.InvokeAsync(value);
-        }
-    }
+    public bool IsOpen { get; set; }
 
     [Parameter]
     public EventCallback<bool> IsOpenChanged { get; set; }
@@ -51,25 +34,66 @@
     private string DialogElementId => $"dialog{_diagId}";
     private string TitleElementId => $"dialog-title{_diagId}";
 
-    private async Task ShowDialog()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var jsObj = await JSRuntime.InvokeAsync<IJSObjectReference>($"document.getElementById", DialogElementId);
-        await jsObj.InvokeVoidAsync("showModal");
-        await jsObj.DisposeAsync();
+        if (IsOpen == _shown)
+        {
+            return;
+        }
+
+        _shown = IsOpen;
+        if (IsOpen)
+        {
+            await ShowElement(_disposal.Token);
+        }
+        else
+        {
+            await CloseElement(_disposal.Token);
+        }
     }
 
-    private async void CloseDialog()
+    /// <summary>
+    /// Closes the dialog and waits for the browser to do it. The browser then puts the focus back on the control
+    /// that opened the dialog, so anything that should get the focus instead has to ask for it afterwards.
+    /// </summary>
+    public async Task Close(CancellationToken ct)
     {
-        var jsObj = await JSRuntime.InvokeAsync<IJSObjectReference>($"document.getElementById", DialogElementId);
-        await jsObj.InvokeVoidAsync("close");
-        await jsObj.DisposeAsync();
+        if (!IsOpen)
+        {
+            return;
+        }
+
+        IsOpen = false;
+        _shown = false;
+        await IsOpenChanged.InvokeAsync(false);
+        await CloseElement(ct);
+    }
+
+    private async Task ShowElement(CancellationToken ct)
+    {
+        await using var element = await JSRuntime.InvokeAsync<IJSObjectReference>("document.getElementById", ct, DialogElementId);
+        await element.InvokeVoidAsync("showModal", ct);
+    }
+
+    private async Task CloseElement(CancellationToken ct)
+    {
+        try
+        {
+            await using var element = await JSRuntime.InvokeAsync<IJSObjectReference>("document.getElementById", ct, DialogElementId);
+            await element.InvokeVoidAsync("close", ct);
+        }
+        catch (Exception e) when (e is JSException or JSDisconnectedException or OperationCanceledException)
+        {
+            // The dialog was removed from the page, so there is nothing left to close.
+        }
     }
 
     // Close button, backdrop click and Escape all end up here.
     private async Task RequestClose()
     {
+        var ct = _disposal.Token;
         await OnClose.InvokeAsync();
-        IsOpen = false;
+        await Close(ct);
     }
 
     // Raised by the browser when the dialog closes, including via Escape.
@@ -79,6 +103,12 @@
         {
             await RequestClose();
         }
+    }
+
+    public void Dispose()
+    {
+        _disposal.Cancel();
+        _disposal.Dispose();
     }
 }
 

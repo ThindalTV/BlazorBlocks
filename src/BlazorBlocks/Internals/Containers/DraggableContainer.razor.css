@@ -2,10 +2,6 @@
     margin-top: var(--bb-spacing-md);
 }
 
-.bb-draggable + .bb-draggable {
-    margin-top: var(--bb-spacing-md);
-}
-
 .bb-draggable__sidebar {
     display: flex;
     flex-direction: column;
@@ -41,22 +37,16 @@
     position: relative;
     bottom: -1px;
     left: -1px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bb-spacing-xs) var(--bb-spacing-sm);
+    width: fit-content;
+    max-width: 100%;
     padding: var(--bb-spacing-sm);
-    display: inline-block;
     border-radius: var(--bb-border-radius-md) var(--bb-border-radius-md) 0 0;
     border: var(--bb-border-width) solid var(--bb-color-border-medium);
     border-bottom: var(--bb-border-width) var(--bb-color-background-white) dotted;
-}
-
-.bb-draggable__header__row {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--bb-spacing-sm);
-}
-
-.bb-draggable__header__row * + * {
-    margin-left: 0; /* Remove margin since we're using gap */
 }
 
 .bb-draggable__handle {
@@ -72,10 +62,6 @@
     right: 1px;
 }
 
-.bb-draggable__handle svg {
-    display: block;
-}
-
 .bb-draggable__title {
     line-height: 24px;
     display: inline-block;
@@ -88,18 +74,6 @@
     line-height: 24px;
 }
 
-.bb-draggable__header .collapseButton,
-.bb-draggable__sidebar .collapseButton {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 2px;
-    border-radius: var(--bb-border-radius-sm);
-    transition: background-color var(--bb-transition-fast);
-    flex-shrink: 0;
-}
-
 .bb-confirm__message {
     margin: 0 0 var(--bb-spacing-md);
 }
@@ -110,96 +84,14 @@
     gap: var(--bb-spacing-sm);
 }
 
-.bb-draggable__action {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    padding: 2px;
-    border: none;
-    border-radius: var(--bb-border-radius-sm);
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    transition: background-color var(--bb-transition-fast);
-    flex-shrink: 0;
-}
-
-.bb-draggable__action:hover {
-    background-color: rgba(0, 0, 0, 0.1);
-}
-
-.bb-draggable__action:focus-visible {
-    outline: none;
-    box-shadow: var(--bb-shadow-focus);
-}
-
-.bb-draggable__action svg {
-    display: block;
-}
-
-.bb-draggable__header .collapseButton:hover,
-.bb-draggable__sidebar .collapseButton:hover {
-    background-color: rgba(0, 0, 0, 0.1);
-}
-
-.bb-draggable__header .collapseButton svg,
-.bb-draggable__sidebar .collapseButton svg {
-    display: block;
-}
-
-.bb-draggable__header__row > span:last-child {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 2px;
-    border-radius: var(--bb-border-radius-sm);
-    transition: background-color var(--bb-transition-fast);
-    flex-shrink: 0;
-}
-
-.bb-draggable__header__row > span:last-child:hover {
-    background-color: rgba(255, 0, 0, 0.1);
-}
-
-.bb-draggable__header__row > span:last-child svg {
-    display: block;
-}
-
-.bb-draggable__sidebar > span:last-child {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    padding: 2px;
-    border-radius: var(--bb-border-radius-sm);
-    transition: background-color var(--bb-transition-fast);
-    flex-shrink: 0;
-}
-
-.bb-draggable__sidebar > span:last-child:hover {
-    background-color: rgba(255, 0, 0, 0.1);
-}
-
-.bb-draggable__sidebar > span:last-child svg {
-    display: block;
-}
-
 .bb-draggable__content {
     border-radius: 0 var(--bb-border-radius-md) var(--bb-border-radius-md) var(--bb-border-radius-md);
     border: var(--bb-border-width) var(--bb-color-border-medium) solid;
     padding: var(--bb-spacing-md);
-    transition: opacity var(--bb-transition-fast), max-height var(--bb-transition-fast);
 }
 
 .bb-draggable__content--collapsed {
-    opacity: 0;
-    max-height: 0;
-    overflow: hidden;
-    padding: 0;
-    border: none;
-    pointer-events: none;
+    display: none; /* also keeps what is inside away from the keyboard and screen readers */
 }
 
 .bb-draggable--group .bb-draggable__content {

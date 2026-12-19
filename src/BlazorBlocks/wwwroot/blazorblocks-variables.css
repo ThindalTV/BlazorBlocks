@@ -12,9 +12,9 @@
     --bb-color-primary-border-hover: #145293;
     
     /* Secondary colors */
-    --bb-color-secondary: #17a2b8;
-    --bb-color-secondary-hover: #138496;
-    --bb-color-secondary-border: #117a8b;
+    --bb-color-secondary: #117a8b;
+    --bb-color-secondary-hover: #0f6b7a;
+    --bb-color-secondary-border: #0c5460;
     
     /* Neutral colors */
     --bb-color-neutral-100: #f8f9fa;
@@ -33,7 +33,7 @@
     
     /* Semantic colors */
     --bb-color-success: #26b050;
-    --bb-color-error: red;
+    --bb-color-error: #c82333;
     --bb-color-link: #0071c1;
     --bb-color-link-hover: #005a9c;
     
@@ -42,8 +42,14 @@
     --bb-color-border-medium: #aaa;
     --bb-color-border-dark: #666;
     
+    /* Interaction colors */
+    --bb-color-hover: rgba(0, 0, 0, 0.1);
+    --bb-color-hover-danger: rgba(255, 0, 0, 0.1);
+    --bb-color-drop-target: #080;
+    --bb-color-backdrop: rgba(0, 0, 0, 0.45);
+
     /* Focus colors */
-    --bb-color-focus-ring: rgba(38, 143, 255, 0.5);
+    --bb-color-focus-ring: #1a73e8;
     --bb-color-focus-border: #80bdff;
     
     /* ========================================
@@ -86,8 +92,8 @@
        Shadows & Effects
        ======================================== */
     
-    --bb-shadow-focus: 0 0 0 0.2rem var(--bb-color-focus-ring);
-    --bb-shadow-focus-input: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    --bb-shadow-focus: 0 0 0 0.1rem var(--bb-color-background-white), 0 0 0 0.25rem var(--bb-color-focus-ring);
+    --bb-shadow-focus-input: var(--bb-shadow-focus);
     
     /* ========================================
        Transitions

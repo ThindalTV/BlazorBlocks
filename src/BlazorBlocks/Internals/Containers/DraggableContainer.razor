@@ -1,81 +1,121 @@
 @using BlazorBlocks.Internals.Components
 @using BlazorBlocks.Internals.Models
 @using BlazorBlocks.Internals.Support
+@implements IDisposable
 
 @inject DragService DragService
 
-<div class="bb-draggable @(AdditionalCssClasses)">
-	@if (ObjectType == DragObjectType.Block)
-    {
-        <div class="bb-draggable__header">
-            <div class="bb-draggable__header__row">
-                @if (Draggable)
-                {
-                    <span class="bb-draggable__handle" draggable="true" @ondragstart="@(() => StartDrag())" @ondragend="@(() => EndDrag())">
-                        <DragHandle Width="24" Height="24"/>
-                    </span>
-                }
-                <CollapseButton Collapsed="@(Model?.Collapsed ?? false)" OnCollapseClicked="OnCollapseClicked"/>
+<div class="bb-draggable @(AdditionalCssClasses)" role="group" aria-label="@Name">
+	<div class="@(IsBlock ? "bb-draggable__header" : "bb-draggable__sidebar")">
+		@if (Draggable)
+		{
+			@* Dragging only works with a mouse. The move buttons do the same for everyone else. *@
+			<span class="bb-draggable__handle" draggable="true" aria-hidden="true" @ondragstart="StartDrag" @ondragend="DragService.EndDrag">
+				<DragHandle Width="24" Height="24"/>
+			</span>
+		}
+		<ActionButton CssClass="bb-draggable__collapse" Label="@($"Toggle {Name}")" Icon="@(Collapsed ? ExpandIcon : CollapseIcon)"
+		              aria-expanded="@(Collapsed ? "false" : "true")" aria-controls="@ContentId" OnClick="ToggleCollapsed"/>
 
-                <span class="bb-draggable__title">@Title</span>
+		<span class="bb-draggable__title @(IsBlock ? "" : "bb-draggable__title--vertical")">@Title</span>
 
-                @if (OnExpand.HasDelegate)
-                {
-                    <button type="button" class="bb-draggable__action" title="Edit in expanded view" aria-label="Edit in expanded view" @onclick="() => OnExpand.InvokeAsync(Model)">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 3h7m0 0v7m0-7l-8 8M10 21H3m0 0v-7m0 7l8-8"/></svg>
-                    </button>
-                }
-
-                <span @onclick="RequestDelete"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 14.828L12.001 12m2.828-2.828L12.001 12m0 0L9.172 9.172M12.001 12l2.828 2.828M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2S2 6.477 2 12s4.477 10 10 10"/></svg></span>
-            </div>
-        </div>
-    }
-	else
-	{
-		<div class="bb-draggable__sidebar">
-			@if (Draggable)
-			{
-				<span class="bb-draggable__handle" draggable="true" @ondragstart="@(() => StartDrag())" @ondragend="@(() => EndDrag())">
-					<DragHandle Width="24" Height="24"/>
-				</span>
-			}
-			<CollapseButton Collapsed="@(Model?.Collapsed ?? false)" OnCollapseClicked="OnCollapseClicked"/>
-			<span class="bb-draggable__title bb-draggable__title--vertical">@Title</span>
-			<span @onclick="RequestDelete"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 14.828L12.001 12m2.828-2.828L12.001 12m0 0L9.172 9.172M12.001 12l2.828 2.828M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2S2 6.477 2 12s4.477 10 10 10"/></svg></span>
-		</div>
-	}
-    <div class="bb-draggable__content @((Model?.Collapsed ?? false) ? "bb-draggable__content--collapsed" : "")">
-        @ChildContent
-    </div>
-
+		@if (Draggable && SiblingCount > 1)
+		{
+			<ActionButton @ref="_moveUp" CssClass="bb-draggable__move-up" Label="@($"Move {Name} up")" Icon="M12 19V5m0 0l-5 5m5-5l5 5"
+			              Disabled="Index == 0" OnClick="() => Move(EditorControl.MoveUp, Index - 1)"/>
+			<ActionButton @ref="_moveDown" CssClass="bb-draggable__move-down" Label="@($"Move {Name} down")" Icon="M12 5v14m0 0l-5-5m5 5l5-5"
+			              Disabled="Index == SiblingCount - 1" OnClick="() => Move(EditorControl.MoveDown, Index + 2)"/>
+		}
+		@if (CanMoveToColumn)
+		{
+			<ActionButton @ref="_moveToColumn" CssClass="bb-draggable__move-to-column" Label="@($"Move {Name} to another column")" Icon="M4 5v14M20 5v14M8 12h8m0 0l-3-3m3 3l-3 3"
+			              aria-haspopup="dialog" OnClick="() => OnMoveToColumn.InvokeAsync(Model)"/>
+		}
+		@if (OnExpand.HasDelegate)
+		{
+			<ActionButton CssClass="bb-draggable__expand" Label="@($"Edit {Name} in expanded view")" Icon="M14 3h7m0 0v7m0-7l-8 8M10 21H3m0 0v-7m0 7l8-8"
+			              aria-haspopup="dialog" OnClick="() => OnExpand.InvokeAsync(Model)"/>
+		}
+		<ActionButton CssClass="bb-draggable__delete" Label="@($"Delete {Name}")" Danger="true"
+		              Icon="M9.172 14.828L12.001 12m2.828-2.828L12.001 12m0 0L9.172 9.172M12.001 12l2.828 2.828M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2S2 6.477 2 12s4.477 10 10 10"
+		              aria-haspopup="dialog" OnClick="RequestDelete"/>
+	</div>
+	<div id="@ContentId" class="bb-draggable__content @(Collapsed ? "bb-draggable__content--collapsed" : "")">
+		@ChildContent
+	</div>
 </div>
 
-<Dialog @bind-IsOpen="_confirmingDelete" Title="@DeleteTitle" OnClose="CancelDelete">
+<Dialog @ref="_deleteDialog" @bind-IsOpen="_confirmingDelete" Title="@DeleteTitle">
     <p class="bb-confirm__message">@DeleteMessage</p>
     <div class="bb-confirm__actions">
-        <button type="button" class="bb-button bb-button--secondary" @onclick="CancelDelete">Cancel</button>
+        <button type="button" class="bb-button bb-button--secondary" autofocus @onclick="CancelDelete">Cancel</button>
         <button type="button" class="bb-button bb-button--primary" @onclick="ConfirmDelete">Delete</button>
     </div>
 </Dialog>
 
 @code {
+	private const string CollapseIcon = "m20 20l-5-5m0 0v4m0-4h4M4 20l5-5m0 0v4m0-4H5M20 4l-5 5m0 0V5m0 4h4M4 4l5 5m0 0V5m0 4H5";
+	private const string ExpandIcon = "M9 9L4 4m0 0v4m0-4h4m7 5l5-5m0 0v4m0-4h-4M9 15l-5 5m0 0v-4m0 4h4m7-5l5 5m0 0v-4m0 4h-4";
+
+	private readonly CancellationTokenSource _disposal = new();
+	private ActionButton? _moveUp;
+	private ActionButton? _moveDown;
+	private ActionButton? _moveToColumn;
+	private Dialog _deleteDialog = null!;
 	private bool _confirmingDelete;
 
-	private string DeleteTitle => ObjectType == DragObjectType.Block ? "Delete block?" : "Delete group?";
+	private bool IsBlock => ObjectType == DragObjectType.Block;
 
-	private string DeleteMessage => ObjectType == DragObjectType.Block
+	private bool Collapsed => Model?.Collapsed ?? false;
+
+	private string ContentId => $"bb-content-{Model?.Id}";
+
+	private string DeleteTitle => IsBlock ? "Delete block?" : "Delete group?";
+
+	private string DeleteMessage => IsBlock
 		? $"The {Title} block will be removed."
-		: "The group and every block in it will be removed.";
+		: $"The group with {Title} and every block in it will be removed.";
+
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		var ct = _disposal.Token;
+		await TakeFocus(EditorControl.MoveUp, _moveUp, ct);
+		await TakeFocus(EditorControl.MoveDown, _moveDown, ct);
+		await TakeFocus(EditorControl.MoveToColumn, _moveToColumn, ct);
+	}
+
+	private async Task TakeFocus(EditorControl control, ActionButton? button, CancellationToken ct)
+	{
+		if (button is not null && Editor?.TakeFocusRequest(new FocusRequest(Model, control)) == true)
+		{
+			await button.Focus(ct);
+		}
+	}
+
+	private async Task Move(EditorControl control, int insertIndex)
+	{
+		Editor?.RequestFocus(new FocusRequest(Model, control));
+		await OnMove.InvokeAsync(insertIndex);
+	}
 
 	private void RequestDelete() => _confirmingDelete = true;
 
-	private void CancelDelete() => _confirmingDelete = false;
+	private async Task CancelDelete() => await _deleteDialog.Close(_disposal.Token);
 
 	private async Task ConfirmDelete()
 	{
-		_confirmingDelete = false;
+		await _deleteDialog.Close(_disposal.Token);
 		await OnDelete.InvokeAsync(Model);
 	}
+
+	public void Dispose()
+	{
+		_disposal.Cancel();
+		_disposal.Dispose();
+	}
+
+	[CascadingParameter]
+	public BlazorBlocksEditor? Editor { get; set; }
 
 	[Parameter, EditorRequired]
 	public required RenderFragment ChildContent { get; set; }
@@ -83,14 +123,32 @@
 	[Parameter]
 	public required string Title { get; set; }
 
+	/// <summary>What the controls call the item. Must tell it apart from others with the same title.</summary>
+	[Parameter, EditorRequired]
+	public required string Name { get; set; }
+
+	/// <summary>The position of the item among its siblings.</summary>
+	[Parameter]
+	public int Index { get; set; }
+
+	[Parameter]
+	public int SiblingCount { get; set; }
+
+	/// <summary>Raised by the move buttons, with the index to insert the item at, like when dropping it.</summary>
+	[Parameter]
+	public EventCallback<int> OnMove { get; set; }
+
+	[Parameter]
+	public bool CanMoveToColumn { get; set; }
+
+	[Parameter]
+	public EventCallback<BaseModel> OnMoveToColumn { get; set; }
+
 	[Parameter]
 	public DragObjectType ObjectType { get; set; }
 
 	[Parameter]
 	public BaseModel? Model { get; set; }
-
-	[Parameter, EditorRequired]
-	public required BaseModel? ParentModel { get; set; }
 
 	[Parameter]
 	public bool Draggable { get; set; }
@@ -107,33 +165,17 @@
 
 	protected void StartDrag()
 	{
-		if (DragService != null)
+		if (IsBlock)
 		{
-			if (ObjectType == DragObjectType.Group)
-			{
-				DragService.DraggedGroup = (EditorGroupModel?)Model;
-			}
-			else
-			{
-				DragService.DraggedBlock = (EditorBlockModel?)Model;
-				DragService.DraggedObjectParent = ParentModel;
-			}
+			DragService.DraggedBlock = (EditorBlockModel?)Model;
+		}
+		else
+		{
+			DragService.DraggedGroup = (EditorGroupModel?)Model;
 		}
 	}
 
-	protected void EndDrag()
-	{
-		if (DragService?.DraggedGroup is not null)
-		{
-			DragService.DraggedGroup = null;
-		}
-		else if (DragService?.DraggedBlock is not null)
-		{
-			DragService.DraggedBlock = null;
-		}
-	}
-
-	protected void OnCollapseClicked()
+	private void ToggleCollapsed()
 	{
 		if (Model is not null)
 		{

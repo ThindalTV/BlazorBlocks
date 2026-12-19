@@ -2,7 +2,7 @@
 
 @inject DragService DragService
 
-<div class="bb-editor__add-row @(_beingDragged ? "bb-editor__add-row--dragging" : "") @(_beingHoveredOver ? "draggingOver" : "")"
+<div class="bb-editor__add-row @(_beingDragged ? "bb-editor__add-row--dragging" : "") @(_beingHoveredOver ? "bb-editor__add-row--over" : "")"
 	 @ondragenter:preventDefault
 	 @ondragleave:preventDefault
 	 @ondragover:preventDefault="CanDrop()"
@@ -11,7 +11,8 @@
 	 @ondragover="() => { }"
 	 @ondrop="async () => { await ObjectDropped(); }">
 	<div class="bb-editor__add-row-sides bb-editor__add-row-left">&nbsp;</div>
-	<div class="bb-editor__add-row-button @(_cssClasses) @(_isDroppable ? "bb-editor__add-row--droppable" : "")"
-	@onclick="AddClicked">@_text +</div>
+	<button @ref="_button" type="button" aria-label="@Label"
+	        class="bb-editor__add-row-button @(_cssClasses) @(_isDroppable ? "bb-editor__add-row--droppable" : "")"
+	        @onclick="AddClicked">@_text <span aria-hidden="true">+</span></button>
 	<div class="bb-editor__add-row-sides bb-editor__add-row-right">&nbsp;</div>
 </div>
