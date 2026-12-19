@@ -1,2 +1,9 @@
 @inherits BlazorBlocks.Customization.BlockRenderer<QuoteBlockModel>
-<blockquote>@Model.Quote</blockquote>
+@{
+    var attribution = Model.Attribution?.Trim();
+    var source = Model.Source?.Trim();
+    var link = BlazorBlocks.Blocks.SafeLink.Clean(Model.SourceUrl);
+    var hasAttribution = !string.IsNullOrEmpty(attribution);
+    var hasSource = !string.IsNullOrEmpty(source) || link is not null;
+}
+<figure class="bb-quote"><blockquote class="bb-quote__text">@Model.Quote</blockquote>@if (hasAttribution || hasSource){<figcaption class="bb-quote__caption">@if (hasAttribution){<span class="bb-quote__attribution">@attribution</span>}@if (hasAttribution && hasSource){<text>, </text>}@if (hasSource){<cite class="bb-quote__source">@if (link is not null){<a href="@link">@(string.IsNullOrEmpty(source) ? link : source)</a>}else{@source}</cite>}</figcaption>}</figure>

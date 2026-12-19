@@ -5,6 +5,7 @@ using BlazorBlocks.Blocks.QuoteBlock;
 using BlazorBlocks.Blocks.RawTextBlock;
 using BlazorBlocks.Blocks.SvgBlock;
 using BlazorBlocks.Blocks.TitleBlock;
+using BlazorBlocks.Blocks.VideoBlock;
 using BlazorBlocks.Customization;
 using BlazorBlocks.Internals.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -110,7 +111,7 @@ public sealed class BlazorBlocksBuilder
         return this;
     }
 
-    /// <summary>Adds the built-in blocks: quote, title, image, SVG, raw text, button and divider.</summary>
+    /// <summary>Adds the built-in blocks: quote, title, image, SVG, raw text, button, divider and video.</summary>
     public BlazorBlocksBuilder AddDefaultBlocks() =>
         AddBlock<QuoteBlockModel, QuoteBlockEditor, QuoteBlockRenderer>("bb.quote", "Quote",
                 "A highlighted quotation.",
@@ -132,7 +133,10 @@ public sealed class BlazorBlocksBuilder
                 IconPath + "button.svg")
             .AddBlock<DividerBlockModel, DividerBlockEditor, DividerBlockRenderer>("bb.divider", "Divider",
                 "A line or empty space between content.",
-                IconPath + "divider.svg");
+                IconPath + "divider.svg")
+            .AddBlock<VideoBlockModel, VideoBlockEditor, VideoBlockRenderer>("bb.video", "Video",
+                "A YouTube or Vimeo video.",
+                IconPath + "video.svg");
 
     /// <summary>Adds the built-in group layouts: one to four equal columns, 1+2, and 1+2 with a full-width column below.</summary>
     public BlazorBlocksBuilder AddDefaultGroups() =>

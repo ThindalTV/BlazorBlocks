@@ -2,7 +2,6 @@
 @using Microsoft.AspNetCore.Components.Forms
 @inherits BlockEditor<SvgBlockModel>
 
-<h3>SVG</h3>
 <div class="bb-field">
     <label class="bb-field__label" for="@FieldId("markup")">SVG markup</label>
     <textarea id="@FieldId("markup")" rows="8" spellcheck="false" @bind="Model.Markup" @bind:after="OnValuesChanged" @bind:event="oninput"></textarea>

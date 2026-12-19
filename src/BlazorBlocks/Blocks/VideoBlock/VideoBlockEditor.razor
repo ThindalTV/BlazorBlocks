@@ -1,0 +1,16 @@
+@using BlazorBlocks.Customization
+@inherits BlockEditor<VideoBlockModel>
+
+<div class="bb-field">
+    <label class="bb-field__label" for="@FieldId("url")">YouTube or Vimeo link</label>
+    <input type="text" id="@FieldId("url")" @bind="Model.Url" @bind:after="OnValuesChanged" />
+    @if (!string.IsNullOrWhiteSpace(Model.Url) && Model.EmbedUrl is null)
+    {
+        <div class="bb-field__error" role="alert">This is not a supported video link. Paste a link from YouTube or Vimeo. Nothing is shown on the page until this is fixed.</div>
+    }
+</div>
+<div class="bb-field">
+    <label class="bb-field__label" for="@FieldId("title")">Title</label>
+    <input type="text" id="@FieldId("title")" aria-describedby="@FieldId("title-help")" @bind="Model.Title" @bind:after="OnValuesChanged" />
+    <div class="bb-field__hint" id="@FieldId("title-help")">Describes the video for screen reader users.</div>
+</div>

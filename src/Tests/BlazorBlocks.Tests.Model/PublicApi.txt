@@ -106,7 +106,10 @@ class BlazorBlocks.Blocks.QuoteBlock.QuoteBlockEditor : BlockEditor<QuoteBlockMo
 
 class BlazorBlocks.Blocks.QuoteBlock.QuoteBlockModel : BaseBlockModel
     QuoteBlockModel()
+    String Attribution { get; set; }
     String Quote { get; set; }
+    String Source { get; set; }
+    String SourceUrl { get; set; }
 
 class BlazorBlocks.Blocks.QuoteBlock.QuoteBlockRenderer : BlockRenderer<QuoteBlockModel>
     QuoteBlockRenderer()
@@ -154,6 +157,18 @@ enum BlazorBlocks.Blocks.TitleBlock.TitleSize
 sealed class BlazorBlocks.Blocks.UnknownBlock.UnknownBlockModel : BaseBlockModel
     JsonObject Json { get; }
     String TypeId { get; }
+
+class BlazorBlocks.Blocks.VideoBlock.VideoBlockEditor : BlockEditor<VideoBlockModel>
+    VideoBlockEditor()
+
+class BlazorBlocks.Blocks.VideoBlock.VideoBlockModel : BaseBlockModel
+    String EmbedUrl { get; }
+    String Title { get; set; }
+    String Url { get; set; }
+    VideoBlockModel()
+
+class BlazorBlocks.Blocks.VideoBlock.VideoBlockRenderer : BlockRenderer<VideoBlockModel>
+    VideoBlockRenderer()
 
 abstract class BlazorBlocks.Customization.BaseBlockModel
     protected BaseBlockModel()

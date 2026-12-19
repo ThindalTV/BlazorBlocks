@@ -1,0 +1,5 @@
+@inherits BlazorBlocks.Customization.BlockRenderer<VideoBlockModel>
+@if (Model.EmbedUrl is { } src)
+{
+    <iframe class="bb-video" src="@src" title="@(string.IsNullOrWhiteSpace(Model.Title) ? "Embedded video" : Model.Title.Trim())" loading="lazy" allowfullscreen allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+}

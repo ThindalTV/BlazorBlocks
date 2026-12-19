@@ -3,5 +3,21 @@
 
 <div class="bb-field">
     <label class="bb-field__label" for="@FieldId("quote")">Quote</label>
-    <input type="text" id="@FieldId("quote")" @bind="Model.Quote" @bind:after="OnValuesChanged" />
+    <textarea id="@FieldId("quote")" rows="4" @bind="Model.Quote" @bind:after="OnValuesChanged"></textarea>
+</div>
+<div class="bb-field">
+    <label class="bb-field__label" for="@FieldId("attribution")">Who said it (optional)</label>
+    <input type="text" id="@FieldId("attribution")" @bind="Model.Attribution" @bind:after="OnValuesChanged" />
+</div>
+<div class="bb-field">
+    <label class="bb-field__label" for="@FieldId("source")">Source title (optional)</label>
+    <input type="text" id="@FieldId("source")" @bind="Model.Source" @bind:after="OnValuesChanged" />
+</div>
+<div class="bb-field">
+    <label class="bb-field__label" for="@FieldId("source-url")">Source link (optional)</label>
+    <input type="text" id="@FieldId("source-url")" @bind="Model.SourceUrl" @bind:after="OnValuesChanged" />
+    @if (!string.IsNullOrWhiteSpace(Model.SourceUrl) && BlazorBlocks.Blocks.SafeLink.Clean(Model.SourceUrl) is null)
+    {
+        <div class="bb-field__error" role="alert">This link is not allowed. Use an http, https, mailto or tel link, or a relative one. It is left out of the page.</div>
+    }
 </div>

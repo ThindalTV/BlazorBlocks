@@ -5,6 +5,7 @@ using BlazorBlocks.Blocks.QuoteBlock;
 using BlazorBlocks.Blocks.RawTextBlock;
 using BlazorBlocks.Blocks.SvgBlock;
 using BlazorBlocks.Blocks.TitleBlock;
+using BlazorBlocks.Blocks.VideoBlock;
 using BlazorBlocks.Customization;
 using BlazorBlocks.Models;
 using Bunit;
@@ -37,6 +38,8 @@ public sealed class BlazorBlocksViewTests : TestContext
     private static BaseBlockModel[] OneOfEachBlock() =>
     [
         new QuoteBlockModel { Quote = "<q>" },
+        new QuoteBlockModel { Quote = "One", Attribution = "A", Source = "B", SourceUrl = "/b" },
+        new VideoBlockModel { Url = "https://youtu.be/dQw4w9WgXcQ?t=90", Title = "T" },
         new TitleBlockModel { Title = "Hi", TitleSize = TitleSize.Medium },
         new ImageBlockModel { ImageUrl = "u.png", AltText = "A cat", Height = 80 },
         new ImageBlockModel { Source = ImageSourceMode.Embedded, EmbeddedContentType = "image/png", EmbeddedData = "AAAA" },
@@ -118,7 +121,7 @@ public sealed class BlazorBlocksViewTests : TestContext
 
         var cut = RenderComponent<BlazorBlocksView>(p => p.Add(v => v.Model, page));
 
-        Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column--12"><blockquote>kept</blockquote></div></div>""", cut.Markup);
+        Assert.Equal("""<div class="bb-layout-grid"><div class="bb-layout-column--12"><figure class="bb-quote"><blockquote class="bb-quote__text">kept</blockquote></figure></div></div>""", cut.Markup);
     }
 
     [Fact]
@@ -177,11 +180,11 @@ public sealed class BlazorBlocksViewTests : TestContext
     public void UpdatedModel_ReRenders()
     {
         var cut = Show(TestPages.With(new QuoteBlockModel { Quote = "one" }));
-        Assert.Contains("<blockquote>one</blockquote>", cut.Markup);
+        Assert.Contains(">one</blockquote>", cut.Markup);
 
         cut.SetParametersAndRender(p => p.Add(v => v.Model, TestPages.With(new QuoteBlockModel { Quote = "two" })));
 
-        Assert.Contains("<blockquote>two</blockquote>", cut.Markup);
+        Assert.Contains(">two</blockquote>", cut.Markup);
         Assert.DoesNotContain("one", cut.Markup);
     }
 
