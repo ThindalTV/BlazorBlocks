@@ -20,7 +20,7 @@
 
 @if (_page is not null)
 {
-    <BlazorBlocksEditor Model="_page" OnModelUpdated="@(() => _status = "Not saved yet")" />
+    <BlazorBlocksEditor Model="_page" OnModelUpdated="PageChanged" />
 }
 
 @code {
@@ -30,12 +30,27 @@
     private BlazorBlocksModel? _page;
     private string? _status;
 
-    protected override async Task OnInitializedAsync() =>
-        _page = Blocks.Load(await Store.Load(_disposal.Token));
+    // The server forgets a page whose connection has been lost for some minutes. Blazor keeps this property and starts the
+    // page again with it, so that a laptop that was asleep doesn't cost anyone their changes.
+    [PersistentState]
+    public string? Unsaved { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        _page = Blocks.Load(Unsaved ?? await Store.Load(_disposal.Token));
+        _status = Unsaved is null ? null : "Not saved yet";
+    }
+
+    private void PageChanged()
+    {
+        Unsaved = Blocks.GetJson(_page!);
+        _status = "Not saved yet";
+    }
 
     private async Task Save()
     {
         await Store.Save(Blocks.GetJson(_page!), _disposal.Token);
+        Unsaved = null;
         _status = "Saved";
     }
 
