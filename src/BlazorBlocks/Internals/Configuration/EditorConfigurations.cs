@@ -9,7 +9,7 @@ internal sealed class EditorConfigurations
     {
         _configurations = builders.ToDictionary(
             b => b.Name ?? string.Empty,
-            b => new EditorConfiguration(b.Name, b.Blocks, b.Groups));
+            b => new EditorConfiguration(b.Name, b.Blocks, b.Groups, b.Images));
     }
 
     /// <summary>Gets a configuration by name. Null or empty means the default.</summary>

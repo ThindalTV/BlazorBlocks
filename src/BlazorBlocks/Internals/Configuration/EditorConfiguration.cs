@@ -1,5 +1,6 @@
 using BlazorBlocks.Blocks.UnknownBlock;
 using BlazorBlocks.Customization;
+using BlazorBlocks.Internals.Images;
 using BlazorBlocks.Models;
 
 namespace BlazorBlocks.Internals.Configuration;
@@ -13,9 +14,11 @@ internal sealed class EditorConfiguration
     private readonly Dictionary<string, BlockRegistration> _blocksByTypeId;
     private readonly Dictionary<string, GroupRegistration> _groupsById;
 
-    public EditorConfiguration(string? name, IEnumerable<BlockRegistration> blocks, IEnumerable<GroupRegistration> groups)
+    public EditorConfiguration(
+        string? name, IEnumerable<BlockRegistration> blocks, IEnumerable<GroupRegistration> groups, ImageUploadSettings images)
     {
         Name = name;
+        Images = images;
         Blocks = [.. blocks];
         Groups = [.. groups];
         _blocksByModel = Blocks.ToDictionary(b => b.ModelType);
@@ -31,6 +34,9 @@ internal sealed class EditorConfiguration
 
     /// <summary>The group layouts, in the order they were registered.</summary>
     public IReadOnlyList<GroupRegistration> Groups { get; }
+
+    /// <summary>What happens to image files the user chooses.</summary>
+    public ImageUploadSettings Images { get; }
 
     /// <summary>Gets the registration for a block on a page.</summary>
     /// <exception cref="InvalidOperationException">The block's model is not registered in this configuration.</exception>

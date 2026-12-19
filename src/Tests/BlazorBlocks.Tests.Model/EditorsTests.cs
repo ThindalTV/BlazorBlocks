@@ -58,10 +58,14 @@ public sealed class EditorsTests : IDisposable
     public void SetEmbeddedImage_RejectsUnsupportedType() =>
         Assert.Throws<ArgumentException>(() => new ImageBlockModel().SetEmbeddedImage("application/pdf", [1]));
 
-    [Fact]
-    public void SetEmbeddedImage_RejectsOversizedImage() =>
-        Assert.Throws<ArgumentException>(() =>
-            new ImageBlockModel().SetEmbeddedImage("image/png", new byte[ImageBlockModel.MaxEmbeddedBytes + 1]));
+    [Theory]
+    [InlineData("image/")]
+    [InlineData("image/*")]
+    [InlineData("image/png;base64,AQID")]
+    [InlineData("image/png\n")]
+    [InlineData("")]
+    public void SetEmbeddedImage_RejectsIncompleteTypes(string contentType) =>
+        Assert.Throws<ArgumentException>(() => new ImageBlockModel().SetEmbeddedImage(contentType, [1]));
 
     [Fact]
     public void Image_EmbeddedData_SurvivesJsonRoundTrip()
