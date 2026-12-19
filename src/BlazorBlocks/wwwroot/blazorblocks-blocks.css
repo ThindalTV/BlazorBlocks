@@ -26,3 +26,15 @@
 .bb-quote__caption::before {
     content: "\2014\00a0";
 }
+
+/* ========================================
+   Video block
+   ======================================== */
+
+.bb-video {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+}

@@ -3,6 +3,7 @@ using BlazorBlocks.Blocks.QuoteBlock;
 using BlazorBlocks.Blocks.RawTextBlock;
 using BlazorBlocks.Blocks.SvgBlock;
 using BlazorBlocks.Blocks.TitleBlock;
+using BlazorBlocks.Blocks.VideoBlock;
 using BlazorBlocks.Customization;
 using BlazorBlocks.Internals.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -103,14 +104,16 @@ public sealed class BlazorBlocksBuilder
         return this;
     }
 
-    /// <summary>Adds the built-in blocks: quote, title, image, SVG and raw text.</summary>
+    /// <summary>Adds the built-in blocks: quote, title, image, SVG, raw text and video.</summary>
     public BlazorBlocksBuilder AddDefaultBlocks() =>
         AddBlock<QuoteBlockModel, QuoteBlockEditor, QuoteBlockRenderer>("bb.quote", "Quote")
             .AddBlock<TitleBlockModel, TitleBlockEditor, TitleBlockRenderer>("bb.title", "Title")
             .AddBlock<ImageBlockModel, ImageBlockEditor, ImageBlockRenderer>("bb.image", "Image")
             .AddBlock<SvgBlockModel, SvgBlockEditor, SvgBlockRenderer>("bb.svg", "SVG")
             .AddBlock<RawTextBlockModel, RawTextBlockEditor, RawTextBlockRenderer>("bb.raw-text", "Raw Text",
-                iconUrl: "https://icon-sets.iconify.design/logo-iconify.svg");
+                iconUrl: "https://icon-sets.iconify.design/logo-iconify.svg")
+            .AddBlock<VideoBlockModel, VideoBlockEditor, VideoBlockRenderer>("bb.video", "Video",
+                description: "A YouTube or Vimeo video.", iconUrl: "_content/BlazorBlocks/icons/video.svg");
 
     /// <summary>Adds the built-in group layouts: one to four equal columns, 1+2, and 1+2 with a full-width column below.</summary>
     public BlazorBlocksBuilder AddDefaultGroups() =>
