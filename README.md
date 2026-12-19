@@ -1,51 +1,56 @@
 # BlazorBlocks
 
-**A block-based page editor for Blazor.** Let your users build rich, structured pages by arranging blocks in a visual editor, while you keep full control of what blocks exist and how content is stored and rendered.
+A block-based page editor for Blazor. Authors build a page from groups, columns and blocks in a visual editor. Your app saves the page as JSON and shows it as clean HTML.
 
-BlazorBlocks is a Razor class library. Drop the `BlazorBlocksEditor` component into any Blazor app, give it a model, and you get an editor that produces clean HTML and round-trips to JSON.
+Try the demo: <https://thindaltv.github.io/BlazorBlocks/demo/>
 
-> **Status: pre-release.** BlazorBlocks is a working prototype and has not been published to NuGet yet. APIs and the JSON format may still change. See [ROADMAP.md](./ROADMAP.md) for what 1.0 means and where the work is tracked.
+> **Status: pre-release.** BlazorBlocks has not had a stable release yet, and the API and the JSON format may still change before 1.0. See [ROADMAP.md](./ROADMAP.md).
 
-## How it works
+## What it does
 
-Content is organised in three levels:
+- A page is a list of **groups**. A group is a layout with one or more columns. Columns hold **blocks**.
+- Authors add, move, collapse and delete groups and blocks, by mouse or keyboard.
+- Built-in blocks: Title, Quote, Image, Video, Button, Divider, SVG and Raw Text.
+- Optional blocks in separate packages: Markdown and rich text.
+- You can add your own blocks and group layouts, and have several editors with different blocks in one app.
+- Works in Blazor WebAssembly and in Blazor Web Apps with an interactive render mode.
+- Output is encoded or sanitized, except in the Raw Text block, which is for trusted authors.
+- Style it with `--bb-*` CSS properties.
 
-- **Groups** are the layout containers on a page (1, 2, 3 or 4 columns, 1+2, and so on).
-- **Columns** live inside a group.
-- **Blocks** live inside columns and hold the actual content.
+## Install
 
-Editors add, remove, collapse and drag & drop groups and blocks, edit each block's properties, and see the rendered result as they go. Your app persists the result as JSON and renders it as HTML.
+BlazorBlocks targets .NET 10.
 
-## Features
-
-- Drag and drop groups and blocks, including moving blocks between columns
-- Six built-in group layouts
-- Built-in blocks: Title, Quote, Image, SVG and Raw Text, plus optional Markdown and rich text blocks in separate packages
-- Live HTML preview of the page being edited
-- JSON import and export of the whole page, in a [documented and versioned format](./docs/json-format.md)
-- Custom block types: register your own model, editor and renderer components
-- Several editor configurations in one app, each with its own blocks and group layouts
-- Theming through `--bb-*` CSS custom properties and `bb-`-prefixed class names
-
-## Getting started
-
-BlazorBlocks targets .NET 10. Until a stable release is on NuGet, clone the repository and reference the project directly:
-
-```bash
-git clone https://github.com/ThindalTV/BlazorBlocks.git
+```
+dotnet add package BlazorBlocks
 ```
 
-Open `src/BlazorBlocks.slnx` in Visual Studio or Rider and run `BlazorBlocks.Sample.WASM` to see the editor in action.
+| Package | |
+|---|---|
+| `BlazorBlocks` | The editor, the view, the service and the built-in blocks. |
+| `BlazorBlocks.Blocks.Markdown` | A Markdown block. |
+| `BlazorBlocks.Blocks.Wysiwyg` | A rich text block, with TinyMCE. |
 
-To use it in your own app, add a project reference to `src/BlazorBlocks/BlazorBlocks.csproj`, then register the services in `Program.cs`:
+Markdown and rich text are separate packages because they bring third-party dependencies (Markdig, TinyMCE and HtmlSanitizer), and the core package has none. Each package is versioned on its own.
+
+## A minimal example
+
+`Program.cs`:
 
 ```csharp
 builder.Services.AddBlazorBlocks();
 ```
 
-and use the editor in a page:
+Link the stylesheet in the HTML head:
+
+```html
+<link rel="stylesheet" href="_content/BlazorBlocks/blazorblocks-editor.css" />
+```
+
+A page with the editor:
 
 ```razor
+@page "/editor"
 @implements IDisposable
 @inject BlazorBlocksService Blocks
 
@@ -54,15 +59,11 @@ and use the editor in a page:
 @code {
     private readonly CancellationTokenSource _disposal = new();
     private BlazorBlocksModel _page = new();
-    private string? _json;
-    private string? _html;
-
-    protected override void OnInitialized() => _page = Blocks.Load(_json); // null or blank gives an empty page
 
     private async Task Save()
     {
-        _json = Blocks.GetJson(_page);
-        _html = await Blocks.GetHtml(_page, _disposal.Token);
+        string json = Blocks.GetJson(_page);                          // Store this.
+        string html = await Blocks.GetHtml(_page, _disposal.Token);   // Or show this.
     }
 
     public void Dispose()
@@ -73,125 +74,32 @@ and use the editor in a page:
 }
 ```
 
-`Load` throws a `BlazorBlocksFormatException` if the JSON is invalid or comes from a newer version of the format.
+Load a saved page with `Blocks.Load(json)`, and show it to visitors with `<BlazorBlocksView Model="_page" />`.
 
-The sample's [Index.razor](./src/Samples/BlazorBlocks.Sample.WASM/Pages/Index.razor) shows rendering to HTML and JSON import/export.
+## Documentation
 
-## Optional blocks
+Start with [Getting started](./docs/getting-started.md). The [documentation index](./docs/README.md) lists everything:
 
-Blocks that need third-party libraries live in their own projects, so the core stays free of dependencies:
-
-| Project | Block | Registration |
-|---|---|---|
-| `src/Blocks/Markdown/BlazorBlocks.Blocks.Markdown` | Markdown (rendered with Markdig) | `.AddMarkdownBlock()` |
-| `src/Blocks/Wysiwyg/BlazorBlocks.Blocks.Wysiwyg` | Rich text (TinyMCE editor, sanitised output) | `.AddWysiwygBlock()` |
-
-Reference the project, then chain the call after `AddBlazorBlocks()`:
-
-```csharp
-builder.Services.AddBlazorBlocks()
-    .AddMarkdownBlock()
-    .AddWysiwygBlock();
-```
-
-## Several editors with different blocks
-
-`AddBlazorBlocks()` sets up the default configuration with all built-in blocks and groups. Add more configurations by giving them a name. A configuration with a callback gets exactly what you add in it:
-
-```csharp
-builder.Services.AddBlazorBlocks();
-
-builder.Services.AddBlazorBlocks("Articles", editor => editor
-    .AddDefaultGroups()
-    .AddDefaultBlocks()
-    .AddMarkdownBlock());
-
-builder.Services.AddBlazorBlocks("Products", editor => editor
-    .AddGroup("acme.sidebar", "Sidebar", 3, 9) // column widths in twelfths
-    .AddBlock<SampleBlockModel, SampleBlockEditor, SampleBlockRenderer>("acme.sample", "Sample"));
-```
-
-Use the name on the editor, and as the key of the service that loads, saves and renders its pages:
-
-```razor
-<BlazorBlocksEditor Name="Articles" Model="_article" />
-
-@code {
-    [Inject(Key = "Articles")]
-    private BlazorBlocksService Articles { get; set; } = default!;
-}
-```
-
-If a page has blocks that a configuration doesn't have, the editor shows a placeholder for them and saves them back unchanged.
-
-## Stylesheets
-
-The host page has to link a stylesheet from the library:
-
-- For the editor, link `_content/BlazorBlocks/blazorblocks-editor.css`. In a WebAssembly app that is a `<link href="_content/BlazorBlocks/blazorblocks-editor.css" rel="stylesheet" />` in `wwwroot/index.html`.
-- For a page that only shows the rendered output, link `_content/BlazorBlocks/blazorblocks.css` instead.
-
-## Writing a custom block
-
-A custom block has three parts: a model that holds the data, an editor component used while editing, and a renderer component that produces the output. All three are registered at startup.
-
-The model derives from `BaseBlockModel`. Its public properties are saved with the page:
-
-```csharp
-using BlazorBlocks.Customization;
-
-public class SampleBlockModel : BaseBlockModel
-{
-    public string? Content { get; set; }
-}
-```
-
-The editor inherits `BlockEditor<TModel>`. Call `OnValuesChanged` after a value changes, so the host is notified:
-
-```razor
-@using BlazorBlocks.Customization
-@inherits BlockEditor<SampleBlockModel>
-
-<label for="@FieldId("content")">Content</label>
-<input type="text" id="@FieldId("content")" @bind="Model.Content" @bind:after="OnValuesChanged" />
-```
-
-The renderer inherits `BlockRenderer<TModel>` and writes the output. Razor HTML-encodes `@Model.Content` for you:
-
-```razor
-@using BlazorBlocks.Customization
-@inherits BlockRenderer<SampleBlockModel>
-
-<p>@Model.Content</p>
-```
-
-If the editor awaits something, such as reading a file, pass on `DisposalToken`. It is cancelled when the editor is removed.
-
-Then register them in `Program.cs`. The type arguments are model, editor and renderer, in that order:
-
-```csharp
-builder.Services.AddBlazorBlocks()
-    .AddBlock<SampleBlockModel, SampleBlockEditor, SampleBlockRenderer>("acme.sample", "Sample");
-```
-
-The first argument is the ID that identifies the block in saved JSON. Start it with a prefix of your own, and don't change it once pages have been saved. The second is the name shown in the editor. A description and an icon address are optional.
-
-The sample app has a complete example: [SampleBlockModel](./src/Samples/BlazorBlocks.Sample.WASM/CustomBlocks/SampleBlock/SampleBlockModel.cs), [SampleBlockEditor](./src/Samples/BlazorBlocks.Sample.WASM/CustomBlocks/SampleBlock/SampleBlockEditor.razor) and [SampleBlockRenderer](./src/Samples/BlazorBlocks.Sample.WASM/CustomBlocks/SampleBlock/SampleBlockRenderer.razor). Fuller documentation is tracked in [#73](https://github.com/ThindalTV/BlazorBlocks/issues/73).
+- [Render modes](./docs/render-modes.md), [saving and displaying](./docs/saving-and-displaying.md)
+- [Built-in blocks](./docs/blocks.md), [Markdown](./docs/markdown.md), [rich text](./docs/rich-text.md), [image storage](./docs/image-storage.md)
+- [Groups](./docs/groups.md), [custom blocks](./docs/custom-blocks.md), [several editors](./docs/multiple-editors.md)
+- [JSON format](./docs/json-format.md), [theming](./docs/theming.md), [security](./docs/security.md)
 
 ## Project layout
 
 | Path | Contents |
 |---|---|
-| `src/BlazorBlocks` | The library: editor component, models, built-in blocks and groups |
-| `src/Blocks` | Optional block packages (Markdown, rich text), each with its own tests |
-| `src/Samples/BlazorBlocks.Sample.WASM` | Blazor WebAssembly demo app |
+| `src/BlazorBlocks` | The library: editor, models, built-in blocks and groups |
+| `src/Blocks` | The Markdown and rich text packages, each with its own tests |
+| `src/Samples` | Sample apps |
 | `src/Tests` | xUnit tests |
+| `docs` | Documentation |
 | `Web` | Source of the project's GitHub Pages site |
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) for how to build and test, then open an issue or a pull request. Report security problems as described in [SECURITY.md](./SECURITY.md).
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) for how to build and test, then open an issue or a pull request. Report security problems as described in [SECURITY.md](./SECURITY.md).
 
-## License
+## Licence
 
-BlazorBlocks is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
+MIT. See [LICENSE](./LICENSE). TinyMCE, which the rich text package loads, has its own licence. See [Rich text](./docs/rich-text.md#tinymce-licence).
