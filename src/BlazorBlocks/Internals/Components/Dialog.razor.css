@@ -26,7 +26,7 @@
 }
 
 .bb-dialog::backdrop {
-    background-color: rgba(0, 0, 0, 0.45);
+    background-color: var(--bb-color-backdrop, rgba(0, 0, 0, 0.45)); /* older browsers can't read variables here */
 }
 
 .bb-dialog__surface {
@@ -68,11 +68,6 @@
     background-color: var(--bb-color-neutral-200);
 }
 
-.bb-dialog__close:focus-visible {
-    outline: none;
-    box-shadow: var(--bb-shadow-focus);
-}
-
 .bb-dialog__body {
     padding: var(--bb-spacing-md);
     overflow-y: auto;
@@ -101,17 +96,13 @@
     font: inherit;
     font-size: 0.875rem;
     text-align: center;
+    white-space: normal;
     cursor: pointer;
 }
 
 .bb-dialog__body ::deep .bb-dialog-tile:hover {
     background-color: var(--bb-color-neutral-100);
     border-color: var(--bb-color-border-dark);
-}
-
-.bb-dialog__body ::deep .bb-dialog-tile:focus-visible {
-    outline: none;
-    box-shadow: var(--bb-shadow-focus);
 }
 
 .bb-dialog__body ::deep .bb-dialog-tile__image {

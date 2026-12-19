@@ -6,6 +6,8 @@ namespace BlazorBlocks.Internals.Containers;
 
 public partial class AddBlockRow : IDisposable
 {
+    private readonly CancellationTokenSource _disposal = new();
+    private ElementReference _button;
     private bool _beingDragged;
     private bool _beingHoveredOver = false;
 
@@ -21,8 +23,17 @@ public partial class AddBlockRow : IDisposable
 
     [Parameter, EditorRequired] public required int Index { get; set; }
     [Parameter, EditorRequired] public required DragObjectType ObjectType { get; set; }
+    /// <summary>The column the blocks are added to, or null when adding groups.</summary>
+    [Parameter] public EditorColumnModel? Column { get; set; }
+
+    [CascadingParameter] public BlazorBlocksEditor? Editor { get; set; }
+
     [Parameter] public EventCallback<int> OnClicked { get; set; }
     [Parameter] public EventCallback<ObjectDroppedResult> OnDropped { get; set; }
+
+    private string Label => Column is not null && Editor is not null
+        ? $"{_text} to {DocumentOperations.ColumnName(Editor.Model, Column)}, position {Index + 1}"
+        : $"{_text} at position {Index + 1}";
 
     protected override void OnInitialized()
     {
@@ -42,8 +53,19 @@ public partial class AddBlockRow : IDisposable
         base.OnInitialized();
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Editor?.TakeFocusRequest(new FocusRequest(Column, EditorControl.Add, Index)) == true)
+        {
+            await _button.TryFocus(_disposal.Token);
+        }
+    }
+
     public void Dispose()
     {
+        _disposal.Cancel();
+        _disposal.Dispose();
+
         if (_dragGroupChanged is not null)
         {
             DragService.DraggedGroupChanged -= _dragGroupChanged;
@@ -56,14 +78,7 @@ public partial class AddBlockRow : IDisposable
         GC.SuppressFinalize(this);
     }
 
-
-    private void AddClicked()
-    {
-        if (OnClicked.HasDelegate)
-        {
-            OnClicked.InvokeAsync(Index);
-        }
-    }
+    private async Task AddClicked() => await OnClicked.InvokeAsync(Index);
 
     private bool CanDrop() => ObjectType == _draggedObjectType;
 
@@ -94,6 +109,9 @@ public partial class AddBlockRow : IDisposable
                     Index
                     , _draggedModel.ParentModel
                     , _draggedModel);
+
+            // The dragged element may be removed by the move, and then it never gets a dragend event.
+            DragService.EndDrag();
 
             if (OnDropped.HasDelegate)
             {

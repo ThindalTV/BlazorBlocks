@@ -20,5 +20,17 @@ internal class DragService
         set { _draggedGroup = value; DraggedGroupChanged?.Invoke(value != null); }
     }
 
-    public BaseModel? DraggedObjectParent { get; set; }
+    /// <summary>Forgets what was being dragged. Does nothing when no drag is in progress.</summary>
+    public void EndDrag()
+    {
+        if (DraggedGroup is not null)
+        {
+            DraggedGroup = null;
+        }
+
+        if (DraggedBlock is not null)
+        {
+            DraggedBlock = null;
+        }
+    }
 }

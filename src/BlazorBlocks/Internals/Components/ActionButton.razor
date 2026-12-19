@@ -1,0 +1,54 @@
+@using BlazorBlocks.Internals.Support
+
+@* Impossible actions use aria-disabled instead of disabled, so that the button keeps the keyboard focus
+   when a move takes the item to the end of the list. *@
+<button @ref="_button"
+        type="button"
+        class="bb-action @(Danger ? "bb-action--danger" : "") @CssClass"
+        title="@Label"
+        aria-label="@Label"
+        aria-disabled="@(Disabled ? "true" : null)"
+        @attributes="AdditionalAttributes"
+        @onclick="Clicked">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="@Icon" />
+    </svg>
+</button>
+
+@code {
+    private ElementReference _button;
+
+    /// <summary>The accessible name, also shown as a tooltip.</summary>
+    [Parameter, EditorRequired]
+    public required string Label { get; set; }
+
+    /// <summary>The path data of the icon, drawn as lines in a 24 by 24 box.</summary>
+    [Parameter, EditorRequired]
+    public required string Icon { get; set; }
+
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>Uses the hover colour for actions that remove something.</summary>
+    [Parameter]
+    public bool Danger { get; set; }
+
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    [Parameter]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    public Task Focus(CancellationToken ct) => _button.TryFocus(ct);
+
+    private async Task Clicked()
+    {
+        if (!Disabled)
+        {
+            await OnClick.InvokeAsync();
+        }
+    }
+}

@@ -69,7 +69,7 @@ public class ModelUpdatedTests : TestContext
         var model = ModelOf(Group(Column()));
         var editor = RenderEditor(model);
 
-        editor.Find(".bb-draggable__sidebar > span:last-child").Click();
+        editor.Find(".bb-draggable__sidebar .bb-draggable__delete").Click();
         ConfirmDelete(editor);
 
         Assert.Empty(model.Groups);
@@ -95,7 +95,7 @@ public class ModelUpdatedTests : TestContext
         var model = ModelOf(Group(Column(Quote)));
         var editor = RenderEditor(model);
 
-        editor.Find(".bb-draggable__header__row > span:last-child").Click();
+        editor.Find(".bb-draggable__header .bb-draggable__delete").Click();
         ConfirmDelete(editor);
 
         Assert.Empty(model.Groups[0].Columns[0].Blocks);

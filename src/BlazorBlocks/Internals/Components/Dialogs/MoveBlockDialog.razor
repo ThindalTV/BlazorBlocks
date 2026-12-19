@@ -1,0 +1,54 @@
+@using BlazorBlocks.Internals.Models
+@using BlazorBlocks.Internals.Support
+@implements IDisposable
+
+<Dialog @ref="_dialog" Title="@($"Move {Block?.Block.EditorName} to")" IsOpen="Visible" IsOpenChanged="VisibleChanged">
+    @if (Block is not null)
+    {
+        <div class="bb-dialog-tiles">
+            @for (var g = 0; g < Document.Groups.Count; g++)
+            {
+                var group = Document.Groups[g];
+                var groupName = DocumentOperations.GroupName(group, g);
+                for (var c = 0; c < group.Columns.Count; c++)
+                {
+                    var column = group.Columns[c];
+                    if (column != Block.ParentModel)
+                    {
+                        <button type="button" class="bb-dialog-tile" @onclick="() => ColumnClicked(column)">
+                            Column @(c + 1) in @groupName
+                        </button>
+                    }
+                }
+            }
+        </div>
+    }
+</Dialog>
+
+@code {
+    private readonly CancellationTokenSource _disposal = new();
+    private Dialog _dialog = null!;
+
+    [Parameter, EditorRequired] public bool Visible { get; set; }
+    [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
+
+    [Parameter, EditorRequired] public required BlazorBlocksModel Document { get; set; }
+
+    /// <summary>The block to move. Its own column isn't offered.</summary>
+    [Parameter, EditorRequired] public required EditorBlockModel? Block { get; set; }
+
+    [Parameter] public EventCallback<EditorColumnModel> OnColumnSelected { get; set; }
+
+    private async Task ColumnClicked(EditorColumnModel column)
+    {
+        // Nothing outside an open dialog can be focused, so it has to be closed before the block is moved.
+        await _dialog.Close(_disposal.Token);
+        await OnColumnSelected.InvokeAsync(column);
+    }
+
+    public void Dispose()
+    {
+        _disposal.Cancel();
+        _disposal.Dispose();
+    }
+}

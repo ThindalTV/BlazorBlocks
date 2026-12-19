@@ -7,13 +7,20 @@
 @using BlazorBlocks.Internals.Support
 @using BlazorBlocks.Services
 @using BlazorBlocks.Services.Registrations
+@implements IDisposable
 
 @code {
+    private readonly CancellationTokenSource _disposal = new();
+
     [Parameter, EditorRequired]
     public required BaseModel? ParentModel { get; set; }
 
     [Parameter, EditorRequired]
     public required EditorColumnModel Model { get; set; }
+
+    /// <summary>The position of the column in its group.</summary>
+    [Parameter]
+    public int Index { get; set; }
 
     [CascadingParameter]
     public required BlazorBlocksEditor Editor { get; set; }
@@ -48,7 +55,7 @@
 
         Model.AddBlock(blockEditorModel, _addingBlockIndex ?? 0);
         AddNewBlockDialogOpen = false;
-        await Editor.OnModelUpdated.InvokeAsync();
+        await Editor.DocumentChanged($"{blockModel.EditorName} added", _disposal.Token);
     }
 
     private int? _addingBlockIndex;
@@ -68,8 +75,12 @@
     {
         if (block is EditorBlockModel model)
         {
+            var index = Model.Blocks.IndexOf(model);
             Model.RemoveBlock(model);
-            await Editor.OnModelUpdated.InvokeAsync();
+
+            // The button at the place the block had is always there, and what followed the block comes next.
+            Editor.RequestFocus(new FocusRequest(Model, EditorControl.Add, index));
+            await Editor.DocumentChanged($"{model.Block.EditorName} deleted", _disposal.Token);
         }
     }
 
@@ -85,43 +96,44 @@
             return;
         }
 
-        // If we're dropping on the same column, we'll just reorder the blocks
-        if (previousColumn.Id == Model.Id)
-        {
-            var oldIndex = Model.Blocks.IndexOf(droppedBlock);
-            // If the group is being dropped on itself, do nothing
-            if (oldIndex == dropped.Index)
-            {
-                return;
-            }
+        await Editor.MoveBlock(droppedBlock, previousColumn, Model, dropped.Index, _disposal.Token);
+    }
 
-            // If the group is being dropped on a different index, move it
-            if (oldIndex < dropped.Index)
+    public void Dispose()
+    {
+        _disposal.Cancel();
+        _disposal.Dispose();
+    }
+}
+
+<div class="@Model.ColumnClass bb-editor__column" role="group" aria-label="@($"Column {Index + 1}")">
+    @for (var index = 0; index < Model.Blocks.Count; index++)
+    {
+        var block = Model.Blocks[index];
+        var name = DocumentOperations.BlockName(block, index);
+
+        <AddBlockRow ObjectType="DragObjectType.Block" OnDropped="BlockDropped" Index="@index" Column="@Model" OnClicked="AddBlockClicked" />
+        <DraggableContainer @key="block"
+                            Model="@block"
+                            ObjectType="DragObjectType.Block"
+                            Title="@block.Block.EditorName"
+                            Draggable="true" OnDelete="(model) => DeleteBlock(model)" OnExpand="ExpandBlock"
+                            Name="@name" Index="@index" SiblingCount="@Model.Blocks.Count"
+                            OnMove="(insertIndex) => Editor.MoveBlock(block, Model, Model, insertIndex, _disposal.Token)"
+                            CanMoveToColumn="Editor.HasSeveralColumns" OnMoveToColumn="(_) => Editor.ChooseColumn(block)"
+                            AdditionalCssClasses="bb-draggable--block">
+            @if (block == _expandedBlock)
             {
-                // We're moving down, insert at new index then remove the old one
-                Model.Blocks.Insert(dropped.Index, droppedBlock);
-                Model.Blocks.RemoveAt(oldIndex);
+                <p class="bb-block__expanded-note">Editing in expanded view</p>
             }
             else
             {
-                // We're moving up, remove the old one then insert at new index
-                Model.Blocks.RemoveAt(oldIndex);
-                Model.Blocks.Insert(dropped.Index, droppedBlock);
+                <BlockContainer Model="@block.Block" />
             }
-        }
-        else
-        {
-            droppedBlock.ParentModel = Model;
-            // We're dropping on another column than where the block originated.
-            previousColumn.Blocks.Remove(droppedBlock);
-            Model.Blocks.Insert(dropped.Index, droppedBlock);
-        }
-
-        await Editor.OnModelUpdated.InvokeAsync();
-        await InvokeAsync(StateHasChanged);
+        </DraggableContainer>
     }
-
-}
+    <AddBlockRow ObjectType="DragObjectType.Block" OnDropped="BlockDropped" OnClicked="AddBlockClicked" Index="@Model.Blocks.Count" Column="@Model" />
+</div>
 
 <Dialog @bind-IsOpen="AddNewBlockDialogOpen" Title="Add new block" OnClose="() => { AddNewBlockDialogOpen = false; }">
     <div class="bb-dialog-tiles">
@@ -145,29 +157,3 @@
         <BlockContainer Model="@_expandedBlock.Block" />
     }
 </Dialog>
-
-<div class="@Model.ColumnClass bb-editor__column">
-    @for (var index = 0; index < Model.Blocks.Count; index++)
-    {
-        var block = Model.Blocks[index];
-
-        <AddBlockRow ObjectType="DragObjectType.Block" OnDropped="BlockDropped" Index="@index" OnClicked="AddBlockClicked" />
-        <DraggableContainer @key="block"
-                            Model="@block"
-                            ObjectType="DragObjectType.Block"
-                            Title="@block.Block.EditorName"
-                            Draggable="true" OnDelete="(model) => DeleteBlock(model)" OnExpand="ExpandBlock" ParentModel="@Model"
-                            AdditionalCssClasses="bb-draggable--block">
-            @if (block == _expandedBlock)
-            {
-                <p class="bb-block__expanded-note">Editing in expanded view</p>
-            }
-            else
-            {
-                <BlockContainer Model="@block.Block" />
-            }
-        </DraggableContainer>
-    }
-    <AddBlockRow ObjectType="DragObjectType.Block" OnDropped="BlockDropped" OnClicked="AddBlockClicked" Index="@Model.Blocks.Count" />
-</div>
-
