@@ -1,0 +1,19 @@
+/* BlazorBlocks - Styles for the blocks on the rendered page. One section per block. */
+
+/* ========================================
+   Image
+   ======================================== */
+
+/* Each image block starts on a line of its own. */
+.bb-image {
+    display: block;
+}
+
+/* Browsers indent figures, which would move an image as soon as it gets a caption. */
+.bb-image-figure {
+    margin: 0;
+}
+
+.bb-image-figure__caption {
+    margin-top: var(--bb-spacing-sm);
+}

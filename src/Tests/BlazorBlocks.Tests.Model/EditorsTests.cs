@@ -21,7 +21,7 @@ public sealed class EditorsTests : IDisposable
         var model = new ImageBlockModel { AltText = "A" };
         model.SetEmbeddedImage("image/png", [1, 2, 3]);
 
-        Assert.Equal("""<img src="data:image/png;base64,AQID" alt="A" aria-label="A" aria-hidden="false" /><br>""",
+        Assert.Equal("""<img class="bb-image" src="data:image/png;base64,AQID" alt="A" />""",
             await Render(model));
     }
 

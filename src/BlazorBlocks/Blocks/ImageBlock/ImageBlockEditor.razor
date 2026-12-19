@@ -40,6 +40,25 @@ else
     <label class="bb-field__label" for="@FieldId("alt")">Image Alt</label>
     <input type="text" id="@FieldId("alt")" @bind="Model.AltText" @bind:after="OnValuesChanged" />
 </div>
+<div class="bb-field">
+    <label class="bb-field__label" for="@FieldId("caption")">Caption</label>
+    <input type="text" id="@FieldId("caption")" @bind="Model.Caption" @bind:after="OnValuesChanged" />
+</div>
+<div class="bb-field">
+    <label class="bb-field__label" for="@FieldId("link")">Link to</label>
+    <input type="text" id="@FieldId("link")" @bind="Model.LinkUrl" @bind:after="OnValuesChanged" />
+    @if (!string.IsNullOrWhiteSpace(Model.LinkUrl))
+    {
+        if (SafeLink.Clean(Model.LinkUrl) is null)
+        {
+            <div class="bb-field__error" role="alert">This link can't be used. Start it with https://, / or #. The image is shown without a link until this is fixed.</div>
+        }
+        else if (string.IsNullOrWhiteSpace(Model.AltText))
+        {
+            <div class="bb-field__hint">Describe where the link goes in Image Alt, so that screen readers can announce it.</div>
+        }
+    }
+</div>
 @if (Model.ResolvedSource is null && _error is null)
 {
     <div class="bb-field__hint" role="status">No image has been chosen yet. Nothing is shown on the page until you add one.</div>

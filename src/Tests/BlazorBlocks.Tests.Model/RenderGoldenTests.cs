@@ -70,21 +70,21 @@ public sealed class RenderGoldenTests : IDisposable
     }
 
     [Fact]
-    public async Task Image_WithAlt_HasAriaLabel() =>
-        Assert.Equal("""<img src="u.png" alt="A cat" aria-label="A cat" aria-hidden="false" /><br>""",
+    public async Task Image_WithAlt() =>
+        Assert.Equal("""<img class="bb-image" src="u.png" alt="A cat" />""",
             await Render(new ImageBlockModel { ImageUrl = "u.png", AltText = "A cat" }));
 
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
     [InlineData(null)]
-    public async Task Image_WithoutAlt_IsAriaHidden(string? alt) =>
-        Assert.Equal($"""<img src="u.png" alt="{alt}" aria-hidden="true" /><br>""",
+    public async Task Image_WithoutAlt_HasAnEmptyAlt(string? alt) =>
+        Assert.Equal("""<img class="bb-image" src="u.png" alt="" />""",
             await Render(new ImageBlockModel { ImageUrl = "u.png", AltText = alt }));
 
     [Fact]
     public async Task Image_WithHeight_AddsHeightAttribute() =>
-        Assert.Equal("""<img src="u.png" alt="A" aria-label="A" aria-hidden="false" height="120" /><br>""",
+        Assert.Equal("""<img class="bb-image" src="u.png" alt="A" height="120" />""",
             await Render(new ImageBlockModel { ImageUrl = "u.png", AltText = "A", Height = 120 }));
 
     // ---- Column / group wrappers ----
@@ -169,7 +169,7 @@ public sealed class RenderGoldenTests : IDisposable
 
         Assert.Equal(
             """<div class="bb-layout-grid"><div class="bb-layout-column--6"><blockquote>abc123</blockquote></div><div class="bb-layout-column--6"></div></div>""" +
-            """<div class="bb-layout-grid"><div class="bb-layout-column--4"><div>Here's some <b>Raw</b> text</div></div><div class="bb-layout-column--8"><img src="https://example.com/i.jpg" alt="" aria-hidden="true" /><br></div></div>""",
+            """<div class="bb-layout-grid"><div class="bb-layout-column--4"><div>Here's some <b>Raw</b> text</div></div><div class="bb-layout-column--8"><img class="bb-image" src="https://example.com/i.jpg" alt="" /></div></div>""",
             await TestPages.Default.GetHtml(model, _cts.Token));
     }
 }

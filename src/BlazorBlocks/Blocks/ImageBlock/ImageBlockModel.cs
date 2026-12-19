@@ -32,7 +32,17 @@ public class ImageBlockModel : BaseBlockModel
     /// <summary>The MIME type of <see cref="EmbeddedData"/>, for example <c>image/png</c>.</summary>
     public string? EmbeddedContentType { get; set; }
 
+    /// <summary>Describes the image for people who can't see it. Leave it empty for an image that is only decoration.</summary>
     public string? AltText { get; set; } = string.Empty;
+
+    /// <summary>Text shown below the image, or null for none.</summary>
+    public string? Caption { get; set; }
+
+    /// <summary>
+    /// Where the image links to, or null for no link. Links that could run script, such as <c>javascript:</c>, are kept
+    /// here but never written to the page.
+    /// </summary>
+    public string? LinkUrl { get; set; }
 
     public int? Height { get; set; }
 

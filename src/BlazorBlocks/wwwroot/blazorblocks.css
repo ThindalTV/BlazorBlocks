@@ -7,3 +7,6 @@
 
 /* Import layout system */
 @import url('blazorblocks-layout.css');
+
+/* Import block styles */
+@import url('blazorblocks-blocks.css');

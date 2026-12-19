@@ -39,9 +39,11 @@ class BlazorBlocks.Blocks.ImageBlock.ImageBlockModel : BaseBlockModel
     ImageSourceMode Source { get; set; }
     Int32? Height { get; set; }
     String AltText { get; set; }
+    String Caption { get; set; }
     String EmbeddedContentType { get; set; }
     String EmbeddedData { get; set; }
     String ImageUrl { get; set; }
+    String LinkUrl { get; set; }
     String ResolvedSource { get; }
     Void SetEmbeddedImage(String contentType, ReadOnlySpan<Byte> bytes)
     const Int64 MaxEmbeddedBytes = 1048576

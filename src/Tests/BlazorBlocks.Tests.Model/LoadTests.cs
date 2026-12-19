@@ -29,11 +29,11 @@ public sealed class LoadTests : IDisposable
         { new SvgBlockModel { Markup = "m", AltText = "a" }, """{"type":"bb.svg","data":{"markup":"m","altText":"a"}}""" },
         {
             new ImageBlockModel { ImageUrl = "u.png", AltText = null, Height = 120 },
-            """{"type":"bb.image","data":{"source":"Url","imageUrl":"u.png","embeddedData":null,"embeddedContentType":null,"altText":null,"height":120}}"""
+            """{"type":"bb.image","data":{"source":"Url","imageUrl":"u.png","embeddedData":null,"embeddedContentType":null,"altText":null,"caption":null,"linkUrl":null,"height":120}}"""
         },
         {
             new ImageBlockModel { Source = ImageSourceMode.Embedded, EmbeddedContentType = "image/png", EmbeddedData = "AQID", AltText = "a" },
-            """{"type":"bb.image","data":{"source":"Embedded","imageUrl":null,"embeddedData":"AQID","embeddedContentType":"image/png","altText":"a","height":null}}"""
+            """{"type":"bb.image","data":{"source":"Embedded","imageUrl":null,"embeddedData":"AQID","embeddedContentType":"image/png","altText":"a","caption":null,"linkUrl":null,"height":null}}"""
         },
     };
 
