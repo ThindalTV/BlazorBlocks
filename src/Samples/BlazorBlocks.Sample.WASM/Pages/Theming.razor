@@ -17,17 +17,17 @@
 </fieldset>
 
 <div class="workspace" style="@_theme.Css">
-    <section class="panel" aria-labelledby="editor-title">
-        <h2 id="editor-title" class="panel__title">Editor</h2>
-        <div class="panel__body">
-            <BlazorBlocksEditor Model="Demo.Model" OnModelUpdated="Update" />
-        </div>
-    </section>
-
     <section class="panel" aria-labelledby="preview-title">
         <h2 id="preview-title" class="panel__title">Page</h2>
         <div class="panel__body">
             <BlazorBlocksView Model="Demo.Model" />
+        </div>
+    </section>
+
+    <section class="panel" aria-labelledby="editor-title">
+        <h2 id="editor-title" class="panel__title">Editor</h2>
+        <div class="panel__body">
+            <BlazorBlocksEditor Model="Demo.Model" OnModelUpdated="Update" />
         </div>
     </section>
 </div>
@@ -48,8 +48,8 @@
     private static readonly Theme[] Themes =
     [
         new("Default", ""),
-        new("Forest", "--bb-color-primary: #1f6f4a; --bb-color-primary-hover: #175a3b; --bb-color-primary-border: #1f6f4a; --bb-color-primary-border-hover: #175a3b; --bb-button-block-primary-bg: #1f6f4a; --bb-button-block-primary-bg-hover: #175a3b; --bb-border-radius-md: 2px; --bb-button-block-radius: 2px; --bb-font-family: Georgia, 'Times New Roman', serif; --bb-divider-block-color: #1f6f4a"),
-        new("Sunset", "--bb-color-primary: #a8391a; --bb-color-primary-hover: #86290f; --bb-color-primary-border: #a8391a; --bb-color-primary-border-hover: #86290f; --bb-button-block-primary-bg: #a8391a; --bb-button-block-primary-bg-hover: #86290f; --bb-border-radius-md: 14px; --bb-button-block-radius: 999px; --bb-font-family: 'Trebuchet MS', Verdana, sans-serif; --bb-divider-block-color: #a8391a"),
+        new("Forest", "--bb-color-primary: #1f6f4a; --bb-color-primary-hover: #175a3b; --bb-color-primary-border: #1f6f4a; --bb-color-primary-border-hover: #175a3b; --bb-button-block-primary-bg: #1f6f4a; --bb-button-block-primary-bg-hover: #175a3b; --bb-border-radius-md: 2px; --bb-button-block-radius: 2px; --bb-font-family: Georgia, 'Times New Roman', serif; --bb-divider-block-color: #1f6f4a; font-family: var(--bb-font-family)"),
+        new("Sunset", "--bb-color-primary: #a8391a; --bb-color-primary-hover: #86290f; --bb-color-primary-border: #a8391a; --bb-color-primary-border-hover: #86290f; --bb-button-block-primary-bg: #a8391a; --bb-button-block-primary-bg-hover: #86290f; --bb-border-radius-md: 14px; --bb-button-block-radius: 999px; --bb-font-family: 'Trebuchet MS', Verdana, sans-serif; --bb-divider-block-color: #a8391a; font-family: var(--bb-font-family)"),
     ];
 
     private Theme _theme = Themes[0];
