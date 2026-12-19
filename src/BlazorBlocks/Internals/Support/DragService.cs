@@ -1,4 +1,4 @@
-﻿using BlazorBlocks.Internals.Models;
+﻿using BlazorBlocks.Models;
 
 namespace BlazorBlocks.Internals.Support;
 internal class DragService

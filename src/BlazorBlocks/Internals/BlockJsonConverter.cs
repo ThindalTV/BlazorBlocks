@@ -3,9 +3,9 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using BlazorBlocks.Blocks.UnknownBlock;
 using BlazorBlocks.Customization;
-using BlazorBlocks.Services.Registrations;
+using BlazorBlocks.Internals.Configuration;
 
-namespace BlazorBlocks.Internals.Models;
+namespace BlazorBlocks.Internals;
 
 /// <summary>
 /// Reads and writes blocks with a <c>$modelType</c> discriminator taken from the registered blocks.
@@ -36,14 +36,14 @@ internal sealed class BlockJsonConverter : JsonConverter<BaseBlockModel>
             ?? throw new JsonException("A block must be a JSON object.");
 
         var typeName = node[DiscriminatorName] is JsonValue value && value.TryGetValue<string>(out var name) ? name : null;
-        var registration = _blockRegistrations.FirstOrDefault(r => r.BlockModel.Name == typeName);
+        var registration = _blockRegistrations.FirstOrDefault(r => r.ModelType.Name == typeName);
 
         if (registration == null)
         {
             return new UnknownBlockModel(typeName, node);
         }
 
-        return (BaseBlockModel?)node.Deserialize(registration.BlockModel, options);
+        return (BaseBlockModel?)node.Deserialize(registration.ModelType, options);
     }
 
     public override void Write(Utf8JsonWriter writer, BaseBlockModel value, JsonSerializerOptions options)
@@ -55,14 +55,14 @@ internal sealed class BlockJsonConverter : JsonConverter<BaseBlockModel>
         }
 
         var valueType = value.GetType();
-        var registration = _blockRegistrations.FirstOrDefault(r => r.BlockModel == valueType)
+        var registration = _blockRegistrations.FirstOrDefault(r => r.ModelType == valueType)
             ?? throw new NotSupportedException($"No block is registered for model type '{valueType.Name}', so it cannot be saved.");
 
         var properties = JsonSerializer.SerializeToNode(value, valueType, options) as JsonObject
             ?? throw new JsonException($"Block '{valueType.Name}' did not serialize to a JSON object.");
 
         writer.WriteStartObject();
-        writer.WriteString(DiscriminatorName, registration.BlockModel.Name);
+        writer.WriteString(DiscriminatorName, registration.ModelType.Name);
         foreach (var (propertyName, propertyValue) in properties)
         {
             writer.WritePropertyName(propertyName);

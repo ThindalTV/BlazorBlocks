@@ -22,9 +22,8 @@ public class ModelUpdatedTests : TestContext
 
     public ModelUpdatedTests()
     {
-        TestRegistration.EnsureRegistered();
         JSInterop.Mode = JSRuntimeMode.Loose;
-        Services.AddBlazorBlocks(includeDefaultGroups: false, includeDefaultBlocks: false);
+        Services.AddBlazorBlocks();
     }
 
     private static string Column(params string[] blocks) =>
@@ -33,12 +32,8 @@ public class ModelUpdatedTests : TestContext
     private static string Group(params string[] columns) =>
         $$"""{"Columns":[{{string.Join(",", columns)}}],"GroupTypeName":"group","CssClass":"bb-layout-grid"}""";
 
-    private static BlazorBlocksModel ModelOf(params string[] groups)
-    {
-        var model = new BlazorBlocksModel();
-        model.Load($$"""{"Groups":[{{string.Join(",", groups)}}]}""");
-        return model;
-    }
+    private static BlazorBlocksModel ModelOf(params string[] groups) =>
+        TestPages.Default.Load($$"""{"Groups":[{{string.Join(",", groups)}}]}""");
 
     private IRenderedComponent<BlazorBlocksEditor> RenderEditor(BlazorBlocksModel model) =>
         RenderComponent<BlazorBlocksEditor>(p => p

@@ -1,20 +1,32 @@
 @using BlazorBlocks.Internals
 @using BlazorBlocks.Internals.Components.Dialogs
+@using BlazorBlocks.Internals.Configuration
 @using BlazorBlocks.Internals.Containers
 @using BlazorBlocks.Internals.Editors
-@using BlazorBlocks.Internals.Models
+@using BlazorBlocks.Models
 @using BlazorBlocks.Internals.Support
-@using BlazorBlocks.Services.Registrations
+
+@inject EditorConfigurations Configurations
 
 @code {
-    /// <summary>
-    /// Represents the editor component for the Blazor Blocks.
-    /// </summary>
+    /// <summary>The page to edit. Changes are made directly to it.</summary>
     [Parameter, EditorRequired]
     public required BlazorBlocksModel Model { get; set; }
 
+    /// <summary>
+    /// The name of the editor configuration, as given to <c>AddBlazorBlocks("name")</c>. Leave it out for the default.
+    /// </summary>
+    [Parameter]
+    public string? Name { get; set; }
+
+    /// <summary>Raised after every change to the page.</summary>
     [Parameter]
     public EventCallback OnModelUpdated { get; set; }
+
+    /// <summary>The blocks and groups this editor offers.</summary>
+    internal EditorConfiguration Configuration { get; private set; } = null!;
+
+    protected override void OnParametersSet() => Configuration = Configurations.Get(Name);
 
     protected bool AddNewGroupDialogVisible = false;
 
@@ -82,6 +94,12 @@
         // Find the placement of the group now
         var oldIndex = Model.Groups.IndexOf(droppedGroup);
 
+        // The group comes from another editor on the page, which may offer other blocks and groups.
+        if (oldIndex < 0)
+        {
+            return;
+        }
+
         // If the group is being dropped on itself, do nothing
         if (oldIndex == dropObject.Index)
         {
@@ -107,7 +125,8 @@
     }
 }
 
-<NewGroupDialog InsertIndex="@(_newGroupIndex ?? 0)"
+<NewGroupDialog Groups="Configuration.Groups"
+                InsertIndex="@(_newGroupIndex ?? 0)"
                 @bind-Visible="AddNewGroupDialogVisible"
                 OnGroupSelected="(selectedResult) => NewGroupSelected(selectedResult.GroupType, selectedResult.InsertIndex)" />
 

@@ -1,22 +1,10 @@
-using System.Text.Json.Serialization;
-
 namespace BlazorBlocks.Customization;
 
+/// <summary>
+/// Base class for the data of a block. Public properties are saved with the page; mark others with <c>[JsonIgnore]</c>.
+/// </summary>
 public abstract class BaseBlockModel
 {
-    [JsonIgnore]
-    public Type BlockType { get; }
-
-    [JsonIgnore] public abstract string EditorName { get; }
-
-    [JsonIgnore]
-    public Dictionary<string, object> Parameters { get; set; }
-
-    public BaseBlockModel(Type blockType)
-    {
-        BlockType = blockType;
-        Parameters = new Dictionary<string, object>() { { "Model", this } };
-    }
-
+    /// <summary>Called after the user has changed the block in the editor, for example to update derived values.</summary>
     public virtual Task OnValuesChanged() => Task.CompletedTask;
 }

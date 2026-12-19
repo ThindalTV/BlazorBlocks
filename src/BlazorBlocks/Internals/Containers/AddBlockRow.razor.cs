@@ -1,4 +1,4 @@
-﻿using BlazorBlocks.Internals.Models;
+﻿using BlazorBlocks.Models;
 using BlazorBlocks.Internals.Support;
 using Microsoft.AspNetCore.Components;
 
@@ -92,7 +92,7 @@ public partial class AddBlockRow : IDisposable
             var result = 
                 new ObjectDroppedResult(
                     Index
-                    , _draggedModel.ParentModel
+                    , DragService.DraggedObjectParent
                     , _draggedModel);
 
             if (OnDropped.HasDelegate)

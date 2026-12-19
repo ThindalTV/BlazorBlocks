@@ -23,8 +23,6 @@ public class ImageBlockModel : BaseBlockModel
         "image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml",
     };
 
-    public override string EditorName => "Image";
-
     public ImageSourceMode Source { get; set; } = ImageSourceMode.Url;
     public string? ImageUrl { get; set; }
 
@@ -43,10 +41,6 @@ public class ImageBlockModel : BaseBlockModel
     public string? ResolvedSource => Source == ImageSourceMode.Embedded
         ? ToDataUri(EmbeddedContentType, EmbeddedData)
         : (string.IsNullOrEmpty(ImageUrl) ? null : ImageUrl);
-
-    public ImageBlockModel() : base(typeof(ImageBlockEditor))
-    {
-    }
 
     public static bool IsEmbeddableType(string? contentType) =>
         contentType != null && EmbeddableTypes.Contains(contentType);

@@ -1,4 +1,6 @@
 @page "/"
+@implements IDisposable
+@inject BlazorBlocksService Blocks
 
 <div class="workspace">
 	<section class="panel">
@@ -46,7 +48,9 @@
 @code {
 	#pragma warning disable CS0414 // Field is assigned but never used
 
-	readonly BlazorBlocksModel _blazorBlocksModel = new BlazorBlocksModel();
+	readonly CancellationTokenSource _disposed = new();
+
+	BlazorBlocksModel _blazorBlocksModel = new BlazorBlocksModel();
 
 	string? _renderContent;
 	string? _serialized;
@@ -54,38 +58,41 @@
 	string t2 =
 	"""{"Groups":[{"Columns":[{"ColumnClass":"bb-layout-column--6","Blocks":[{"Block":{"$modelType":"QuoteBlockModel","EditorName":"Quote","Quote":"abc123"}}]},{"ColumnClass":"bb-layout-column--6","Blocks":[]}],"GroupTypeName":"2 columns","CssClass":"bb-layout-grid"},{"Columns":[{"ColumnClass":"bb-layout-column--4","Blocks":[{"Block":{"$modelType":"RawTextBlockModel","EditorName":"Raw Text","Content":"Here's some <b>Raw</b> text"}}]},{"ColumnClass":"bb-layout-column--8","Blocks":[{"Block":{"$modelType":"ImageBlockModel","EditorName":"Image","ImageUrl":"https://static3.bigstockphoto.com/3/8/3/large1500/383884268.jpg","AltText":""}}]}],"GroupTypeName":"1+2 columns","CssClass":"bb-layout-grid"}]}""";
 #pragma warning restore CS0414 // Field is assigned but never used
-	[Inject] private BlockHtmlRenderer HtmlRenderer { get; set; } = default!;
 
 	protected override async Task OnInitializedAsync()
 	{
 		await base.OnInitializedAsync();
 		// Read in and save some default blocks for testing
-		_blazorBlocksModel.Load(t2);
-
-		_serialized = _blazorBlocksModel.GetJson();
+		_blazorBlocksModel = Blocks.Load(t2);
 
 		await OnModelUpdated();
 	}
 
 	protected async Task ReRender()
 	{
-		_renderContent = await _blazorBlocksModel.GetHtmlAsync(HtmlRenderer);
+		_renderContent = await Blocks.GetHtml(_blazorBlocksModel, _disposed.Token);
 	}
 
 	protected void Import()
 	{
-		_blazorBlocksModel.Load(_serialized ?? "");
+		_blazorBlocksModel = Blocks.Load(_serialized);
 		StateHasChanged();
 	}
 
 	protected void Export()
 	{
-		_serialized = _blazorBlocksModel.GetJson();
+		_serialized = Blocks.GetJson(_blazorBlocksModel);
 	}
 
 	private async Task OnModelUpdated()
 	{
-		_renderContent = await _blazorBlocksModel.GetHtmlAsync(HtmlRenderer);
-		_serialized = _blazorBlocksModel.GetJson();
+		_renderContent = await Blocks.GetHtml(_blazorBlocksModel, _disposed.Token);
+		_serialized = Blocks.GetJson(_blazorBlocksModel);
+	}
+
+	public void Dispose()
+	{
+		_disposed.Cancel();
+		_disposed.Dispose();
 	}
 }

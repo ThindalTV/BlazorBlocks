@@ -1,5 +1,5 @@
 using BlazorBlocks.Internals;
-using BlazorBlocks.Services.Registrations;
+using BlazorBlocks.Internals.Configuration;
 
 namespace BlazorBlocks.Tests.Model;
 

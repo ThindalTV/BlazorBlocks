@@ -1,9 +1,10 @@
 @using BlazorBlocks.Customization
+@using Microsoft.Extensions.Options
 @using Microsoft.JSInterop
 @inherits BlockEditor<WysiwygBlockModel>
 @implements IAsyncDisposable
 @inject IJSRuntime JS
-@inject WysiwygBlockOptions Options
+@inject IOptionsMonitor<WysiwygBlockOptions> OptionsMonitor
 
 <h3>Rich text</h3>
 @if (_error is not null)
@@ -30,6 +31,7 @@
 
         try
         {
+            var options = OptionsMonitor.Get(Editor.Name);
             var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/BlazorBlocks.Blocks.Wysiwyg/tinymce-editor.js");
 
             // DisposeAsync may have run while the import was pending, when it had nothing to release yet.
@@ -42,7 +44,7 @@
             _module = module;
             _self = DotNetObjectReference.Create(this);
             var editor = await _module.InvokeAsync<IJSObjectReference>("create", _host, _self, Model.Content,
-                new { scriptUrl = Options.ScriptUrl, licenseKey = Options.LicenseKey, height = Options.Height });
+                new { scriptUrl = options.ScriptUrl, licenseKey = options.LicenseKey, height = options.Height });
 
             if (_disposed)
             {

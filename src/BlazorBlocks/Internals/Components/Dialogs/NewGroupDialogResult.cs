@@ -1,4 +1,4 @@
-﻿using BlazorBlocks.Services.Registrations;
+﻿using BlazorBlocks.Internals.Configuration;
 
 namespace BlazorBlocks.Internals.Components.Dialogs;
 
