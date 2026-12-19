@@ -107,14 +107,20 @@ The renderer inherits `BlockRenderer<TModel>`. It writes the HTML that visitors 
 <div class="acme-product">
     <h3 class="acme-product__name">@Model.Name</h3>
     <p class="acme-product__price">@Model.Price.ToString("C")</p>
-    @if (!string.IsNullOrWhiteSpace(Model.Url))
+    @if (Link is not null)
     {
-        <a class="acme-product__link" href="@Model.Url">Buy</a>
+        <a class="acme-product__link" href="@Link">Buy</a>
     }
 </div>
+
+@code {
+    // Only absolute http and https addresses are written to the page.
+    private string? Link =>
+        Uri.TryCreate(Model.Url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https" ? uri.AbsoluteUri : null;
+}
 ```
 
-Razor encodes `@Model.Name`. Never write author content with `MarkupString` unless you have sanitized it. A link needs more care, because Razor doesn't change a `javascript:` address in `href`. Check links, as the built-in blocks do: allow only relative links and `http`, `https`, `mailto` and `tel`. See [Security](./security.md#writing-a-custom-block).
+Razor encodes `@Model.Name`. Never write author content with `MarkupString` unless you have sanitized it. A link needs more care, because Razor doesn't change a `javascript:` address in `href`. The renderer above writes only absolute `http` and `https` addresses. The built-in blocks also allow relative links, `mailto` and `tel`. See [Security](./security.md#writing-a-custom-block).
 
 ## Registering it
 

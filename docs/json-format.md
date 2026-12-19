@@ -78,6 +78,9 @@ CSS classes are not saved. When a page is rendered:
 | `bb.image` | Image | `BlazorBlocks` |
 | `bb.svg` | SVG | `BlazorBlocks` |
 | `bb.raw-text` | Raw Text | `BlazorBlocks` |
+| `bb.button` | Button | `BlazorBlocks` |
+| `bb.divider` | Divider | `BlazorBlocks` |
+| `bb.video` | Video | `BlazorBlocks` |
 | `bb.markdown` | Markdown | `BlazorBlocks.Blocks.Markdown` |
 | `bb.rich-text` | Rich text | `BlazorBlocks.Blocks.Wysiwyg` |
 

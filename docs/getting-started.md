@@ -39,6 +39,13 @@ The styles only touch elements and variables that start with `bb-`, so they don'
 
 ## 4. Add the editor
 
+Add these lines to the `_Imports.razor` of your app, so that the components and the model are found:
+
+```razor
+@using BlazorBlocks
+@using BlazorBlocks.Models
+```
+
 Create a page, for example `Pages/Editor.razor`:
 
 ```razor

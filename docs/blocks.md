@@ -157,7 +157,7 @@ An inline vector graphic, written as SVG markup, pasted or loaded from a file of
 | Alt text | A description. Without it, the graphic is hidden from screen readers. |
 
 ```html
-<div class="bb-svg" role="img" aria-label="A red circle"><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="red"></circle></svg></div>
+<div class="bb-svg" role="img" aria-label="A red circle"><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="red" /></svg></div>
 ```
 
 The markup is cleaned when the page is rendered. See [Security](./security.md#svg). If the markup isn't valid SVG, nothing is shown, and the editor says why.

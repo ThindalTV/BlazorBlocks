@@ -64,7 +64,7 @@ builder.Services.AddBlazorBlocks()
     .AddWysiwygBlock(options => options.ScriptUrl = "/lib/tinymce/tinymce.min.js");
 ```
 
-Keep TinyMCE up to date. The default address is a version without known open advisories at the time of the release, and you have to update a self-hosted copy yourself.
+Keep TinyMCE up to date. The default address is a version that includes fixes for the TinyMCE security advisories known when it was chosen, and you have to update a self-hosted copy yourself.
 
 The editor only loads on pages with an editor. Visitors never load TinyMCE, because the output is plain HTML.
 
