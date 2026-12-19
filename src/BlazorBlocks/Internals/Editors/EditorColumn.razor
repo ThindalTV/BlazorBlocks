@@ -8,8 +8,6 @@
 @using BlazorBlocks.Services
 @using BlazorBlocks.Services.Registrations
 
-@inject DragService DropService
-
 @code {
     [Parameter, EditorRequired]
     public required BaseModel? ParentModel { get; set; }
@@ -74,25 +72,6 @@
             await Editor.OnModelUpdated.InvokeAsync();
         }
     }
-
-    private bool _dragging;
-
-
-    public void SetReadyToDrop()
-    {
-        StateHasChanged();
-    }
-
-    protected override void OnInitialized()
-    {
-        DropService.DraggedBlockChanged += (dragging) =>
-        {
-            _dragging = dragging;
-            StateHasChanged();
-        };
-    }
-
-    protected string ActiveDraggableClass => _dragging ? "dropZone active" : "dropZone";
 
     private async Task BlockDropped(ObjectDroppedResult dropped)
     {
